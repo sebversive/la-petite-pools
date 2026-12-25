@@ -1,0 +1,27 @@
+---
+const qa = [
+  ['How small is small?', 'Around 8 by 12 feet up to about 12 by 20. Below that you want a hot tub. Above that you want a different company.'],
+  ["Will it fit with Austin's impervious cover rules?", 'Often, yes, and it is a big reason to go small. We work out your number before you fall in love with a drawing.'],
+  ['Can we use it in winter?', 'Less water takes less energy to heat, so a small pool is a reasonable thing to keep warm in January. A chiller earns its keep in August.'],
+  ['Can we swim in it?', 'Stand, float, and hold a drink above the waterline. If you want laps, add a swim jet.'],
+];
+---
+<section class="qa" aria-labelledby="qa-h">
+  <h2 id="qa-h">Questions</h2>
+  <div class="cols">
+    {qa.map(([q, a]) => <div><h3>{q}</h3><p>{a}</p></div>)}
+    <div class="last"><h3>What does it cost?</h3><p>It depends on access, rock, equipment and decking more than on size. <a href="/small-pool-cost-austin/">Here is what moves the number</a>.</p></div>
+  </div>
+</section>
+<style>
+  .qa { padding: var(--gap) var(--edge); }
+  /* Set like the letters page: running text in two columns, nothing to open or close. */
+  .cols { margin: clamp(36px, 4.6vw, 90px) 0 0 calc(23.6vw - var(--edge)); columns: 2; column-gap: 5vw; column-rule: var(--rule); }
+  .cols div { break-inside: avoid; padding-bottom: clamp(28px, 2.8vw, 52px); }
+  h3 { font-size: clamp(18px, 1.45vw, 27px); font-weight: 650; letter-spacing: -0.015em; line-height: 1.25; margin-bottom: 8px; text-wrap: balance; }
+  p { text-wrap: pretty; }
+  a { text-underline-offset: 4px; text-decoration-thickness: 1px; }
+  a:hover { text-decoration-thickness: 2px; }
+  @media (max-width: 1023px) { .cols { margin-left: 0; } }
+  @media (max-width: 767px) { .cols { columns: 1; } .qa { padding-bottom: 56px; } }
+</style>
