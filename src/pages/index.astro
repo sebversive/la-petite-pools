@@ -1,6 +1,28 @@
 ---
-// Placeholder so the dev server runs. Claude Code replaces this.
+import Base from '../layouts/Base.astro';
+import Hero from '../components/Hero.astro';
+import Statement from '../components/Statement.astro';
+import Spread from '../components/Spread.astro';
+import Sizes from '../components/Sizes.astro';
+import Steps from '../components/Steps.astro';
+import { site } from '../site';
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'HomeAndConstructionBusiness',
+  name: site.name,
+  url: site.url,
+  address: { '@type': 'PostalAddress', addressLocality: site.city, addressRegion: site.region },
+  areaServed: { '@type': 'City', name: site.city },
+};
 ---
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8" /><meta name="robots" content="noindex, nofollow" /><title>La Petite Pools</title></head>
-<body><img src="/logo.svg" alt="La Petite Pools" width="400" /></body></html>
+<Base
+  title="Small Pools and Plunge Pools in Austin | La Petite Pools"
+  description="La Petite designs and builds custom small pools and plunge pools for Austin backyards. See three sizes drawn to scale, then tell us about your yard."
+  jsonLd={jsonLd}
+>
+  <Hero />
+  <Statement />
+  <Spread />
+  <Sizes />
+  <Steps />
+</Base>

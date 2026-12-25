@@ -1,0 +1,34 @@
+---
+import Photo from './Photo.astro';
+import tile from '../assets/photos/tile.jpg';
+const steps = [
+  ['We walk the yard.', "Gates, trees, slope, utilities, and where the sun lands at five o'clock."],
+  ['We draw it.', 'Size, depth, bench, steps, tile and deck, to scale on your actual lot.'],
+  ['We handle the city.', 'Setbacks, impervious cover, protected trees and permits.'],
+  ['We build it, you get in.', 'Then somebody has to go first.'],
+];
+---
+<section class="steps" aria-labelledby="steps-h">
+  <div class="pic"><Photo src={tile} sizes="(max-width: 767px) 72vw, 38vw" alt="Blue glazed tiles at a pool waterline, the lower rows bending under the surface." /></div>
+  <div class="text">
+    <h2 id="steps-h">How it works</h2>
+    <ol>
+      {steps.map(([a, b]) => <li><h3>{a}</h3><p>{b}</p></li>)}
+    </ol>
+  </div>
+</section>
+<style>
+  .steps { display: grid; grid-template-columns: 38vw 1fr; gap: 0 7vw; padding: 0 var(--edge) 0 0; align-items: stretch; }
+  .pic :global(img) { width: 100%; height: 100%; object-fit: cover; min-height: 48vw; }
+  .pic { position: relative; }
+  .pic :global(picture) { position: absolute; inset: 0; }
+  .text { padding: clamp(8px, 1vw, 20px) 0; }
+  ol { list-style: none; padding: 0; margin-top: clamp(40px, 5.4vw, 104px); display: grid; gap: clamp(28px, 3.1vw, 60px); }
+  h3 { font-size: clamp(24px, 2.5vw, 48px); font-weight: 500; letter-spacing: -0.035em; line-height: 1.1; }
+  li p { margin-top: 8px; max-width: 30em; text-wrap: pretty; }
+  @media (max-width: 767px) {
+    .steps { display: block; padding: 0; }
+    .pic { margin-left: 28vw; } .pic :global(picture) { position: static; } .pic :global(img) { aspect-ratio: 4 / 5; min-height: 0; }
+    .text { padding: 36px 20px 0; }
+  }
+</style>
