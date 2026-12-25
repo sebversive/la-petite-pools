@@ -1,0 +1,29 @@
+---
+import Draft from '../../layouts/Draft.astro';
+import Pic from '../../components/ArtPicture.astro';
+import wide from '../../assets/photos/drafts/c-wide.jpg';
+import tall from '../../assets/photos/drafts/c-tall.jpg';
+---
+<Draft name="C">
+  <section class="hero">
+    <h1>Small pools for long <br />Austin afternoons</h1>
+    <div class="shot"><Pic wide={wide} tall={tall} priority alt="The still surface of a small pool reflecting a white wall, two loungers and a parasol pole." />
+    <div class="foot"><p class="lede">Custom small pools and plunge pools for backyards that were told they were too little.</p><a class="go" href="#plan">Plan your pool</a></div></div>
+  </section>
+</Draft>
+<style>
+  .shot { position: relative; }
+  .hero { container-type: inline-size; }
+  h1 { font-size: 10.2cqw; padding: 1.2cqw calc(var(--edge) - 0.06em) 2.6cqw; line-height: 0.92; white-space: nowrap; }
+  .hero :global(img) { width: 100%; aspect-ratio: 2353 / 900; object-fit: cover; object-position: 50% 14%; }
+  .foot { position: absolute; left: 27cqw; top: 3cqw; width: 17cqw; }
+  .foot p { font-size: clamp(12px, 1.12cqw, 21px); line-height: 1.4; margin-bottom: 1.1cqw; }
+  @media (max-width: 1023px) {
+    .foot { position: static; width: auto; padding: 24px var(--edge) 32px; } .foot p { font-size: 17px; max-width: 30em; margin-bottom: 20px; }
+  }
+  @media (max-width: 699px) {
+    h1 { white-space: normal; font-size: 15.4cqw; padding: 10px 18px 24px; } h1 br { display: none; }
+    .hero :global(img) { aspect-ratio: 1 / 0.86; }
+    .go { width: 100%; justify-content: center; }
+  }
+</style>

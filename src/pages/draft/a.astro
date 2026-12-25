@@ -1,0 +1,26 @@
+---
+import Draft from '../../layouts/Draft.astro';
+import Pic from '../../components/ArtPicture.astro';
+import wide from '../../assets/photos/hero-day.jpg';
+import tall from '../../assets/photos/drafts/a-tall.jpg';
+---
+<Draft name="A" action>
+  <section class="hero">
+    <Pic wide={wide} tall={tall} priority alt="A small pool in front of a white garden wall, with two loungers, a folded parasol and an agave in a pot." />
+    <h1>Small pools <br />for long <br />Austin <br />afternoons</h1>
+    <div class="foot"><p class="lede">Custom small pools and plunge pools for backyards that were told they were too little.</p><a class="go" href="#plan">Plan your pool</a></div>
+  </section>
+</Draft>
+<style>
+  .hero { position: relative; container-type: inline-size; }
+  .hero :global(img) { width: 100%; aspect-ratio: 1440 / 794; object-fit: cover; object-position: 50% 6%; }
+  /* Set on the wall, in units of the photograph, so it never slides off. */
+  h1 { position: absolute; left: 26.6cqw; top: 14.6cqw; font-size: 4.1cqw; line-height: 0.98; }
+  .foot { display: flex; justify-content: space-between; align-items: center; gap: 32px; padding: 24px var(--edge); }
+  .foot .go { display: none; }
+  @media (max-width: 699px) {
+    .hero :global(img) { aspect-ratio: 900 / 1290; object-position: 50% 100%; }
+    h1 { left: 5cqw; top: 22cqw; font-size: 9.7cqw; }
+    .foot { display: block; } .foot .go { display: flex; margin-top: 20px; width: 100%; justify-content: center; }
+  }
+</style>
