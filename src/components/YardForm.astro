@@ -2,10 +2,9 @@
 import { sizes } from '../site';
 ---
 <section class="yard" id="yard" aria-labelledby="yard-h">
-  <form name="yard" method="POST" action="/thanks/" data-netlify="true" netlify-honeypot="company-fax">
+  {/* Preview only: no action, no Netlify attributes and no submit button, so nothing can be sent. */}
+  <form aria-labelledby="yard-h">
     <h2 id="yard-h">Tell us about <br />the yard</h2>
-    <input type="hidden" name="form-name" value="yard" />
-    <p class="trap" aria-hidden="true"><label>Leave this empty <input name="company-fax" tabindex="-1" autocomplete="off" /></label></p>
     <div class="fields">
       <p><label for="f-name">Name</label><input id="f-name" name="name" autocomplete="name" required /></p>
       <p><label for="f-email">Email</label><input id="f-email" name="email" type="email" autocomplete="email" required /></p>
@@ -18,9 +17,20 @@ import { sizes } from '../site';
       </p>
       <p class="wide"><label for="f-odd">Anything odd about the yard</label><textarea id="f-odd" name="odd" rows="3"></textarea></p>
     </div>
-    <button class="go" type="submit">Send my yard</button>
+    <button class="go" type="button">Send my yard</button>
+    <p class="said" role="status"></p>
   </form>
 </section>
+<script>
+  const form = document.querySelector<HTMLFormElement>('#yard form')!;
+  const said = form.querySelector('.said')!;
+  form.addEventListener('submit', (e) => e.preventDefault());
+  form.querySelector('.go')!.addEventListener('click', () => {
+    // Clear first, so a second press is announced again.
+    said.textContent = '';
+    setTimeout(() => (said.textContent = 'This is a preview, so nothing was sent.'), 50);
+  });
+</script>
 <style>
   /* The one cabana stripe, at full scale. */
   .yard { --s: clamp(44px, 6.25vw, 120px); padding: clamp(64px, 9vw, 176px) 0; background: repeating-linear-gradient(90deg, var(--parasol) 0 var(--s), var(--cream) var(--s) calc(2 * var(--s))); }
@@ -35,7 +45,7 @@ import { sizes } from '../site';
   textarea { resize: vertical; line-height: 1.5; }
   form :focus-visible { outline-color: var(--lemon); }
   .go:hover { background: var(--cream); color: var(--navy); }
-  .trap { position: absolute; left: -9999px; }
+  .said { min-height: 1.55em; margin-top: 18px; font-weight: 600; }
   @media (max-width: 1023px) { form { margin-inline: auto; width: calc(100% - 2 * var(--s)); } }
   @media (max-width: 767px) {
     .yard { --s: 13vw; padding: 72px 0; } form { width: auto; margin: 0 20px; } .fields { grid-template-columns: 1fr; }

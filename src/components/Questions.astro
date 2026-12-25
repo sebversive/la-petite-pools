@@ -10,7 +10,7 @@ const qa = [
   <h2 id="qa-h">Questions</h2>
   <div class="cols">
     {qa.map(([q, a]) => <div><h3>{q}</h3><p>{a}</p></div>)}
-    <div class="last"><h3>What does it cost?</h3><p>It depends on access, rock, equipment and decking more than on size. <a href="/small-pool-cost-austin/">Here is what moves the number</a>.</p></div>
+    <div class="last"><h3>What does it cost?</h3><p>It depends on access, rock, equipment and decking more than on size.</p></div>
   </div>
 </section>
 <style>
@@ -20,8 +20,6 @@ const qa = [
   .cols div { break-inside: avoid; padding-bottom: clamp(28px, 2.8vw, 52px); }
   h3 { font-size: clamp(18px, 1.45vw, 27px); font-weight: 650; letter-spacing: -0.015em; line-height: 1.25; margin-bottom: 8px; text-wrap: balance; }
   p { text-wrap: pretty; }
-  a { text-underline-offset: 4px; text-decoration-thickness: 1px; }
-  a:hover { text-decoration-thickness: 2px; }
   @media (max-width: 1023px) { .cols { margin-left: 0; } }
   @media (max-width: 767px) { .cols { columns: 1; } .qa { padding-bottom: 56px; } }
 </style>
