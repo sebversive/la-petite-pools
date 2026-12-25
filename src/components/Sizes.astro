@@ -1,0 +1,36 @@
+---
+import { sizes } from '../site';
+---
+<section class="sizes" id="sizes" aria-labelledby="sizes-h">
+  <h2 id="sizes-h">Try one on <br />for size</h2>
+  <ol>
+    {sizes.map((s) => (
+      <li style={`--ft:${s.w}`}>
+        <p class="dim"><span aria-hidden="true">{s.h} × {s.w}<small>ft</small></span><span class="sr">{s.h} by {s.w} feet</span></p>
+        <div class="who">
+          <h3>{s.name}</h3>
+          <p>{s.line}</p>
+        </div>
+        <p class="facts">Seats {s.seats.toLowerCase()}<br />About {s.gallons} gallons</p>
+      </li>
+    ))}
+  </ol>
+</section>
+<style>
+  .sizes { padding: var(--gap) var(--edge); }
+  ol { list-style: none; padding: 0; margin-top: clamp(40px, 6vw, 110px); }
+  li { display: grid; grid-template-columns: 50fr 30fr 16fr; gap: 0 3vw; align-items: end; border-top: var(--rule); padding: clamp(18px, 1.8vw, 34px) 0 clamp(22px, 2.6vw, 48px); }
+  li:last-child { border-bottom: var(--rule); }
+  /* The figures grow with the pool: type size is the real length in feet, to one scale. */
+  .dim { font-size: calc(var(--ft) * 0.58vw); font-weight: 500; letter-spacing: -0.055em; line-height: 0.86; white-space: nowrap; margin-left: -0.04em; }
+  small { font-size: clamp(14px, 1.2vw, 23px); font-style: italic; font-weight: 450; letter-spacing: 0; margin-left: 0.6em; }
+  h3 { font-size: clamp(20px, 1.75vw, 33px); font-weight: 600; letter-spacing: -0.02em; line-height: 1.15; margin-bottom: 8px; }
+  .who p { max-width: 25em; text-wrap: pretty; }
+  .facts { font-style: italic; font-size: clamp(14px, 0.25vw + 12px, 17px); line-height: 1.5; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  @media (max-width: 1023px) { li { grid-template-columns: 44fr 56fr; align-items: start; } .facts { grid-column: 2; padding-top: 12px; } }
+  @media (max-width: 767px) {
+    li { display: block; padding: 20px 0 30px; }
+    .dim { font-size: calc(var(--ft) * 1.35vw); margin-bottom: 18px; }
+  }
+</style>
