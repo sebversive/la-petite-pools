@@ -6,8 +6,8 @@ interface Props { wide: ImageMetadata; tall: ImageMetadata; alt: string; sizes?:
 const { wide, tall, alt, sizes = '100vw', tallSizes = '100vw', priority = false, class: cls } = Astro.props;
 const set = async (src: ImageMetadata, widths: number[], format: 'avif' | 'webp', quality: number) =>
   (await Promise.all(widths.filter((w) => w <= src.width).map(async (w) => `${(await getImage({ src, width: w, format, quality })).src} ${w}w`))).join(', ');
-const W = [960, 1440, 1920, 2560], T = [480, 780, 1080];
-const [wa, ww, ta, tw] = await Promise.all([set(wide, W, 'avif', 58), set(wide, W, 'webp', 74), set(tall, T, 'avif', 55), set(tall, T, 'webp', 70)]);
+const W = [960, 1440, 1920, 2560], T = [480, 780, 1080, 1290];
+const [wa, ww, ta, tw] = await Promise.all([set(wide, W, 'avif', 58), set(wide, W, 'webp', 74), set(tall, T, 'avif', 72), set(tall, T, 'webp', 80)]);
 const fallback = await getImage({ src: wide, width: Math.min(1440, wide.width), format: 'jpg', quality: 78 });
 ---
 <picture class={cls}>

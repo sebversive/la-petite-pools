@@ -17,7 +17,7 @@ Starting copy. Tighten freely, keep the voice: dry, confident, brief. Items mark
 - `lunch`: Lunch was at noon. It is ten past four and everyone is still in the pool.
 - `dog`: The only full-time resident. Does not swim. Attends.
 - `overhead`: Everything you need, and nothing to walk around.
-- `side-yard`: Formerly where the bins lived.
+- `side-yard`: Room enough, if the bins move.
 
 **Size picker heading:** Try one on for size
 **Note:** Drawn to scale beside a full-size crew cab pickup, which you already have room for.

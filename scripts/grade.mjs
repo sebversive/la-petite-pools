@@ -9,14 +9,15 @@ const OUT = 'src/assets/photos';
 // ev: exposure in stops. warm: white balance, positive is warmer. sat: per-photo trim.
 const shots = {
   'hero-day': { id: 19889109, crop: [0.225, 0.225, 0.775, 0.775], width: 3000, ev: 0.04, warm: 0.0, yellow: 0.42,
-    // Two wall lights, painted out with the plaster just below them: [left, top, width, height, shift down].
-    heal: [[0.362, 0.268, 0.047, 0.045, 0.048], [0.8, 0.257, 0.046, 0.041, 0.045]],
+    // Two wall lights, painted out with calm plaster nearby: [left, top, width, height, shift right, shift down].
+    heal: [[0.362, 0.268, 0.047, 0.045, -0.0888, -0.0064], [0.8, 0.257, 0.046, 0.041, 0.0561, 0.0038]],
     // Extra bare wall for the headline. All x and y values are in units of a frame 2353 wide.
     // Below the top of the wall the extra width goes into plain plaster and water. Above it,
     // the same width is spread across the planting so no single frond looks stretched.
-    widen: { units: 2353, by: 460, low: [640, 1112], high: [500, 1490], edge: (x) => 345 - (x - 480) * 0.0209, keep: [40, 2540] } },
+    widen: { units: 2353, by: 460, low: [640, 1112], high: [500, 1490], edge: (x) => 345 - (x - 480) * 0.0209, keep: [40, 2540],
+      shadow: { foot: [560, 921], corner: [1040, 628], right: 1120 }, deck: [921, 952] } },
   'hero-portrait': { id: 19889109, crop: [0.429, 0.382, 0.2835, 0.5316], width: 1700, ev: -0.09, warm: 0.0, yellow: 0.42,
-    heal: [[0.27, 0.085, 0.14, 0.085, 0.09]] },
+    heal: [[0.27, 0.085, 0.14, 0.085, -0.243, -0.0093]] },
   lunch: { id: 17899338, crop: [0, 0.42, 1, 0.5], width: 2400, ev: 0.05, warm: 0.11 },
   dog: { id: 3788365, crop: [0.04, 0.1, 0.92, 0.8625], width: 1800, ev: 0.22, warm: 0.05 },
   overhead: { id: 8839767, crop: [0.1, 0.24, 0.88, 0.66], width: 1800, ev: 0.12, warm: 0.0 },
@@ -55,23 +56,65 @@ function stretch(n, a, b, by) {
   return (X) => { const i = Math.max(0, Math.min(n + by - 1, Math.floor(X))); return out[i] + (out[i + 1] - out[i]) * (X - i); };
 }
 
+// Where the wall is widened, the big shadow's edge has to stay one straight line from the deck
+// to its corner. So each row is stretched in two parts, one either side of that edge.
+function wallRow(o) {
+  const { foot, corner, right } = o.shadow, by = o.by;
+  return (X, y) => {
+    const t = Math.max(0, Math.min(1, (y - corner[1]) / (foot[1] - corner[1])));
+    const e = corner[0] + (foot[0] - corner[0]) * t, E = corner[0] + by + (foot[0] - corner[0] - by) * t;
+    // Start clear of the agave, then move in under it.
+    const s = Math.max(0, Math.min(1, (y - 670) / 130)), a = o.low[0] - 20 - 120 * s * s * (3 - 2 * s);
+    if (X <= a) return X;
+    if (X <= E) return a + ((X - a) * (e - a)) / (E - a);
+    if (X <= right + by) return e + ((X - E) * (right - e)) / (right + by - E);
+    return X - by;
+  };
+}
+
 function widen({ data, info }, o) {
   const k = info.width / o.units, W = Math.round((o.keep[1] - o.keep[0]) * k), H = info.height;
-  const low = stretch(o.units, ...o.low, o.by), high = stretch(o.units, ...o.high, o.by);
+  const low = stretch(o.units, ...o.low, o.by), high = stretch(o.units, ...o.high, o.by), wall = wallRow(o);
   const out = Buffer.alloc(W * H * 3);
   const px = (x, y, c) => {
     x = Math.max(0, Math.min(info.width - 1.001, x)); y = Math.max(0, Math.min(H - 1.001, y));
     const i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j, p = (j * info.width + i) * 3 + c, q = p + info.width * 3;
     return (data[p] * (1 - u) + data[p + 3] * u) * (1 - v) + (data[q] * (1 - u) + data[q + 3] * u) * v;
   };
+  const [d0, d1] = o.deck;
   for (let X = 0; X < W; X++) {
-    const U = X / k + o.keep[0], xl = low(U), xh = high(U), edge = o.edge(xl), shift = o.edge(xh) - edge;
+    const U = X / k + o.keep[0], lw = low(U), xh = high(U);
     for (let Y = 0; Y < H; Y++) {
-      const a = Math.max(0, Math.min(1, (Y / k - edge) / 3 + 0.5)), d = (Y * W + X) * 3;
+      const y = Y / k, t = Math.max(0, Math.min(1, (y - d0) / (d1 - d0))), m = t * t * (3 - 2 * t);
+      const xl = m === 1 ? lw : wall(U, y) * (1 - m) + lw * m, edge = o.edge(xl), shift = o.edge(xh) - edge;
+      const a = Math.max(0, Math.min(1, (y - edge) / 3 + 0.5)), d = (Y * W + X) * 3;
       for (let c = 0; c < 3; c++) out[d + c] = (a > 0 ? a * px(xl * k, Y, c) : 0) + (a < 1 ? (1 - a) * px(xh * k, Y + shift * k, c) : 0);
     }
   }
   return { data: out, info: { width: W, height: H } };
+}
+
+// Lays a clean piece of plaster over something, then bends its tone to meet the wall on all four sides.
+function heal({ data, info }, X, Y, w, h, dx, dy) {
+  for (let c = 0; c < 3; c++) {
+    const at = (j, k) => ((Y + j) * info.width + X + k) * 3 + c, from = (j, k) => ((Y + j + dy) * info.width + X + k + dx) * 3 + c;
+    // Average the rim over a few pixels so grain on the edge does not streak inward.
+    const f = new Float32Array(w * h);
+    const rim = (j, k) => {
+      let s = 0, n = 0;
+      for (let v = -4; v <= 4; v++) for (let u = -4; u <= 4; u++) { s += data[at(j + v, k + u)] - data[from(j + v, k + u)]; n++; }
+      return s / n;
+    };
+    for (let j = 0; j < h; j++) for (let k = 0; k < w; k++) if (!j || !k || j === h - 1 || k === w - 1) f[j * w + k] = rim(j, k);
+    for (let n = 0; n < 900; n++) for (let j = 1; j < h - 1; j++) for (let k = 1; k < w - 1; k++) {
+      const p = j * w + k;
+      f[p] += 1.94 * ((f[p - 1] + f[p + 1] + f[p - w] + f[p + w]) / 4 - f[p]);
+    }
+    for (let j = 0; j < h; j++) for (let k = 0; k < w; k++) {
+      const a = Math.min(1, j / 8, k / 8, (h - 1 - j) / 8, (w - 1 - k) / 8), t = at(j, k);
+      data[t] = Math.max(0, Math.min(255, data[t] * (1 - a) + (data[from(j, k)] + f[j * w + k]) * a));
+    }
+  }
 }
 
 async function grade(name, s, src) {
@@ -81,13 +124,9 @@ async function grade(name, s, src) {
   let { data, info } = await input
     .extract({ left: Math.round(l * W), top: Math.round(t * H), width: Math.min(Math.floor(w * W), W - Math.round(l * W)), height: Math.min(Math.floor(h * H), H - Math.round(t * H)) })
     .resize({ width: s.widen ? undefined : s.width }).removeAlpha().raw().toBuffer({ resolveWithObject: true });
-  for (const [x, y, w2, h2, d] of s.heal ?? []) {
-    const X = Math.round(x * info.width), Y = Math.round(y * info.height), w3 = Math.round(w2 * info.width), h3 = Math.round(h2 * info.height), D = Math.round(d * info.height), f = 14;
-    for (let j = 0; j < h3; j++) for (let k = 0; k < w3; k++) {
-      const a = Math.min(1, j / f, k / f, (h3 - 1 - j) / f, (w3 - 1 - k) / f);
-      const to = ((Y + j) * info.width + X + k) * 3, from = ((Y + j + D) * info.width + X + k) * 3;
-      for (let c = 0; c < 3; c++) data[to + c] = data[to + c] * (1 - a) + data[from + c] * a;
-    }
+  for (const [x, y, w2, h2, dx, dy] of s.heal ?? []) {
+    const w3 = info.width, h3 = info.height;
+    heal({ data, info }, Math.round(x * w3), Math.round(y * h3), Math.round(w2 * w3), Math.round(h2 * h3), Math.round(dx * w3), Math.round(dy * h3));
   }
   if (s.widen) {
     const w3 = widen({ data, info }, s.widen);
