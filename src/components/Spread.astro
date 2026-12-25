@@ -33,14 +33,14 @@ import over from '../assets/photos/overhead.jpg';
   figure { display: grid; }
   .lunch { grid-column: 1 / -1; grid-template-columns: 76fr 24fr; align-items: end; }
   .lunch figcaption { padding: 0 var(--edge) 0 18px; max-width: 19em; }
-  .dog { grid-column: 11 / 24; margin-top: clamp(56px, 8vw, 150px); grid-template-columns: 1fr 31vw; align-items: end; }
+  .dog { grid-column: 11 / -1; padding-right: var(--edge); margin-top: clamp(56px, 8vw, 150px); grid-template-columns: 1fr 31vw; align-items: end; }
   .dog :global(picture) { grid-column: 2; grid-row: 1; }
   .dog figcaption { grid-column: 1; grid-row: 1; justify-self: end; max-width: 13em; padding-right: 18px; text-align: right; }
   .still { grid-column: 1 / -1; margin: var(--gap) 0; }
   .still :global(img) { aspect-ratio: 21 / 10; object-position: 50% 60%; }
   .side { grid-column: 1 / 16; padding-left: var(--edge); grid-template-columns: 45vw 1fr; align-items: start; }
   .side figcaption { padding-left: 18px; max-width: 11em; }
-  .over { grid-column: 17 / 24; align-self: end; }
+  .over { grid-column: 17 / -1; padding-right: var(--edge); align-self: end; }
   .over figcaption { padding-top: 14px; max-width: 16em; }
   @media (max-width: 767px) {
     .spread, .spread figure { display: block; padding: 0; }
