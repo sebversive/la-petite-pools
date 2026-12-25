@@ -1,0 +1,37 @@
+---
+import ArtPicture from './ArtPicture.astro';
+import day from '../assets/photos/hero-day.jpg';
+import tall from '../assets/photos/hero-portrait.jpg';
+---
+<section class="hero">
+  <h1>Small pools <br />for long <br class="phone" />Austin <br />afternoons</h1>
+  <div class="shot">
+    <ArtPicture wide={day} tall={tall} tallSizes="86vw" priority alt="Late sun on a white garden wall, two empty loungers and a folded parasol, all of it upside down again in the still water of a small pool." />
+  </div>
+  <div class="foot">
+    <p>Custom small pools and plunge pools for backyards that were told they were too little.</p>
+    <a class="go" href="#yard">Plan your pool</a>
+  </div>
+</section>
+<style>
+  .hero { --foot: clamp(76px, 10.5svh, 108px); position: relative; }
+  /* The frame fills whatever is left between the masthead and the line below it.
+     --t is how much of the photograph is cropped off the top. It gives up parasol before water. */
+  .shot { container-type: size; overflow: hidden; height: clamp(41vw, 100svh - var(--mast) - var(--foot), 59vw); }
+  .shot :global(img) { --t: max(1.2cqw, 51cqw - 100cqh); width: 100%; height: 100%; object-fit: cover; object-position: 50% calc(-1 * var(--t)); }
+  /* Set on the wall: every measure is a share of the photograph's width, so it cannot slide off. */
+  h1 { --h: clamp(41vw, 100svh - var(--mast) - var(--foot), 59vw); position: absolute; z-index: 1; left: 23.6vw; top: calc(14.9vw - max(1.2vw, 51vw - var(--h))); font-size: 5.7vw; line-height: 0.95; }
+  .phone { display: none; }
+  .foot { min-height: var(--foot); display: flex; align-items: center; justify-content: space-between; gap: 32px; padding: 12px var(--edge) 12px 23.8vw; }
+  .foot p { text-wrap: pretty; line-height: 1.45; }
+  @media (max-width: 1023px) and (min-width: 768px) { .foot { padding-left: var(--edge); } }
+  @media (max-width: 767px) {
+    /* Type stays whole on the paper. The picture hangs off the right edge below it. */
+    .phone { display: inline; }
+    h1 { position: static; padding: 6px 0 22px 18px; font-size: 15.2vw; line-height: 0.92; }
+    .shot { margin-left: 14vw; height: min(92vw, 46svh); min-height: 78vw; }
+    .shot :global(img) { object-position: 50% 100%; }
+    .foot { display: block; padding: 18px 20px 0; }
+    .foot .go { width: 100%; margin-top: 16px; }
+  }
+</style>

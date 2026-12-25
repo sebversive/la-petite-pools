@@ -6,5 +6,7 @@ export default defineConfig({
   site: site.url,
   trailingSlash: 'always',
   build: { inlineStylesheets: 'always' },
+  // Lighter AVIF effort: files a few percent larger, builds much faster.
+  image: { service: { entrypoint: 'astro/assets/services/sharp', config: { avif: { effort: 2 } } } },
   integrations: [sitemap({ filter: (page) => !page.includes('/thanks/') })],
 });

@@ -14,7 +14,7 @@ Starting copy. Tighten freely, keep the voice: dry, confident, brief. Items mark
 **Statement:** A full-size pool takes the yard. A small one leaves room for the table, the oak, the dog and the rest of your Saturday.
 
 **Captions**
-- `lunch`: Lunch, called for noon. It is now ten past four and somebody has opened the good rosé.
+- `lunch`: Lunch was at noon. It is ten past four and everyone is still in the pool.
 - `dog`: The only full-time resident. Does not swim. Attends.
 - `overhead`: Everything you need, and nothing to walk around.
 - `side-yard`: Formerly where the bins lived.
