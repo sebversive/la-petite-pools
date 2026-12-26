@@ -5,6 +5,7 @@ import { chromium } from 'playwright';
 import sharp from 'sharp';
 import { day, night } from '../src/art/palette.js';
 import { scenes } from '../src/art/spec.js';
+import { pieces } from '../src/art/spread.js';
 import { scene, floatArt, tiles, defs } from '../src/art/scenes.js';
 
 const out = new URL('../src/assets/art/', import.meta.url), file = (n) => new URL(n, out).pathname.replace(/^\/(\w:)/, '$1');
@@ -67,6 +68,27 @@ const water = async (name, scale = 1) => {
   }
   await p.close();
 };
-const jobs = { wide: () => paint('wide', 1.5), tall: () => paint('tall', 2), float: figure, plan: () => water('plan') };
+// Small paintings: paper, water, then whatever stands in front of it.
+const piece = async (name, scale = 1.5) => {
+  const pc = pieces[name], { w, h } = pc, [px, py, pw, ph] = pc.water.pool;
+  const p = await b.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: scale });
+  for (const [k, c] of [['day', day], ['night', night]]) {
+    const dark = k === 'night', { back, front } = pc.draw(c, dark);
+    const tooth = `<rect width="${w}" height="${h}" filter="url(#brush)" opacity="${dark ? 0.04 : 0.13}" style="mix-blend-mode:soft-light"/><rect width="${w}" height="${h}" filter="url(#grain)" opacity="${dark ? 0.3 : 0.16}" style="mix-blend-mode:${dark ? 'soft-light' : 'multiply'}"/>`;
+    await p.setContent(`<body style="margin:0;background:#fff;overflow:hidden;width:${w}px;height:${h}px;position:relative">` +
+      svg(w, h, `<defs>${defs}</defs><g filter="url(#hand)">${back}</g>`) +
+      `<canvas width="${pw * scale}" height="${ph * scale}" style="position:absolute;left:${px}px;top:${py}px;width:${pw}px;height:${ph}px"></canvas>` +
+      svg(w, h, `<defs>${defs}</defs><g filter="url(#hand)">${front}</g>`) + svg(w, h, `<defs>${defs}</defs>${tooth}`));
+    await p.evaluate(async ([src, sc, k]) => {
+      const { setup, T0 } = await import(src), cv = document.querySelector('canvas');
+      const gl = cv.getContext('webgl', { preserveDrawingBuffer: true }), wtr = setup(gl, sc);
+      const one = new OffscreenCanvas(1, 1), x = one.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 1, 1);
+      wtr.mask(one); wtr.draw(T0, k); gl.finish();
+    }, [pool, pc.water, dark ? 1 : 0]);
+    await sharp(await p.screenshot()).webp({ quality: 92, effort: 5 }).toFile(file(`${name}-${k}.webp`));
+  }
+  await p.close();
+};
+const jobs = { table: () => piece('table'), dog: () => piece('dog'), yard: () => piece('yard'), wide: () => paint('wide', 1.5), tall: () => paint('tall', 2), float: figure, plan: () => water('plan') };
 await Promise.all(Object.entries(jobs).filter(([k]) => !only || only.split(',').includes(k)).map(([, f]) => f()));
 await b.close();

@@ -25,3 +25,6 @@ export const night = {
   skinA: '#94756B', skinAs: '#6A5553', skinB: '#6A4E49', skinBs: '#483838', skinC: '#A48A7E', skinCs: '#776660',
   shadow: '#16222F', shadowO: 0.55,
 };
+// A few more naturals for the spread: rosé and a dachshund.
+Object.assign(day, { rose: '#EFB2A0', roseShade: '#D9907E', dog: '#B8743F', dogShade: '#91552D', dogEar: '#6B3B22', steel: '#1D2A38' });
+Object.assign(night, { rose: '#A57B7E', roseShade: '#80606A', dog: '#7E5A47', dogShade: '#5F4436', dogEar: '#45332B', steel: '#0D141C' });

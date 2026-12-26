@@ -4,8 +4,8 @@ import { at, shape, line } from './brush.js';
 import { stroller, lounger, recliner, floater } from './figures.js';
 import { oak, agave, parasol, house, paving, table } from './scenery.js';
 
-const cast = (c, d) => shape(d, c.shadow, `opacity="${c.shadowO}" filter="url(#soft)"`);
-const coping = (c, [x, y, w, h]) => [
+export const cast = (c, d) => shape(d, c.shadow, `opacity="${c.shadowO}" filter="url(#soft)"`);
+export const coping = (c, [x, y, w, h]) => [
   shape(`M${x - 26} ${y - 22}h${w + 52}v${h + 52}h${-w - 52}Z`, c.shadow, `opacity="${c.shadowO * 0.9}" filter="url(#soft)" transform="translate(-14 14)"`),
   shape(`M${x - 24} ${y - 20}h${w + 48}v${h + 40}h${-w - 48}Z`, c.coping), shape(`M${x - 24} ${y + h + 20}h${w + 48}v9h${-w - 48}Z`, c.copingShade),
   Array.from({ length: Math.floor((w + 48) / 118) }, (_, i) => line(`M${x - 24 + (i + 1) * 118} ${y - 20}v18M${x - 24 + (i + 1) * 118 - 40} ${y + h + 2}v18`, c.copingShade, 1.6)).join(''),

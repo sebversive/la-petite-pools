@@ -1,0 +1,18 @@
+---
+// A small painting, with its night version waiting in a template.
+import { getImage } from 'astro:assets';
+interface Props { day: ImageMetadata; night: ImageMetadata; alt: string; sizes: string }
+const { day, night, alt, sizes } = Astro.props;
+const W = [400, 800, 1200].filter((w) => w <= day.width);
+const set = async (src: ImageMetadata, format: 'avif' | 'webp', quality: number) => (await Promise.all(W.map(async (w) => `${(await getImage({ src, width: w, format, quality })).src} ${w}w`))).join(', ');
+const [da, dw, na, nw] = await Promise.all([set(day, 'avif', 60), set(day, 'webp', 78), set(night, 'avif', 60), set(night, 'webp', 78)]);
+const [df, nf] = await Promise.all([getImage({ src: day, width: 800, format: 'webp', quality: 78 }), getImage({ src: night, width: 800, format: 'webp', quality: 78 })]);
+---
+<div class="art">
+  <picture><source type="image/avif" srcset={da} sizes={sizes} /><source type="image/webp" srcset={dw} sizes={sizes} /><img src={df.src} alt={alt} width={day.width} height={day.height} loading="lazy" decoding="async" /></picture>
+  <template data-night><picture class="after"><source type="image/avif" srcset={na} sizes={sizes} /><source type="image/webp" srcset={nw} sizes={sizes} /><img src={nf.src} alt="" width={night.width} height={night.height} loading="lazy" decoding="async" /></picture></template>
+</div>
+<style>
+  .art { position: relative; }
+  .art :global(img) { width: 100%; height: auto; }
+</style>

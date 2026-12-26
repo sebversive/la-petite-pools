@@ -1,0 +1,38 @@
+---
+import Art from './Art.astro';
+import tableDay from '../assets/art/table-day.webp';
+import tableNight from '../assets/art/table-night.webp';
+import dogDay from '../assets/art/dog-day.webp';
+import dogNight from '../assets/art/dog-night.webp';
+import yardDay from '../assets/art/yard-day.webp';
+import yardNight from '../assets/art/yard-night.webp';
+---
+<section class="spread">
+  <p class="statement">A full-size pool takes the yard. A small one leaves room for the table, the oak, the dog and the rest of your Saturday.</p>
+  <figure class="table">
+    <Art day={tableDay} night={tableNight} sizes="(max-width: 700px) 100vw, 54vw" alt="Illustration: a round table beside a small pool after lunch, with a bottle of rosé, two glasses, a bowl of lemons and a straw hat left on a chair, under a blue and white parasol." />
+    <figcaption>Somebody has opened the good rosé. Nobody saw who.</figcaption>
+  </figure>
+  <figure class="dog">
+    <Art day={dogDay} night={dogNight} sizes="(max-width: 700px) 80vw, 32vw" alt="Illustration: a dachshund asleep on a striped towel at the edge of a pool, beside a pair of sunglasses." />
+    <figcaption>Biscuit, the only full-time resident. Does not swim. Attends.</figcaption>
+  </figure>
+  <figure class="yard">
+    <Art day={yardDay} night={yardNight} sizes="(max-width: 700px) 64vw, 22vw" alt="Illustration: a narrow pool in a side yard between a white wall and a live oak, with two wheelie bins parked at the far end." />
+    <figcaption>Room enough, if the bins move.</figcaption>
+  </figure>
+</section>
+<style>
+  .spread { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: clamp(16px, 2.2vw, 44px); align-items: start; padding: clamp(72px, 8vw, 160px) var(--edge) clamp(80px, 9vw, 180px); }
+  .statement { grid-column: 3 / 12; margin-bottom: clamp(56px, 7vw, 140px); font-size: clamp(26px, 2.9vw, 56px); font-weight: 500; line-height: 1.2; letter-spacing: -0.02em; text-wrap: balance; }
+  figure { margin: 0; }
+  figcaption { margin-top: 14px; max-width: 21em; font-style: italic; font-size: clamp(14px, 0.3vw + 10.4px, 17px); line-height: 1.4; text-wrap: pretty; }
+  .table { grid-column: 1 / 8; grid-row: 2 / 4; }
+  .dog { grid-column: 9 / 13; grid-row: 2; margin-top: clamp(24px, 3.4vw, 72px); }
+  .yard { grid-column: 9 / 12; grid-row: 3; margin-top: clamp(32px, 3.4vw, 72px); }
+  @media (max-width: 700px) {
+    .statement, .table { grid-column: 1 / -1; grid-row: auto; }
+    .dog { grid-column: 3 / -1; grid-row: auto; margin-top: 56px; }
+    .yard { grid-column: 1 / 9; grid-row: auto; margin-top: 56px; }
+  }
+</style>
