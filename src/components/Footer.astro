@@ -1,0 +1,24 @@
+---
+import { site } from '../site';
+---
+<footer>
+  <a class="logo" href="/"><img src="/logo-light.svg" alt="La Petite Pools, home" width="319" height="150" loading="lazy" /></a>
+  <p>Small pools, plunge pools and cocktail pools.</p>
+  <nav aria-label="Footer">
+    <a href="/#sizes">Sizes</a>
+    <a href="/#build">How it works</a>
+    <a href="/#questions">Questions</a>
+    <a href="/#plan">Plan your pool</a>
+  </nav>
+  <p class="c">© {new Date().getFullYear()} {site.name}</p>
+</footer>
+<style>
+  footer { display: grid; grid-template-columns: auto 1fr auto; gap: 24px clamp(32px, 5vw, 96px); align-items: center; padding: clamp(48px, 5vw, 96px) var(--edge) 32px; background: #141e29; color: var(--cream); }
+  .logo img { width: clamp(150px, 12vw, 230px); height: auto; }
+  nav { display: flex; flex-wrap: wrap; gap: 0 clamp(18px, 2.2vw, 40px); }
+  nav a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; font-weight: 600; }
+  nav a:hover { text-decoration: underline; text-underline-offset: 6px; }
+  footer :focus-visible { outline-color: var(--lemon); }
+  .c { grid-column: 1 / -1; padding-top: 20px; border-top: 1px solid rgb(246 239 224 / 0.3); font-size: 15px; }
+  @media (max-width: 860px) { footer { grid-template-columns: minmax(0, 1fr); } }
+</style>

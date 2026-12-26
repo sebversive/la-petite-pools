@@ -1,0 +1,45 @@
+---
+import { sizes } from '../site';
+---
+<section class="plan" id="plan" aria-labelledby="plan-h">
+  <form name="yard" method="POST" action="/thanks/" data-netlify="true" netlify-honeypot="company" aria-labelledby="plan-h">
+    <input type="hidden" name="form-name" value="yard" />
+    <p hidden><label>Leave this empty <input name="company" tabindex="-1" autocomplete="off" /></label></p>
+    <h2 id="plan-h">Tell us about <br />the yard</h2>
+    <p class="lede">Five quick things. We reply with whether it fits and what happens next.</p>
+    <div class="fields">
+      <p><label for="f-name">Name</label><input id="f-name" name="name" autocomplete="name" required /></p>
+      <p><label for="f-email">Email</label><input id="f-email" name="email" type="email" autocomplete="email" required /></p>
+      <p><label for="f-zip">ZIP</label><input id="f-zip" name="zip" inputmode="numeric" autocomplete="postal-code" pattern="[0-9]{5}(-[0-9]{4})?" title="Five digits" required /></p>
+      <p><label for="f-size">Size</label>
+        <select id="f-size" name="size">
+          <option>Not sure yet</option>
+          {sizes.map((s) => <option value={s.name}>{`${s.name}, ${s.h} by ${s.w} ft`}</option>)}
+        </select>
+      </p>
+      <p class="wide"><label for="f-odd">Anything odd about the yard</label><textarea id="f-odd" name="odd" rows="3" placeholder="Slope, narrow gate, enormous oak"></textarea></p>
+    </div>
+    <button class="go" type="submit">Send my yard</button>
+  </form>
+</section>
+<style>
+  /* The cabana stripe, once, at full scale. */
+  .plan { --s: clamp(44px, 6.25vw, 120px); --a: var(--parasol); --b: var(--cream); --panel: var(--navy); --text: var(--cream); padding: clamp(64px, 8vw, 160px) 0; background: repeating-linear-gradient(90deg, var(--a) 0 var(--s), var(--b) var(--s) calc(2 * var(--s))); scroll-margin-top: 0; }
+  :global(.night) .plan { --a: #33607f; --b: #2a3d50; --panel: #f6efe0; --text: #1d2a38; }
+  form { width: calc(10 * var(--s)); margin-left: calc(4 * var(--s)); padding: clamp(32px, 4.6vw, 88px); background: var(--panel); color: var(--text); transition: background-color 1.2s, color 1.2s; }
+  h2 { font-size: clamp(54px, 5.4vw, 104px); }
+  .lede { margin-top: 16px; max-width: 30em; }
+  .fields { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(22px, 2.2vw, 40px) clamp(20px, 3vw, 56px); margin: clamp(32px, 3.6vw, 64px) 0; }
+  .wide { grid-column: 1 / -1; }
+  label { display: block; font-weight: 600; font-size: clamp(14px, 0.3vw + 11.6px, 17px); }
+  input, select, textarea { display: block; width: 100%; min-height: 48px; padding: 8px 0; border: 0; border-bottom: 1px solid currentColor; border-radius: 0; background: transparent; color: inherit; font: inherit; font-size: max(16px, 1em); }
+  select { appearance: none; padding-right: 24px; background: linear-gradient(45deg, #0000 50%, currentColor 0) right 10px center / 7px 7px no-repeat, linear-gradient(-45deg, #0000 50%, currentColor 0) right 3px center / 7px 7px no-repeat; text-overflow: ellipsis; }
+  option { background: var(--panel); color: var(--text); }
+  textarea { resize: vertical; line-height: 1.5; }
+  ::placeholder { color: inherit; opacity: 0.62; }
+  form :focus-visible { outline-color: var(--lemon); }
+  :global(.night) form :focus-visible { outline-color: var(--navy); }
+  .go:hover { background: var(--text); color: var(--panel); }
+  @media (max-width: 1023px) { form { margin-inline: auto; width: calc(100% - 2 * var(--s)); } }
+  @media (max-width: 700px) { .plan { --s: 13vw; padding: 64px 0; } form { width: auto; margin: 0 16px; padding: 32px 22px; } .fields { grid-template-columns: minmax(0, 1fr); } .go { width: 100%; } }
+</style>

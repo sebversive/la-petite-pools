@@ -1,0 +1,15 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Got it | La Petite Pools" description="Your yard is with us. We will reply by email." index={false}>
+  <section class="thanks">
+    <h1>Got it. Go sit in the shade.</h1>
+    <p>Your yard is with us. We will reply by email.</p>
+    <a class="go" href="/">Back to the pool</a>
+  </section>
+</Base>
+<style>
+  .thanks { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 28px; padding: 160px var(--edge) 96px; }
+  h1 { max-width: 9em; font-size: clamp(64px, 9vw, 168px); line-height: 0.95; }
+  p { font-size: clamp(18px, 1.2vw + 10px, 24px); }
+</style>
