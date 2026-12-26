@@ -99,7 +99,7 @@ const plan = [
     near.disconnect();
     // Called from the water's resize observer, when sizes are already known.
     live(box, scenes.plan, { units: (w, h) => { const k = 1200 / still.clientWidth; return [w * k, h * k]; } });
-  }, { rootMargin: '400px 0px' });
+  });
   idle(() => near.observe(box));
 </script>
 <style>
