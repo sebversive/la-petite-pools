@@ -1,54 +1,87 @@
 ---
-import ArtPicture from './ArtPicture.astro';
-import day from '../assets/photos/hero-day.jpg';
-import tall from '../assets/photos/hero-portrait.jpg';
 import { getImage } from 'astro:assets';
-import type { ImageMetadata } from 'astro';
-// Which parts of each crop are water. If a mask is missing the photograph simply stays still.
-const masks = import.meta.glob<{ default: ImageMetadata }>('../assets/photos/hero-*-mask.png', { eager: true });
-const mask = async (name: string) => {
-  const src = masks[`../assets/photos/${name}-mask.png`]?.default;
-  return src && (await getImage({ src, width: 1500, format: 'png', quality: 90 })).src;
+import Scene from './Scene.astro';
+import { scenes } from '../art/spec.js';
+import wideDay from '../assets/art/wide-day.webp';
+import wideNight from '../assets/art/wide-night.webp';
+import tallDay from '../assets/art/tall-day.webp';
+import tallNight from '../assets/art/tall-night.webp';
+import floatDay from '../assets/art/float-day.webp';
+import floatNight from '../assets/art/float-night.webp';
+import wideMask from '../assets/art/wide-mask.png';
+import tallMask from '../assets/art/tall-mask.png';
+const webp = async (src: ImageMetadata, width: number) => (await getImage({ src, width, format: 'webp', quality: 82 })).src;
+const [fd, fn] = await Promise.all([webp(floatDay, 640), webp(floatNight, 640)]);
+// Where things sit, as shares of the drawing, so the page and the painting can never drift apart.
+const place = (k: 'wide' | 'tall') => {
+  const { w, h, pool: [x, y, pw, ph], float: [fx, fy, fs, ft] } = scenes[k], pc = (n: number) => `${(n * 100).toFixed(4)}%`;
+  return `--w:${w};--h:${h};--px:${pc(x / w)};--py:${pc(y / h)};--pw:${pc(pw / w)};--ph:${pc(ph / h)};--fx:${pc((x + fx) / w)};--fy:${pc((y + fy) / h)};--fs:${pc((420 * fs) / w)};--ft:${ft}deg`;
 };
-const [wideMask, tallMask] = await Promise.all([mask('hero-day'), mask('hero-portrait')]);
+const rules = `.stage{${place('wide')}}@media(max-width:700px){.stage{${place('tall')}}}`;
 ---
+<style is:inline set:html={rules}></style>
 <section class="hero">
-  <h1>Small pools <br />for long <br class="phone" />Austin <br />afternoons</h1>
-  <div class="shot" data-wide-mask={wideMask} data-tall-mask={tallMask} data-wide-ratio={day.width / day.height} data-tall-ratio={tall.width / tall.height}>
-    <ArtPicture wide={day} tall={tall} tallSizes="86vw" priority alt="Late sun on a white garden wall, two empty loungers and a folded parasol, all of it upside down again in the still water of a small pool." />
-  </div>
-  <div class="foot">
-    <p>Custom small pools and plunge pools for backyards that were told they were too little.</p>
-    <a class="go" href="#yard">Plan your pool</a>
+  <div class="stage" data-wide={wideMask.src} data-tall={tallMask.src}>
+    <Scene wide={wideDay} tall={tallDay} first alt="A resort poster of a long afternoon. A tall woman in a striped caftan holds her hat beside a small turquoise pool. Another lies reading under a blue and white parasol. Behind them, a low white house and live oaks." />
+    <div class="water" aria-hidden="true"></div>
+    <div class="float" aria-hidden="true"><div><img src={fd} alt="" width="420" height="420" /></div></div>
+    <div class="copy">
+      <h1>Small pools for <br class="wide" />long afternoons</h1>
+      <p>Custom small pools and plunge pools for backyards that were told they were too little.</p>
+      <a class="go" href="/#plan">Plan your pool</a>
+    </div>
+    <div class="foot">
+      <button type="button" class="swim" aria-pressed="false"><i aria-hidden="true"></i>Night swim</button>
+      <p class="cap"><span class="d">Lunch was called for noon. It is now ten past four.</span><span class="n" aria-hidden="true">11:40 p.m. The party ended at nine. These three were informed.</span></p>
+    </div>
+    <template><div class="after"><Scene wide={wideNight} tall={tallNight} alt="" /></div><img class="after" src={fn} alt="" width="420" height="420" /></template>
   </div>
 </section>
 <script>
-  import { water } from '../scripts/water';
-  const box = document.querySelector<HTMLElement>('.shot[data-wide-mask][data-tall-mask]');
-  // The photograph comes first. The water starts once everything else has finished loading.
-  const begin = () => box && ('requestIdleCallback' in window ? requestIdleCallback(() => water(box), { timeout: 1500 }) : setTimeout(() => water(box), 200));
-  if (document.readyState === 'complete') begin(); else addEventListener('load', begin, { once: true });
+  import { hero } from '../scripts/hero';
+  hero(document.querySelector<HTMLElement>('.stage')!);
 </script>
 <style>
-  .hero { --foot: clamp(76px, 10.5svh, 108px); position: relative; }
-  /* The frame fills whatever is left between the masthead and the line below it.
-     --t is how much of the photograph is cropped off the top. It gives up parasol before water. */
-  .shot { position: relative; container-type: size; overflow: hidden; height: clamp(41vw, 100svh - var(--mast) - var(--foot), 59vw); }
-  .shot :global(img) { --t: max(1.2cqw, 51cqw - 100cqh); width: 100%; height: 100%; object-fit: cover; object-position: 50% calc(-1 * var(--t)); }
-  .shot :global(canvas) { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 1.6s ease; pointer-events: none; }
-  /* Set on the wall: every measure is a share of the photograph's width, so it cannot slide off. */
-  h1 { --h: clamp(41vw, 100svh - var(--mast) - var(--foot), 59vw); position: absolute; z-index: 1; left: 23.6vw; top: calc(14.9vw - max(1.2vw, 51vw - var(--h))); font-size: 5.7vw; line-height: 0.95; }
-  .phone { display: none; }
-  .foot { min-height: var(--foot); display: flex; align-items: center; justify-content: space-between; gap: 32px; padding: 12px var(--edge) 12px 23.8vw; }
-  .foot p { text-wrap: pretty; line-height: 1.45; }
-  @media (max-width: 1023px) and (min-width: 768px) { .foot { padding-left: var(--edge); } }
-  @media (max-width: 767px) {
-    /* Type stays whole on the paper. The picture hangs off the right edge below it. */
-    .phone { display: inline; }
-    h1 { position: static; padding: 6px 0 22px 18px; font-size: 15.2vw; line-height: 0.92; }
-    .shot { margin-left: 14vw; height: min(92vw, 46svh); min-height: 78vw; }
-    .shot :global(img) { object-position: 50% 100%; }
-    .foot { display: block; padding: 18px 20px 0; }
-    .foot .go { width: 100%; margin-top: 16px; }
+  .hero { overflow: hidden; background: var(--cream); }
+  /* The painting never shrinks below a readable pool. Between 700 and 1180 px its right side runs off the page. */
+  .stage { position: relative; width: max(100%, 1180px); aspect-ratio: var(--w) / var(--h); container-type: inline-size; }
+  .stage > :global(picture img), .stage > :global(.after img) { width: 100%; height: auto; }
+  .stage > :global(.after) { position: absolute; inset: 0; opacity: 0; transition: opacity 1.2s; }
+  :global(.night) .stage :global(.after) { opacity: 1; }
+  .water { position: absolute; left: var(--px); top: var(--py); width: var(--pw); height: var(--ph); }
+  .water :global(canvas) { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity 0.9s; }
+  .float { position: absolute; left: var(--fx); top: var(--fy); width: var(--fs); transform: translate(-50%, -50%) rotate(var(--ft)); }
+  .float div { position: relative; }
+  .float :global(img) { width: 100%; }
+  .float :global(.after) { position: absolute; inset: 0; opacity: 0; transition: opacity 1.2s; }
+
+  .copy { --u: calc(100cqw / 2000); position: absolute; left: var(--px); top: var(--py); width: var(--pw); height: var(--ph); padding: calc(58 * var(--u)) calc(52 * var(--u)) 0; color: var(--ink); transition: color 1.2s; }
+  h1 { font-size: calc(140 * var(--u)); line-height: 0.93; margin-left: -0.03em; }
+  .copy p { max-width: 27em; margin: calc(38 * var(--u)) 0 calc(28 * var(--u)); font-weight: 600; line-height: 1.4; text-wrap: pretty; }
+
+  .foot { position: absolute; left: calc(var(--px) - 0.2%); bottom: 0; height: calc(100% - var(--py) - var(--ph) - 2.7%); display: flex; align-items: center; gap: clamp(14px, 1.6vw, 32px); color: var(--ink); transition: color 1.2s; }
+  .swim { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 650; cursor: pointer; }
+  .swim:hover { text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 2px; }
+  /* A sun that the night slides across. */
+  .swim i { position: relative; width: 24px; height: 24px; border-radius: 50%; background: var(--navy); overflow: hidden; }
+  .swim i::before { content: ''; position: absolute; inset: 3px; border-radius: 50%; background: #fffbf1; transition: transform 0.6s; transform: translateX(-9px); }
+  .swim[aria-pressed='true'] i { background: var(--cream); }
+  .swim[aria-pressed='true'] i::before { background: var(--navy); transform: translateX(7px); }
+  .cap { position: relative; font-style: italic; font-size: clamp(14px, 0.3vw + 10.4px, 17px); line-height: 1.35; white-space: nowrap; }
+  .cap span { transition: opacity 0.6s; }
+  .n { position: absolute; left: 0; top: 0; opacity: 0; }
+  :global(.night) .n { opacity: 1; } :global(.night) .d { opacity: 0; }
+  @media (max-width: 700px) {
+    .hero { padding-top: 34px; transition: background-color 1.2s; background: var(--paper); }
+    .stage { width: 100%; }
+    .wide { display: none; }
+    .copy { --u: calc(100cqw / 780); padding: calc(56 * var(--u)) calc(40 * var(--u)) 0; }
+    h1 { font-size: calc(138 * var(--u)); line-height: 0.9; }
+    .copy p { margin: 22px 0 20px; font-size: 16.5px; }
+    .foot { display: block; left: 0; right: 0; top: 0; bottom: 0; height: auto; pointer-events: none; }
+    .foot button { pointer-events: auto; }
+    .swim { position: absolute; right: 18px; top: 2px; font-size: 15px; }
+    .cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 0 20px 14px; } .n { left: 20px; right: 20px; }
+    .cap { white-space: normal; } .cap span { display: block; max-width: 17em; }
   }
 </style>

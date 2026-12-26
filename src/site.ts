@@ -3,8 +3,9 @@ export const site = {
   name: 'La Petite Pools',
   // Placeholder. Swap in the real domain before launch.
   url: 'https://www.lapetitepools.com',
-  city: 'Austin',
-  region: 'TX',
+  // Left empty on purpose: the site names no city, state or region.
+  city: '',
+  region: '',
   // Flip to true at launch. While false, every page is noindex.
   live: false,
 };

@@ -1,15 +1,14 @@
 ---
-import '@fontsource-variable/montserrat/wght.css';
-import '@fontsource-variable/montserrat/wght-italic.css';
 import '../styles.css';
 import { getImage } from 'astro:assets';
 import { site } from '../site';
-import hero from '../assets/photos/hero-day.jpg';
-import roman from '@fontsource-variable/montserrat/files/montserrat-latin-wght-normal.woff2?url';
+import scene from '../assets/art/wide-day.webp';
+import script from '@fontsource/yellowtail/files/yellowtail-latin-400-normal.woff2?url';
+import sans from '@fontsource-variable/montserrat/files/montserrat-latin-wght-normal.woff2?url';
 interface Props { title: string; description: string; index?: boolean; jsonLd?: Record<string, unknown> }
 const { title, description, index = true, jsonLd } = Astro.props;
 const canonical = new URL(Astro.url.pathname, site.url).href;
-const og = new URL((await getImage({ src: hero, width: 1200, height: 630, fit: 'cover', position: 'bottom', format: 'jpg', quality: 82 })).src, site.url).href;
+const og = new URL((await getImage({ src: scene, width: 1200, height: 630, fit: 'cover', position: 'bottom', format: 'jpg', quality: 82 })).src, site.url).href;
 ---
 <!doctype html>
 <html lang="en">
@@ -21,8 +20,9 @@ const og = new URL((await getImage({ src: hero, width: 1200, height: 630, fit: '
     {(!site.live || !index) && <meta name="robots" content="noindex, nofollow" />}
     <link rel="canonical" href={canonical} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="preload" href={roman} as="font" type="font/woff2" crossorigin />
-    <meta name="theme-color" content="#F6EFE0" />
+    <link rel="preload" href={script} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={sans} as="font" type="font/woff2" crossorigin />
+    <meta name="theme-color" content="#88BCD7" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={site.name} />
     <meta property="og:title" content={title} />
@@ -37,16 +37,41 @@ const og = new URL((await getImage({ src: hero, width: 1200, height: 630, fit: '
   <body>
     <a class="skip" href="#main">Skip to content</a>
     <header>
-      <a class="logo" href="/"><img src="/logo.svg" alt="La Petite Pools, home" width="319" height="150" /></a>
+      <div class="awning" aria-hidden="true"><i></i></div>
+      <div class="bar">
+        <a class="logo" href="/"><img src="/logo.svg" alt="La Petite Pools, home" width="319" height="150" /><img class="lit" data-src="/logo-light.svg" alt="" width="319" height="150" /></a>
+        <nav aria-label="Main">
+          <a href="/#sizes">Sizes</a>
+          <a href="/#build">How it works</a>
+          <a href="/plunge-pools/">Plunge pools</a>
+          <a href="/small-pool-cost/">Cost</a>
+          <a href="/#plan">Plan your pool</a>
+        </nav>
+      </div>
     </header>
     <main id="main"><slot /></main>
     <slot name="footer" />
   </body>
 </html>
 <style>
-  :global(:root) { --mast: clamp(76px, 11svh, 112px); }
-  header { height: var(--mast); display: flex; justify-content: space-between; align-items: center; padding: 0 var(--edge); }
-  .logo { display: block; }
-  .logo img { height: calc(var(--mast) - 20px); width: auto; }
-  @media (max-width: 767px) { :global(:root) { --mast: 74px; } }
+  /* No edge between header and picture: the sky of the drawing is the paper of the page. */
+  header { position: absolute; z-index: 5; top: 0; left: 0; right: 0; color: var(--ink); transition: color 1.2s; pointer-events: none; }
+  header a { pointer-events: auto; }
+  .awning { --a: var(--parasol); --b: #fffbf1; --s: clamp(26px, 2.78vw, 56px); --d: calc(var(--s) * 0.36); filter: drop-shadow(0 5px 7px rgb(29 42 56 / 0.2)); }
+  .awning i { display: block; height: calc(var(--d) + var(--s) / 2); background: repeating-linear-gradient(90deg, var(--a) 0 var(--s), var(--b) var(--s) calc(2 * var(--s)));
+    --m: linear-gradient(#000 0 0) top / 100% calc(var(--d) + 0.5px) no-repeat, radial-gradient(circle at 50% 0, #000 calc(var(--s) / 2 - 0.5px), #0000 calc(var(--s) / 2)) 0 var(--d) / var(--s) calc(var(--s) / 2) repeat-x;
+    -webkit-mask: var(--m); mask: var(--m); }
+  :global(.night) .awning { --a: #4c7f9f; --b: #bfd0d4; }
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: clamp(2px, 0.5vw, 10px) var(--edge) 0; }
+  .logo { position: relative; flex: none; }
+  .logo img { height: clamp(54px, 4.9vw, 96px); width: auto; transition: opacity 1.2s; }
+  .lit { position: absolute; inset: 0; opacity: 0; }
+  :global(.night) .logo img { opacity: 0; }
+  :global(.night) .logo .lit { opacity: 1; }
+  nav { display: flex; gap: clamp(18px, 2.3vw, 46px); font-weight: 600; font-size: clamp(15px, 0.3vw + 11.6px, 18px); }
+  nav a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
+  nav a:hover { text-decoration: underline; text-underline-offset: 7px; text-decoration-thickness: 2px; text-decoration-color: var(--parasol); }
+  nav a:last-child { text-decoration: underline; text-underline-offset: 7px; text-decoration-thickness: 2px; text-decoration-color: var(--lemon); }
+  @media (max-width: 860px) { nav a:not(:last-child) { display: none; } }
+  @media (max-width: 700px) { nav { display: none; } .logo img { height: 58px; } .bar { padding-top: 4px; } }
 </style>
