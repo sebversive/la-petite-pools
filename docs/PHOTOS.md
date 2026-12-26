@@ -8,7 +8,7 @@ Real photos of finished La Petite pools replace these as they arrive.
 
 Add this to the end of every prompt if you are generating images:
 
-> Shot on 1970 Kodachrome transparency film, medium format, noon sun, hard clean shadows, saturated turquoise and warm skin tones, fine grain, candid and unposed, midcentury limestone house in Austin Texas, live oaks and agave, no text, no logos
+> Shot on 1970 Kodachrome transparency film, medium format, noon sun, hard clean shadows, saturated turquoise and warm skin tones, fine grain, candid and unposed, midcentury limestone house, live oaks and agave, no text, no logos
 
 ## Shot list
 
