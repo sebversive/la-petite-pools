@@ -3,9 +3,14 @@ import { build, built, setup, T0 } from './pool.js';
 import { night } from './night';
 
 type Bed = [number, number, number, number];
-interface Options { mask?: string; units?: () => [number, number]; bed?: (s: number) => Bed | undefined }
+interface Options { mask?: string; units?: (w: number, h: number) => [number, number]; bed?: (s: number) => Bed | undefined }
+interface Lean { connection?: { saveData?: boolean }; deviceMemory?: number }
+
+// The still painting is the whole picture; moving water is a treat. Skip it to save data, on small-memory phones and for reduced motion.
+const lean = () => { const n = navigator as Navigator & Lean; return !!n.connection?.saveData || (n.deviceMemory ?? 8) < 4; };
 
 export function live(box: HTMLElement, spec: object, opt: Options = {}) {
+  if (lean()) return () => {};
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   let end: (() => void) | undefined;
   const choose = () => { end?.(); end = calm.matches ? undefined : start(box, spec, opt); };
@@ -22,12 +27,15 @@ function start(box: HTMLElement, spec: object, opt: Options) {
   if (!gl) return undefined;
   const prog = build(gl);
   let water: ReturnType<typeof setup>, time = T0, last = 0, raf = 0, seen = false, ready = false, over = false, dark = night.want;
+  // The box's size comes from the observer, after layout, so nothing here makes the page lay itself out again.
+  let bw = 0, bh = 0, sized: () => void;
+  const measured = new Promise<void>((r) => (sized = r));
 
   const size = () => {
     const d = Math.min(devicePixelRatio || 1, 1.5);
-    canvas.width = Math.max(1, Math.round(box.clientWidth * d));
-    canvas.height = Math.max(1, Math.round(box.clientHeight * d));
-    if (opt.units) water?.area(...opt.units());
+    canvas.width = Math.max(1, Math.round(bw * d));
+    canvas.height = Math.max(1, Math.round(bh * d));
+    if (opt.units) water?.area(...opt.units(bw, bh));
   };
   const draw = () => water?.draw(time, dark, opt.bed?.(time - T0));
   const frame = (now: number) => {
@@ -44,7 +52,8 @@ function start(box: HTMLElement, spec: object, opt: Options) {
     if (go && !raf) { if (!seen) dark = night.want; last = performance.now(); raf = requestAnimationFrame(frame); }
     if (!go && raf) { cancelAnimationFrame(raf); raf = 0; dark = night.want; }
   };
-  const resize = new ResizeObserver(() => { if (ready) { size(); draw(); } });
+  const resize = new ResizeObserver(([e]) => { bw = e.contentRect.width; bh = e.contentRect.height; sized(); if (ready) { size(); draw(); } });
+  resize.observe(box);
   const view = new IntersectionObserver(([e]) => { seen = e.isIntersecting; play(); });
   const lost = (e: Event) => { e.preventDefault(); stop(); };
   const stop = () => {
@@ -77,6 +86,7 @@ function start(box: HTMLElement, spec: object, opt: Options) {
       x.fillRect(0, 0, 1, 1);
       mask = c;
     }
+    await measured;
     if (over) return;
     water.mask(mask);
     size();
@@ -93,10 +103,9 @@ function start(box: HTMLElement, spec: object, opt: Options) {
     box.append(canvas);
     size();
     draw();
-    canvas.getBoundingClientRect();
+    void getComputedStyle(canvas).opacity; // starts the fade from 0; resolves style only, no layout
     canvas.style.opacity = '1';
     ready = true;
-    resize.observe(box);
     view.observe(box);
     document.addEventListener('visibilitychange', play);
   })();

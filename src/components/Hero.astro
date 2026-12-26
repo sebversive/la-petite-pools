@@ -44,14 +44,14 @@ const rules = `.stage{${place('wide')}}@media(max-width:700px){.stage{${place('t
 <style>
   .hero { overflow: hidden; background: var(--cream); }
   /* The painting never shrinks below a readable pool. Between 700 and 1180 px its right side runs off the page. */
-  .stage { position: relative; width: max(100%, 1180px); aspect-ratio: var(--w) / var(--h); container-type: inline-size; }
+  .stage { position: relative; width: max(100%, 1180px); aspect-ratio: var(--w) / var(--h); }
   .stage > :global(picture img), .stage > :global(.after img) { width: 100%; height: auto; }
   .water { position: absolute; left: var(--px); top: var(--py); width: var(--pw); height: var(--ph); }
   .float { position: absolute; left: var(--fx); top: var(--fy); width: var(--fs); transform: translate(-50%, -50%) rotate(var(--ft)); }
   .float div { position: relative; }
   .float :global(img) { width: 100%; }
 
-  .copy { --u: calc(100cqw / 2000); position: absolute; left: var(--px); top: var(--py); width: var(--pw); height: var(--ph); padding: calc(58 * var(--u)) calc(52 * var(--u)) 0; color: var(--ink); transition: color 1.2s; }
+  .copy { --u: calc(max(100vw, 1180px) / 2000); position: absolute; left: var(--px); top: var(--py); width: var(--pw); height: var(--ph); padding: calc(58 * var(--u)) calc(52 * var(--u)) 0; color: var(--ink); transition: color 1.2s; }
   h1 { font-size: calc(140 * var(--u)); line-height: 0.93; margin-left: -0.03em; }
   .copy p { max-width: 27em; margin: calc(38 * var(--u)) 0 calc(28 * var(--u)); font-weight: 600; line-height: 1.4; text-wrap: pretty; }
 
@@ -71,7 +71,7 @@ const rules = `.stage{${place('wide')}}@media(max-width:700px){.stage{${place('t
     .hero { padding-top: 34px; transition: background-color 1.2s; background: var(--paper); }
     .stage { width: 100%; }
     .wide { display: none; }
-    .copy { --u: calc(100cqw / 780); padding: calc(56 * var(--u)) calc(40 * var(--u)) 0; }
+    .copy { --u: calc(100vw / 780); padding: calc(56 * var(--u)) calc(40 * var(--u)) 0; }
     h1 { font-size: calc(138 * var(--u)); line-height: 0.9; }
     .copy p { margin: 22px 0 20px; font-size: 16.5px; }
     .foot { display: block; left: 0; right: 0; top: 0; bottom: 0; height: auto; pointer-events: none; }

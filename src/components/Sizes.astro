@@ -1,5 +1,5 @@
 ---
-// The size picker, drawn as a site plan. Everything below is in feet; one foot on the page is --ft.
+// The size picker, drawn as a site plan. Everything below is in feet; one foot on the page is --ft, worked out from the viewport.
 import { getImage } from 'astro:assets';
 import { sizes } from '../site';
 import dayWater from '../assets/art/plan-water-day.webp';
@@ -97,12 +97,15 @@ const plan = [
   const near = new IntersectionObserver(([e]) => {
     if (!e.isIntersecting) return;
     near.disconnect();
-    live(box, scenes.plan, { units: () => { const k = 1200 / still.clientWidth; return [box.clientWidth * k, box.clientHeight * k]; } });
+    // Called from the water's resize observer, when sizes are already known.
+    live(box, scenes.plan, { units: (w, h) => { const k = 1200 / still.clientWidth; return [w * k, h * k]; } });
   }, { rootMargin: '400px 0px' });
   idle(() => near.observe(box));
 </script>
 <style>
-  .sizes { --w: 16; --h: 10; display: grid; grid-template-columns: minmax(300px, 4fr) 7fr; gap: 40px clamp(40px, 5vw, 110px); align-items: center; padding: clamp(80px, 9vw, 180px) var(--edge) clamp(56px, 6vw, 120px); scroll-margin-top: 20px; }
+  /* The plan takes 7 of 11 shares of the row and leaves the words at least 300 px. Written out in viewport units so no box has to be measured. */
+  .sizes { --w: 16; --h: 10; --gap: clamp(40px, 5vw, 110px); --row: calc(100vw - 2 * var(--edge) - var(--gap)); --ft: calc(min(var(--row) * 7 / 11, var(--row) - 300px) / 46);
+    display: grid; grid-template-columns: minmax(0, 1fr) calc(46 * var(--ft)); gap: 40px var(--gap); align-items: center; padding: clamp(80px, 9vw, 180px) var(--edge) clamp(56px, 6vw, 120px); scroll-margin-top: 20px; }
   h2 { font-size: clamp(60px, 6.4vw, 124px); margin-left: -0.03em; }
   .intro { margin: 26px 0 34px; max-width: 26em; }
   fieldset { border: 0; padding: 0; margin: 0; }
@@ -119,8 +122,8 @@ const plan = [
   .facts { margin-top: 10px; font-style: italic; }
   .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-  .yard { container-type: inline-size; overflow: hidden; color: var(--ink); }
-  .lot { --ft: calc(100cqw / 46); position: relative; width: calc(46 * var(--ft)); aspect-ratio: 460 / 335; }
+  .yard { overflow: hidden; color: var(--ink); }
+  .lot { position: relative; width: calc(46 * var(--ft)); aspect-ratio: 460 / 335; }
   svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
   svg :global(*) { vector-effect: non-scaling-stroke; }
   .tag { position: absolute; font-size: clamp(10px, 0.25vw + 8px, 12.5px); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; line-height: 1.25; white-space: nowrap; }
@@ -145,9 +148,8 @@ const plan = [
   .x::after, .t::after { inset: -5px -5px; height: 10px; }
   .y::after { inset: -5px -5px; width: 10px; background-position: top, bottom; }
   @media (max-width: 900px) {
-    .sizes { grid-template-columns: minmax(0, 1fr); }
+    .sizes { --ft: calc((100vw - 2 * var(--edge)) / 30.4); grid-template-columns: minmax(0, 1fr); }
     .info { min-height: 0; }
-    /* Phones see the part of the lot that matters: house, pool, truck. */
-    .lot { --ft: calc(100cqw / 30.4); }
+    /* Phones see the part of the lot that matters: house, pool, truck. --ft above shows 30.4 of its 46 feet. */
   }
 </style>
