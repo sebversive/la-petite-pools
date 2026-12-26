@@ -3,8 +3,6 @@ import '../styles.css';
 import { getImage } from 'astro:assets';
 import { site } from '../site';
 import scene from '../assets/art/wide-day.webp';
-import script from '@fontsource/yellowtail/files/yellowtail-latin-400-normal.woff2?url';
-import sans from '@fontsource-variable/montserrat/files/montserrat-latin-wght-normal.woff2?url';
 interface Props { title: string; description: string; index?: boolean; jsonLd?: Record<string, unknown> }
 const { title, description, index = true, jsonLd } = Astro.props;
 const canonical = new URL(Astro.url.pathname, site.url).href;
@@ -20,8 +18,7 @@ const og = new URL((await getImage({ src: scene, width: 1200, height: 630, fit: 
     {(!site.live || !index) && <meta name="robots" content="noindex, nofollow" />}
     <link rel="canonical" href={canonical} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="preload" href={script} as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href={sans} as="font" type="font/woff2" crossorigin />
+    {/* No font preloads. The headline's letters (src/assets/fonts) are small enough to ride inside the CSS; the rest swap in over size-matched fallbacks. */}
     <meta name="theme-color" content="#88BCD7" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={site.name} />

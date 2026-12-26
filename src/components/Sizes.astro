@@ -117,7 +117,7 @@ const plan = [
   label:has(:checked) .nm::before { background: currentColor; }
   label:hover .nm { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; }
   label:has(:focus-visible) { outline: 3px solid var(--ink); outline-offset: 4px; }
-  .ft { font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ft { font-family: 'Montserrat', 'Montserrat figures fallback'; font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .info { display: none; margin-top: 24px; min-height: 7.5em; max-width: 30em; }
   .facts { margin-top: 10px; font-style: italic; }
   .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -135,7 +135,7 @@ const plan = [
   .w { position: absolute; inset: 0; overflow: hidden; outline: 1px solid currentColor; background: #79c6d1; transition: background-color 1.2s; }
   .w img { position: absolute; left: 0; top: 0; width: calc(20 * var(--ft)); max-width: none; height: auto; }
   .steps { position: absolute; z-index: 1; left: 0; top: 0; bottom: 0; width: calc(3 * var(--ft)); background: repeating-linear-gradient(90deg, #0000 0 calc(var(--ft) - 1px), color-mix(in srgb, var(--navy) 45%, transparent) 0 var(--ft)); }
-  .dim { position: absolute; font-size: clamp(11px, 0.3vw + 8.4px, 14px); font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .dim { position: absolute; font-family: 'Montserrat', 'Montserrat figures fallback'; font-size: clamp(11px, 0.3vw + 8.4px, 14px); font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .dim b { position: relative; z-index: 1; display: none; padding: 0 6px; background: var(--paper); transition: background-color 1.2s; }
   .dim::before { content: ''; position: absolute; background: currentColor; }
   .x, .t { left: 0; right: 0; top: calc(100% + 1.9 * var(--ft)); display: flex; justify-content: center; align-items: center; height: 0; }

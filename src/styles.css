@@ -1,4 +1,14 @@
 @import '@fontsource/yellowtail/latin-400.css';
+@import './assets/fonts/yellowtail-hero.css';
+/* Fallbacks drawn from Arial, stretched to the width of the real fonts so that lines break in the same places before and after the swap. Measured in the browser. */
+@font-face { font-family: 'Montserrat fallback'; src: local('Arial'), local('ArialMT'); font-style: normal; font-weight: 100 549; size-adjust: 114.04%; ascent-override: 84.88%; descent-override: 22.01%; line-gap-override: 0%; }
+@font-face { font-family: 'Montserrat fallback'; src: local('Arial Bold'), local('Arial-BoldMT'); font-style: normal; font-weight: 550 900; size-adjust: 107.09%; ascent-override: 90.39%; descent-override: 23.44%; line-gap-override: 0%; }
+@font-face { font-family: 'Montserrat fallback'; src: local('Arial Italic'), local('Arial-ItalicMT'); font-style: italic; font-weight: 100 900; size-adjust: 115.24%; ascent-override: 84.00%; descent-override: 21.78%; line-gap-override: 0%; }
+/* Tabular figures in Montserrat are far wider than Arial's, so the plan's measurements get their own fallback. */
+@font-face { font-family: 'Montserrat figures fallback'; src: local('Arial Bold'), local('Arial-BoldMT'); font-weight: 100 900; size-adjust: 108.2%; ascent-override: 89.46%; descent-override: 23.20%; line-gap-override: 0%; }
+@font-face { font-family: 'Montserrat figures fallback'; src: local('Arial Bold'), local('Arial-BoldMT'); font-weight: 100 900; unicode-range: U+30-39; size-adjust: 125.86%; ascent-override: 76.91%; descent-override: 19.94%; line-gap-override: 0%; }
+@font-face { font-family: 'Yellowtail fallback'; src: local('Arial'), local('ArialMT'); font-style: normal; font-weight: 400; size-adjust: 76.03%; ascent-override: 127.58%; descent-override: 39.46%; line-gap-override: 0%; }
+@font-face { font-family: 'Yellowtail Hero fallback'; src: local('Arial'), local('ArialMT'); font-style: normal; font-weight: 400; size-adjust: 78.46%; ascent-override: 123.63%; descent-override: 38.24%; line-gap-override: 0%; }
 @font-face {
   font-family: 'Montserrat'; font-weight: 100 900; font-display: swap;
   src: url('@fontsource-variable/montserrat/files/montserrat-latin-wght-normal.woff2') format('woff2');
@@ -9,8 +19,8 @@
 }
 :root {
   --navy: #1d2a38; --cream: #f6efe0; --parasol: #88bcd7; --aqua: #bee9e8; --lemon: #ffd23f;
-  /* Yellowtail stands in for Milkshake, which needs a web license. */
-  --script: 'Yellowtail', 'Milkshake', cursive;
+  /* Yellowtail stands in for Milkshake, which needs a web license. No system fonts named here: looking them up costs time on a cold start. */
+  --script: 'Yellowtail', 'Yellowtail fallback';
   --paper: var(--cream); --ink: var(--navy);
   --edge: clamp(16px, 5.5vw, 116px);
 }
@@ -18,7 +28,7 @@
 .night .w { background: #154457; }
 *, *::before, *::after { box-sizing: border-box; margin: 0; }
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
-body { background: var(--cream); color: var(--navy); font: 500 clamp(16px, 0.4vw + 11.6px, 20px)/1.5 'Montserrat', 'Avenir Next', sans-serif; overflow-x: clip; }
+body { background: var(--cream); color: var(--navy); font: 500 clamp(16px, 0.4vw + 11.6px, 20px)/1.5 'Montserrat', 'Montserrat fallback', sans-serif; overflow-x: clip; }
 img { display: block; max-width: 100%; height: auto; }
 a { color: inherit; }
 h1, h2 { font: 400 1em/0.95 var(--script); text-wrap: balance; }
