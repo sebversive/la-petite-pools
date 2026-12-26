@@ -52,5 +52,21 @@ const figure = async () => {
     await sharp(await p.screenshot({ omitBackground: true })).webp({ quality: 92, alphaQuality: 95 }).toFile(file(`float-${name}.webp`));
   }
 };
-await Promise.all([only !== 'tall' && paint('wide', 1.5), only !== 'wide' && paint('tall', 2), figure()].filter(Boolean));
+// Water alone, for pieces that are drawn in line on the page.
+const water = async (name, scale = 1) => {
+  const s = scenes[name], [, , pw, ph] = s.pool, p = await b.newPage({ viewport: { width: pw, height: ph }, deviceScaleFactor: scale });
+  await p.setContent(`<body style="margin:0"><canvas width="${pw * scale}" height="${ph * scale}" style="width:${pw}px;height:${ph}px;display:block"></canvas>`);
+  for (const [k, dark] of [['day', 0], ['night', 1]]) {
+    await p.evaluate(async ([src, sc, k]) => {
+      const { setup, T0 } = await import(src), cv = document.querySelector('canvas');
+      const gl = cv.getContext('webgl', { preserveDrawingBuffer: true }), wtr = setup(gl, sc);
+      const one = new OffscreenCanvas(1, 1), x = one.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 1, 1);
+      wtr.mask(one); wtr.draw(T0, k); gl.finish();
+    }, [pool, s, dark]);
+    await sharp(await p.screenshot()).webp({ quality: 88 }).toFile(file(`${name}-water-${k}.webp`));
+  }
+  await p.close();
+};
+const jobs = { wide: () => paint('wide', 1.5), tall: () => paint('tall', 2), float: figure, plan: () => water('plan') };
+await Promise.all(Object.entries(jobs).filter(([k]) => !only || only.split(',').includes(k)).map(([, f]) => f()));
 await b.close();

@@ -5,4 +5,6 @@
 export const scenes = {
   wide: { w: 2000, h: 1190, pool: [110, 492, 1190, 580], shade: [1010, 250, 330, 150], steps: 0, words: [800, 420], hush: [40, 340, 820, 452], float: [945, 412, 0.78, -62] },
   tall: { w: 780, h: 2020, pool: [44, 520, 692, 1040], shade: [560, 850, 260, 150], steps: 1, words: [692, 630], hush: [30, 455, 690, 625], float: [236, 905, 0.68, 60] },
+  // The size plan, seen from straight above. 60 units to the foot, drawn at the largest size and cropped.
+  plan: { w: 1200, h: 720, pool: [0, 0, 1200, 720], shade: [-9e3, -9e3, 1, 1], steps: 2, tilt: 1 },
 };

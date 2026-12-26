@@ -1,0 +1,100 @@
+// Puts live water over a still painting of the same water. Shared by the hero and the size plan.
+import { setup, T0 } from './pool.js';
+import { night } from './night';
+
+type Bed = [number, number, number, number];
+interface Options { mask?: string; units?: () => [number, number]; bed?: (s: number) => Bed | undefined }
+
+export function live(box: HTMLElement, spec: object, opt: Options = {}) {
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  let end: (() => void) | undefined;
+  const choose = () => { end?.(); end = calm.matches ? undefined : start(box, spec, opt); };
+  calm.addEventListener('change', choose);
+  choose();
+  return () => { calm.removeEventListener('change', choose); end?.(); };
+}
+
+function start(box: HTMLElement, spec: object, opt: Options) {
+  const canvas = document.createElement('canvas');
+  canvas.className = 'live';
+  canvas.setAttribute('aria-hidden', 'true');
+  const gl = canvas.getContext('webgl2', { alpha: true, antialias: false, depth: false, failIfMajorPerformanceCaveat: true, powerPreference: 'low-power' });
+  const water = gl && setup(gl, spec);
+  if (!gl || !water) return undefined;
+  let time = T0, last = 0, raf = 0, seen = false, ready = false, over = false, dark = night.want;
+
+  const size = () => {
+    const d = Math.min(devicePixelRatio || 1, 1.5);
+    canvas.width = Math.max(1, Math.round(box.clientWidth * d));
+    canvas.height = Math.max(1, Math.round(box.clientHeight * d));
+    if (opt.units) water.area(...opt.units());
+  };
+  const draw = () => water.draw(time, dark, opt.bed?.(time - T0));
+  const frame = (now: number) => {
+    raf = requestAnimationFrame(frame);
+    if (now - last < 32) return; // 30 frames a second is plenty for water this calm
+    const dt = Math.min(now - last, 100) / 1000;
+    last = now;
+    time += dt;
+    dark += Math.max(-dt / 1.2, Math.min(dt / 1.2, night.want - dark));
+    draw();
+  };
+  const play = () => {
+    const go = ready && seen && !document.hidden;
+    if (go && !raf) { if (!seen) dark = night.want; last = performance.now(); raf = requestAnimationFrame(frame); }
+    if (!go && raf) { cancelAnimationFrame(raf); raf = 0; dark = night.want; }
+  };
+  const resize = new ResizeObserver(() => { if (ready) { size(); draw(); } });
+  const view = new IntersectionObserver(([e]) => { seen = e.isIntersecting; play(); });
+  const lost = (e: Event) => { e.preventDefault(); stop(); };
+  const stop = () => {
+    over = true; ready = false; play();
+    resize.disconnect(); view.disconnect();
+    document.removeEventListener('visibilitychange', play);
+    canvas.removeEventListener('webglcontextlost', lost);
+    canvas.remove();
+    gl.getExtension('WEBGL_lose_context')?.loseContext();
+  };
+  canvas.addEventListener('webglcontextlost', lost);
+  night.on(() => { if (!raf) dark = night.want; });
+
+  void (async () => {
+    let mask: TexImageSource;
+    if (opt.mask) {
+      const m = new Image();
+      m.src = opt.mask;
+      try { await m.decode(); } catch { stop(); return; }
+      mask = m;
+    } else {
+      const c = document.createElement('canvas');
+      c.width = c.height = 1;
+      const x = c.getContext('2d')!;
+      x.fillStyle = '#fff';
+      x.fillRect(0, 0, 1, 1);
+      mask = c;
+    }
+    if (over) return;
+    water.mask(mask);
+    size();
+    draw();
+    // The first draw is when the driver really compiles. Keep the canvas off the page until that is done.
+    const done = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0)!, began = performance.now();
+    gl.flush();
+    while (gl.getSyncParameter(done, gl.SYNC_STATUS) !== gl.SIGNALED) {
+      // A machine this slow is better off with the still painting.
+      if (performance.now() - began > 8000 || gl.isContextLost()) { stop(); return; }
+      await new Promise((next) => setTimeout(next, 60));
+      if (over) return;
+    }
+    box.append(canvas);
+    size();
+    draw();
+    canvas.getBoundingClientRect();
+    canvas.style.opacity = '1';
+    ready = true;
+    resize.observe(box);
+    view.observe(box);
+    document.addEventListener('visibilitychange', play);
+  })();
+  return stop;
+}

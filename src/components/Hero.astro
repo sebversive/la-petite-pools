@@ -24,7 +24,8 @@ const rules = `.stage{${place('wide')}}@media(max-width:700px){.stage{${place('t
   <div class="stage" data-wide={wideMask.src} data-tall={tallMask.src}>
     <Scene wide={wideDay} tall={tallDay} first alt="A resort poster of a long afternoon. A tall woman in a striped caftan holds her hat beside a small turquoise pool. Another lies reading under a blue and white parasol. Behind them, a low white house and live oaks." />
     <div class="water" aria-hidden="true"></div>
-    <div class="float" aria-hidden="true"><div><img src={fd} alt="" width="420" height="420" /></div></div>
+    <template data-night><div class="after"><Scene wide={wideNight} tall={tallNight} alt="" /></div></template>
+    <div class="float" aria-hidden="true"><div><img src={fd} alt="" width="420" height="420" /><template data-night><img class="after" src={fn} alt="" width="420" height="420" /></template></div></div>
     <div class="copy">
       <h1>Small pools for <br class="wide" />long afternoons</h1>
       <p>Custom small pools and plunge pools for backyards that were told they were too little.</p>
@@ -34,7 +35,6 @@ const rules = `.stage{${place('wide')}}@media(max-width:700px){.stage{${place('t
       <button type="button" class="swim" aria-pressed="false"><i aria-hidden="true"></i>Night swim</button>
       <p class="cap"><span class="d">Lunch was called for noon. It is now ten past four.</span><span class="n" aria-hidden="true">11:40 p.m. The party ended at nine. These three were informed.</span></p>
     </div>
-    <template><div class="after"><Scene wide={wideNight} tall={tallNight} alt="" /></div><img class="after" src={fn} alt="" width="420" height="420" /></template>
   </div>
 </section>
 <script>
@@ -46,14 +46,10 @@ const rules = `.stage{${place('wide')}}@media(max-width:700px){.stage{${place('t
   /* The painting never shrinks below a readable pool. Between 700 and 1180 px its right side runs off the page. */
   .stage { position: relative; width: max(100%, 1180px); aspect-ratio: var(--w) / var(--h); container-type: inline-size; }
   .stage > :global(picture img), .stage > :global(.after img) { width: 100%; height: auto; }
-  .stage > :global(.after) { position: absolute; inset: 0; opacity: 0; transition: opacity 1.2s; }
-  :global(.night) .stage :global(.after) { opacity: 1; }
   .water { position: absolute; left: var(--px); top: var(--py); width: var(--pw); height: var(--ph); }
-  .water :global(canvas) { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity 0.9s; }
   .float { position: absolute; left: var(--fx); top: var(--fy); width: var(--fs); transform: translate(-50%, -50%) rotate(var(--ft)); }
   .float div { position: relative; }
   .float :global(img) { width: 100%; }
-  .float :global(.after) { position: absolute; inset: 0; opacity: 0; transition: opacity 1.2s; }
 
   .copy { --u: calc(100cqw / 2000); position: absolute; left: var(--px); top: var(--py); width: var(--pw); height: var(--ph); padding: calc(58 * var(--u)) calc(52 * var(--u)) 0; color: var(--ink); transition: color 1.2s; }
   h1 { font-size: calc(140 * var(--u)); line-height: 0.93; margin-left: -0.03em; }
