@@ -1,7 +1,8 @@
 // Two compositions: tall for phones up to 700 px, wide for everything else. Numbers are units of the drawing.
 // words: right and bottom edge of the lettering in pool units. The water stays dark behind it at night.
+// hush: the box behind the small sentence, where light lines stay quiet by day.
 // pool: x, y, w, h of the water. shade: parasol shadow x, y, rx, ry in pool units. float: x, y, scale, turn.
 export const scenes = {
-  wide: { w: 2000, h: 1190, pool: [110, 492, 1190, 580], shade: [1010, 250, 330, 150], steps: 0, words: [800, 420], float: [945, 412, 0.78, -62] },
-  tall: { w: 780, h: 2020, pool: [44, 520, 692, 1040], shade: [560, 850, 260, 150], steps: 1, words: [692, 630], float: [236, 905, 0.68, 60] },
+  wide: { w: 2000, h: 1190, pool: [110, 492, 1190, 580], shade: [1010, 250, 330, 150], steps: 0, words: [800, 420], hush: [40, 340, 820, 452], float: [945, 412, 0.78, -62] },
+  tall: { w: 780, h: 2020, pool: [44, 520, 692, 1040], shade: [560, 850, 260, 150], steps: 1, words: [692, 630], hush: [30, 455, 690, 625], float: [236, 905, 0.68, 60] },
 };

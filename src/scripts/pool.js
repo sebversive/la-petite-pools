@@ -11,6 +11,8 @@ uniform vec4 bed;       // floating bed: x, y, turn, scale
 uniform vec4 w[${N}];   // kx, ky, speed, strength
 uniform float t, dark, steps;
 uniform vec2 words;     // right and bottom edge of the lettering
+uniform vec4 hush;      // box around the small sentence: light lines stay quiet there by day
+uniform float tilt;     // 1 seen from straight above, more as the pool tips toward us
 uniform sampler2D mask; // black where something painted stands in front of the water
 float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 void surf(vec2 p,out vec2 g,out vec3 H){
@@ -22,10 +24,10 @@ void main(){
   float m=texture2D(mask,v).r;
   if(m<.01){gl_FragColor=vec4(0.);return;}
   vec2 p=v*size,g;vec3 H;
-  vec2 q=vec2(p.x,p.y*1.45); // the pool is tipped toward us, so lay the waves flat
+  vec2 q=vec2(p.x,p.y*tilt); // lay the waves flat when the pool tips toward us
   surf(q,g,H);
   vec2 f=p+g*vec2(.42,.30);  // where the eye lands on the floor
-  vec2 fq=vec2(f.x,f.y*1.45),s=fq;
+  vec2 fq=vec2(f.x,f.y*tilt),s=fq;
   for(int i=0;i<2;i++){surf(s,g,H);s=fq-g;}
   surf(s,g,H);
   float det=(1.+1.3*H.x)*(1.+1.3*H.y)-1.69*H.z*H.z;
@@ -33,7 +35,7 @@ void main(){
   float patch_=smoothstep(.62,1.02,light),line=smoothstep(1.5,2.2,light),core=smoothstep(3.,4.7,light);
 
   // floor, with the steps cut into the far end
-  float run=steps<.5?(size.x-f.x):(size.y-f.y);
+  float run=steps<.5?(size.x-f.x):steps<1.5?(size.y-f.y):1e4; // 2: no steps
   float a1=1.-smoothstep(168.,171.,run),a2=1.-smoothstep(112.,115.,run),a3=1.-smoothstep(56.,59.,run);
   float rise=(a1+a2+a3)/3.;
   vec3 deep=mix(vec3(.408,.745,.808),vec3(.475,.796,.835),v.y);
@@ -46,13 +48,15 @@ void main(){
   vec2 d=(f-par.xy)/par.zw;float ang=atan(d.y,d.x),r=length(d);
   float edge=.955+.045*abs(sin(ang*9.));
   float sh=1.-smoothstep(edge-.05,edge+.05,r);
-  float wall=1.-smoothstep(20.,34.,size.x-f.x+10.*sin(f.y*.02+t*.2));
+  float wall=steps<1.5?1.-smoothstep(20.,34.,size.x-f.x+10.*sin(f.y*.02+t*.2)):0.;
   float top=1.-smoothstep(38.,62.,f.y);
   float cs=cos(bed.z),sn=sin(bed.z);vec2 b=f-bed.xy-vec2(-34.,40.);b=vec2(b.x*cs+b.y*sn,-b.x*sn+b.y*cs)/bed.w;
   vec2 bb=abs(b)-vec2(30.,158.);float bs=1.-smoothstep(16.,52.,length(max(bb,0.))+min(max(bb.x,bb.y),0.));
   float shade=max(max(sh*.92,wall*.75),max(top*.62,bs*.9));
   vec3 cool=mix(vec3(.290,.608,.706),vec3(.345,.655,.737),patch_);
   col=mix(col,cool,shade*.86);
+  vec2 hd=max(max(hush.xy-p,p-hush.zw),0.);float calm=(1.-smoothstep(0.,70.,length(hd)))*(1.-dark);
+  line*=1.-.8*calm;core*=1.-.95*calm;
   float sun=1.-shade*.8;
   col=mix(col,vec3(.835,.953,.933),line*.80*sun);
   col=mix(col,vec3(1.,.984,.945),core*.90*sun);
@@ -105,7 +109,10 @@ export function setup(gl, scene) {
   gl.uniform2f(u('size'), scene.pool[2], scene.pool[3]);
   gl.uniform4f(u('par'), ...scene.shade);
   gl.uniform1f(u('steps'), scene.steps);
-  gl.uniform2f(u('words'), ...scene.words);
+  gl.uniform2f(u('words'), ...(scene.words ?? [-9e3, -9e3]));
+  gl.uniform4f(u('hush'), ...(scene.hush ?? [9e3, 9e3, 9e3, 9e3]));
+  gl.uniform1f(u('tilt'), scene.tilt ?? 1.45);
+  const us = u('size');
   const ut = u('t'), ud = u('dark'), ub = u('bed');
   return {
     mask(from) {
@@ -113,7 +120,9 @@ export function setup(gl, scene) {
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, from);
       for (const [k, x] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, x);
     },
-    draw(t, dark, [x, y, s, turn] = scene.float) {
+    // A pool that changes shape: its size in units of the drawing.
+    area(w, h) { gl.uniform2f(us, w, h); },
+    draw(t, dark, [x, y, s, turn] = scene.float ?? [-9e3, -9e3, 1, 0]) {
       gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
       gl.uniform1f(ut, t); gl.uniform1f(ud, dark); gl.uniform4f(ub, x, y, (turn * Math.PI) / 180, s);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
