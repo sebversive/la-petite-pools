@@ -1,5 +1,5 @@
 // Puts live water over a still painting of the same water. Shared by the hero and the size plan.
-import { setup, T0 } from './pool.js';
+import { build, built, setup, T0 } from './pool.js';
 import { night } from './night';
 
 type Bed = [number, number, number, number];
@@ -19,17 +19,17 @@ function start(box: HTMLElement, spec: object, opt: Options) {
   canvas.className = 'live';
   canvas.setAttribute('aria-hidden', 'true');
   const gl = canvas.getContext('webgl2', { alpha: true, antialias: false, depth: false, failIfMajorPerformanceCaveat: true, powerPreference: 'low-power' });
-  const water = gl && setup(gl, spec);
-  if (!gl || !water) return undefined;
-  let time = T0, last = 0, raf = 0, seen = false, ready = false, over = false, dark = night.want;
+  if (!gl) return undefined;
+  const prog = build(gl);
+  let water: ReturnType<typeof setup>, time = T0, last = 0, raf = 0, seen = false, ready = false, over = false, dark = night.want;
 
   const size = () => {
     const d = Math.min(devicePixelRatio || 1, 1.5);
     canvas.width = Math.max(1, Math.round(box.clientWidth * d));
     canvas.height = Math.max(1, Math.round(box.clientHeight * d));
-    if (opt.units) water.area(...opt.units());
+    if (opt.units) water?.area(...opt.units());
   };
-  const draw = () => water.draw(time, dark, opt.bed?.(time - T0));
+  const draw = () => water?.draw(time, dark, opt.bed?.(time - T0));
   const frame = (now: number) => {
     raf = requestAnimationFrame(frame);
     if (now - last < 32) return; // 30 frames a second is plenty for water this calm
@@ -59,6 +59,10 @@ function start(box: HTMLElement, spec: object, opt: Options) {
   night.on(() => { if (!raf) dark = night.want; });
 
   void (async () => {
+    // Let the driver compile in the background; the page keeps scrolling meanwhile.
+    while (!built(gl, prog)) { await new Promise((next) => setTimeout(next, 50)); if (over) return; }
+    water = setup(gl, spec, prog);
+    if (!water) { stop(); return; }
     let mask: TexImageSource;
     if (opt.mask) {
       const m = new Image();

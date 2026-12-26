@@ -3,7 +3,7 @@
 import { getImage } from 'astro:assets';
 interface Props { day: ImageMetadata; night: ImageMetadata; alt: string; sizes: string }
 const { day, night, alt, sizes } = Astro.props;
-const W = [400, 800, 1200].filter((w) => w <= day.width);
+const W = [400, 600, 800, 1200].filter((w) => w <= day.width);
 const set = async (src: ImageMetadata, format: 'avif' | 'webp', quality: number) => (await Promise.all(W.map(async (w) => `${(await getImage({ src, width: w, format, quality })).src} ${w}w`))).join(', ');
 const [da, dw, na, nw] = await Promise.all([set(day, 'avif', 60), set(day, 'webp', 78), set(night, 'avif', 60), set(night, 'webp', 78)]);
 const [df, nf] = await Promise.all([getImage({ src: day, width: 800, format: 'webp', quality: 78 }), getImage({ src: night, width: 800, format: 'webp', quality: 78 })]);

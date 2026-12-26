@@ -83,7 +83,9 @@ void main(){
   gl_FragColor=vec4(col*m,m);
 }`;
 
-export function setup(gl, scene) {
+// Starts compiling. Asking whether it worked would make the page wait, so build() does not ask.
+export function build(gl) {
+  gl.getExtension('KHR_parallel_shader_compile');
   const prog = gl.createProgram();
   for (const [type, src] of [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, FRAG]]) {
     const sh = gl.createShader(type);
@@ -92,6 +94,11 @@ export function setup(gl, scene) {
     gl.attachShader(prog, sh);
   }
   gl.linkProgram(prog);
+  return prog;
+}
+// True once the driver has finished, where it can tell us without blocking.
+export const built = (gl, prog) => { const ext = gl.getExtension('KHR_parallel_shader_compile'); return !ext || gl.getProgramParameter(prog, ext.COMPLETION_STATUS_KHR); };
+export function setup(gl, scene, prog = build(gl)) {
   if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;
   gl.useProgram(prog);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());

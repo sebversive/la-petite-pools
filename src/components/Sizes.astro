@@ -94,7 +94,12 @@ const plan = [
   const say = sizes.querySelector('.say')!;
   sizes.querySelectorAll<HTMLInputElement>('input[name=size]').forEach((i) => i.addEventListener('change', () => (say.textContent = i.dataset.say!)));
   // The still painting is the largest pool; the box crops it. The live water is told how big the box is.
-  idle(() => live(box, scenes.plan, { units: () => { const k = 1200 / still.clientWidth; return [box.clientWidth * k, box.clientHeight * k]; } }));
+  const near = new IntersectionObserver(([e]) => {
+    if (!e.isIntersecting) return;
+    near.disconnect();
+    live(box, scenes.plan, { units: () => { const k = 1200 / still.clientWidth; return [box.clientWidth * k, box.clientHeight * k]; } });
+  }, { rootMargin: '400px 0px' });
+  idle(() => near.observe(box));
 </script>
 <style>
   .sizes { --w: 16; --h: 10; display: grid; grid-template-columns: minmax(300px, 4fr) 7fr; gap: 40px clamp(40px, 5vw, 110px); align-items: center; padding: clamp(80px, 9vw, 180px) var(--edge) clamp(56px, 6vw, 120px); scroll-margin-top: 20px; }

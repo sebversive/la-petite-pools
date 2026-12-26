@@ -16,5 +16,5 @@ const sizes = 'max(100vw, 1180px)';
   <source media="(max-width: 700px)" type="image/webp" srcset={tw} sizes="100vw" width={tall.width} height={tall.height} />
   <source type="image/avif" srcset={wa} sizes={sizes} />
   <source type="image/webp" srcset={ww} sizes={sizes} />
-  <img src={fallback.src} alt={alt} width={wide.width} height={wide.height} fetchpriority={first ? 'high' : undefined} decoding={first ? 'sync' : 'async'} />
+  <img src={fallback.src} alt={alt} width={wide.width} height={wide.height} fetchpriority={first ? 'high' : undefined} decoding={first ? undefined : 'async'} />
 </picture>
