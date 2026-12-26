@@ -19,6 +19,7 @@ const og = new URL((await getImage({ src: scene, width: 1200, height: 630, fit: 
     <link rel="canonical" href={canonical} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     {/* No font preloads. The headline's letters (src/assets/fonts) are small enough to ride inside the CSS; the rest swap in over size-matched fallbacks. */}
+    <slot name="head" />
     <meta name="theme-color" content="#88BCD7" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={site.name} />

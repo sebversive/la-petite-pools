@@ -1,0 +1,9 @@
+---
+// Goes in the head of the home page: the still painting is the largest thing on the first screen, so ask for it first.
+import { sceneSets, phone, wider, tallSizes, wideSizes } from '../scripts/scene-sets';
+import wideDay from '../assets/art/wide-day.webp';
+import tallDay from '../assets/art/tall-day.webp';
+const { wa, ta } = await sceneSets(wideDay, tallDay);
+---
+<link rel="preload" as="image" type="image/avif" media={phone} imagesrcset={ta} imagesizes={tallSizes} fetchpriority="high" />
+<link rel="preload" as="image" type="image/avif" media={wider} imagesrcset={wa} imagesizes={wideSizes} fetchpriority="high" />

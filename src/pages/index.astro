@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Hero from '../components/Hero.astro';
+import HeroPreload from '../components/HeroPreload.astro';
 import Sizes from '../components/Sizes.astro';
 import Spread from '../components/Spread.astro';
 import Steps from '../components/Steps.astro';
@@ -13,6 +14,7 @@ const description = 'La Petite designs and builds custom small pools and plunge 
 const jsonLd = { '@context': 'https://schema.org', '@type': 'HomeAndConstructionBusiness', name: site.name, url: site.url, logo: `${site.url}/logo.svg`, description };
 ---
 <Base title="Small Pools and Plunge Pools | La Petite Pools" description={description} jsonLd={jsonLd}>
+  <HeroPreload slot="head" />
   <Hero />
   <Sizes />
   <Spread />
