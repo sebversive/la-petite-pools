@@ -1,0 +1,42 @@
+---
+// CONFIRM: drafted by us, not the client.
+const qs = [
+  { q: 'How small is small?', a: 'Our pools start around 8 by 12 feet and stop around 12 by 20. Below that you want a hot tub. Above that you want a different company.' },
+  { q: 'Will it fit under impervious cover rules?', a: 'Often, yes, and it is a big reason to go small. Coping and solid decking count toward your lot’s limit. We work out your number on the first visit, before you fall in love with a drawing.' },
+  { q: 'Can we use it in winter?', a: 'Less water takes less energy to heat, so a small pool is a reasonable thing to keep warm in January. Add a chiller and it earns its keep in August too.' },
+  { q: 'Is it deep enough to swim in?', a: 'Deep enough to stand, float, and hold a drink above the waterline. If you want laps, a swim jet gives you a current to swim against.' },
+  { id: 'plunge', q: 'Plunge pool or cocktail pool?', a: 'Mostly the same thing with different drinks. Cocktail pools tend to be shallower with more bench. Plunge pools tend to have somewhere deeper to stand. You can have both in one shell.' },
+  { id: 'cost', q: 'What does it cost?', a: 'It depends on access, rock, equipment and decking more than on size. Half the pool is not half the price. We give you one written number after we have seen the yard.' },
+];
+---
+<section class="faq" id="questions" aria-labelledby="faq-h">
+  <div class="head">
+    <h2 id="faq-h">Questions</h2>
+    <p>Ask the odd ones in the form. We like those.</p>
+  </div>
+  <div class="qs">
+    {qs.map((x) => <details name="faq" id={x.id}><summary>{x.q}</summary><p>{x.a}</p></details>)}
+  </div>
+</section>
+<script>
+  // The menu points at some answers. Open the one it points at.
+  const open = (hash: string) => { const d = hash.length > 1 && document.getElementById(hash.slice(1)); if (d instanceof HTMLDetailsElement) d.open = true; };
+  addEventListener('hashchange', () => open(location.hash));
+  document.addEventListener('click', (e) => { const a = (e.target as Element).closest<HTMLAnchorElement>('a[href*="#"]'); if (a && a.pathname === location.pathname) open(a.hash); });
+  open(location.hash);
+</script>
+<style>
+  .faq { display: grid; grid-template-columns: 4fr 7fr; gap: 32px clamp(40px, 6vw, 120px); padding: clamp(80px, 9vw, 180px) var(--edge); }
+  h2 { font-size: clamp(60px, 6vw, 116px); }
+  .head p { margin-top: 18px; font-style: italic; }
+  details { border-bottom: 1px solid color-mix(in srgb, var(--ink) 35%, transparent); scroll-margin-top: 30vh; }
+  details:first-child { border-top: 1px solid color-mix(in srgb, var(--ink) 35%, transparent); }
+  summary { position: relative; display: block; padding: 20px 48px 20px 0; font-size: clamp(18px, 0.5vw + 13px, 23px); font-weight: 600; line-height: 1.35; cursor: pointer; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary::before, summary::after { content: ''; position: absolute; right: 8px; top: 50%; width: 18px; height: 1.5px; background: currentColor; transition: transform 0.3s; }
+  summary::after { transform: rotate(90deg); }
+  details[open] summary::before { transform: rotate(45deg); } details[open] summary::after { transform: rotate(135deg); }
+  summary:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
+  details p { max-width: 36em; padding: 0 48px 26px 0; }
+  @media (max-width: 860px) { .faq { grid-template-columns: minmax(0, 1fr); } }
+</style>

@@ -1,0 +1,32 @@
+---
+// CONFIRM: drafted by us, not the client.
+const steps = [
+  { t: 'We walk the yard', d: 'Gates, trees, slope, utilities, and where the sun lands at five o’clock. You find out that day whether a pool fits.' },
+  { t: 'We draw it', d: 'Size, depth, bench, steps, tile and deck, drawn to scale on your actual lot before anybody rents a machine.' },
+  { t: 'We handle the city', d: 'Setbacks, impervious cover, protected trees and permits. The unglamorous part, which is why it is our part.' },
+  { t: 'We build it, you get in', d: 'Dig, shell, plumbing, tile, plaster, fill. Then somebody has to go first.' },
+];
+---
+<section class="build" id="build" aria-labelledby="build-h">
+  <h2 id="build-h">How it works, <br />from the shallow end</h2>
+  <ol>
+    {steps.map((s, i) => <li style={`--i:${i}`}><span class="n" aria-hidden="true">{i + 1}</span><h3>{s.t}</h3><p>{s.d}</p></li>)}
+  </ol>
+</section>
+<style>
+  .build { --s0: #bee9e8; --s1: #a5d8df; --s2: #88bcd7; --s3: #70a8c8; padding: clamp(72px, 8vw, 160px) var(--edge) 0; scroll-margin-top: 20px; }
+  :global(.night) .build { --s0: #2c5064; --s1: #26475c; --s2: #213f54; --s3: #1b364b; }
+  h2 { font-size: clamp(56px, 5.6vw, 110px); }
+  /* Each step sits a little deeper in the pool than the last. The bottoms line up like a floor. */
+  ol { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: clamp(40px, 5vw, 96px); padding: 0; min-height: clamp(420px, 34vw, 620px); }
+  li { margin-top: calc(var(--i) * clamp(32px, 4vw, 80px)); padding: clamp(22px, 2vw, 40px) clamp(18px, 1.8vw, 36px) clamp(40px, 4vw, 80px); border-top: 1px solid var(--ink); background: var(--s0); transition: background-color 1.2s; }
+  li:nth-child(2) { background: var(--s1); } li:nth-child(3) { background: var(--s2); } li:nth-child(4) { background: var(--s3); }
+  .n { display: block; font: 400 clamp(56px, 4.6vw, 92px)/1 var(--script); margin-bottom: 14px; }
+  h3 { font-size: clamp(19px, 0.6vw + 13px, 24px); font-weight: 650; line-height: 1.25; letter-spacing: -0.01em; }
+  li p { margin-top: 10px; max-width: 22em; }
+  @media (max-width: 860px) {
+    h2 { font-size: clamp(44px, 12.4vw, 80px); }
+    ol { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+    li { margin: 0 0 0 calc(var(--i) * 14px); }
+  }
+</style>
