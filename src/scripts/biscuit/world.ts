@@ -70,6 +70,9 @@ function walls(): THREE.BufferGeometry[] {
 
 // The lawn: level with the deck's foot inside the walls, rising beyond the parapet to the house.
 const rise = (z: number) => 3.8 * THREE.MathUtils.smoothstep(-z, 14, 52);
+// Where the ground is for someone walking in from the lawn (north of z -30): the lawn, then a small step up
+// onto the threshold through the gap and the deck.
+export const groundAt = (z: number) => THREE.MathUtils.lerp(0.2 + rise(z), DECK, THREE.MathUtils.smoothstep(z, WALL_Z - 1.6, WALL_Z - 1.1));
 function lawn(): THREE.BufferGeometry[] {
   const g = flat(220, 200, 110, 100);
   const p = g.attributes.position as THREE.BufferAttribute;

@@ -8,7 +8,8 @@ import { buildWorld } from './world';
 import { makeDog } from './dog';
 import { makeBed, makeHat, makeWoman, BED } from './swimmer';
 import { makeSplash, makeBubbles, makeDrips, makeShake } from './fx';
-import { cameraAt, dogAt, bedAt, womanAt, hatAt, E, RELEASE, smooth, lin } from './story';
+import { makeChild } from './child';
+import { cameraAt, dogAt, bedAt, womanAt, hatAt, kidsAt, E, RELEASE, smooth, lin } from './story';
 
 export function run(root: HTMLElement) {
   const q = new URLSearchParams(location.search);
@@ -70,6 +71,14 @@ export function run(root: HTMLElement) {
   scene.add(hat);
   const dogShade = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), shadowDecal());
   scene.add(dogShade);
+  // the two children, each with the soft dark under its feet
+  const kids = [makeChild(look, 'stripes'), makeChild(look, 'dress')];
+  const kidShades = kids.map((k) => {
+    scene.add(k.root);
+    const m = new THREE.Mesh(dogShade.geometry, dogShade.material);
+    scene.add(m);
+    return m;
+  });
   const splash = makeSplash(), splash2 = makeSplash(80);
   scene.add(splash.pts, splash2.pts);
   const bubbles = makeBubbles();
@@ -110,6 +119,18 @@ export function run(root: HTMLElement) {
     const h = hatAt(p, t, w);
     hat.position.copy(h.pos);
     hat.quaternion.copy(h.q);
+
+    kidsAt(p, t).forEach((c, i) => {
+      const k = kids[i], s = kidShades[i];
+      k.root.visible = s.visible = c.on;
+      if (!c.on) return;
+      k.root.position.copy(c.pos);
+      k.root.rotation.y = c.yaw;
+      k.pose(c.pose);
+      s.position.set(c.pos.x - 0.12, c.pos.y + 0.006, c.pos.z + 0.04);
+      s.rotation.y = c.yaw;
+      s.scale.set(1.05, 1, 0.75);
+    });
 
     // shadows of the moving things: the bed's on the pool floor, Biscuit's on the coping, the deck or the water
     wu.uBed.value.set(b.pos.x, b.pos.z, -b.yaw, 1 - smooth(0.3, 0.36, p) * 0.4);

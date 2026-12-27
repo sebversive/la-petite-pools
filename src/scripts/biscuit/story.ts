@@ -5,6 +5,8 @@ import { ENTRY, SURFACE } from './plan';
 import type { DogPose } from './dog';
 import { NECK, HAT_ON, type WomanPose } from './swimmer';
 import { bendAt } from './rig';
+import { running, crouched, blendChild, CROUCH, type ChildPose } from './child';
+import { groundAt } from './world';
 
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -28,6 +30,7 @@ const SHOULDER = k(0.19, [0.9, 1.5, 7.6], [-2.1, 0.35, 3.0], 44, false, [[-2.5, 
 const UNDER1 = k(0, [-4.2, -1.9, 4.72], [-1.4, -0.95, 1.95], 55, false, [[-3.6, -2.05, 4.72], [-1.5, -0.7, 2.1], 66]);
 const UNDER2 = k(0, [-4.4, -1.95, 4.72], [-1.15, -0.95, 1.55], 55, false, [[-3.8, -2.1, 4.72], [-1.3, -0.72, 1.8], 66]);
 const SHAKE = k(0, [8.7, 1.15, 6.4], [10.0, 0.75, 2.9], 40, true, [[8.9, 1.2, 6.2], [10.05, 1.0, 2.9], 58]);
+const HUG = k(0, [10.6, 1.3, -5.6], [11.95, 0.85, -10.3], 38, true, [[10.3, 1.7, -4.6], [11.95, 0.95, -10.3], 54]);
 const at = (key: Key, t: number, stop = key.stop): Key => ({ ...key, t, stop });
 
 export const track: Key[] = [
@@ -56,7 +59,13 @@ export const track: Key[] = [
   // Scene 5: down low in front of him as he plants his feet, close enough to be in range
   k(0.6, [7.5, 1.45, 6.9], [9.8, 0.55, 2.5], 42, false, [[6.9, 2.3, 8.3], [9.8, 0.55, 2.5], 56]),
   at(SHAKE, 0.622), at(SHAKE, 0.69),
-  at(SHAKE, 1)];
+  // Scene 6: round with him as he turns to look north, then up the deck behind him with the children coming
+  // down the lawn ahead, and down to their level for the hug
+  k(0.712, [8.9, 1.4, 6.2], [10.5, 1.2, -4.0], 42, false, [[9.0, 1.6, 6.8], [10.3, 1.2, -3.0], 60]),
+  k(0.74, [8.6, 2.0, 1.2], [11.4, 1.6, -12], 44, false, [[9.0, 2.6, 2.5], [11.2, 1.4, -12], 60]),
+  k(0.77, [9.9, 1.9, -4.3], [11.9, 1.2, -11.0], 44, false, [[9.6, 2.3, -3.2], [11.9, 1.2, -11], 58]),
+  at(HUG, 0.8), k(0.855, [10.75, 1.25, -6.1], [11.95, 0.85, -10.3], 37, true, [[10.4, 1.65, -5.0], [11.95, 0.95, -10.3], 53]),
+  k(1, [10.75, 1.25, -6.1], [11.95, 0.85, -10.3], 37, true, [[10.4, 1.65, -5.0], [11.95, 0.95, -10.3], 53])];
 
 // On a screen narrower than 16:9 the view widens, but only part way: the subject keeps its size and the
 // sides give. Shots framed for a phone already say how wide they want to be.
@@ -178,6 +187,7 @@ function outAt(p: number, t: number): DogPose {
   const yaw = turn(turn(heading(W3, W4), heading(W4, S5), smooth(l1 - 0.35, l1 + 0.35, a.dist)), FACE5, smooth(0.6, 0.618, p));
   const walk: DogPose = { ...stand, x: a.pos.x, y: a.pos.y, z: a.pos.z, yaw, phase: a.dist * 7, paddle: 0.55 * (1 - smooth(0.604, 0.613, p)), wag: 0.7 };
   if (p < SHAKE0 - 0.004) return walk;
+  if (p >= 0.705) return fansDog(p, t);
   // Scene 5: feet planted, and he shakes it all off, head first, on the clock, so it keeps going while the
   // scroll rests. Then a big wag.
   const sh = smooth(SHAKE0 - 0.004, SHAKE0 + 0.006, p) * (1 - smooth(SHAKE1 - 0.012, SHAKE1, p));
@@ -187,6 +197,67 @@ function outAt(p: number, t: number): DogPose {
 // Scene 5: where he stops to shake, facing us three-quarters on, and when.
 export const S5 = V(10.05, 0.45, 2.95), FACE5 = -1.8;
 export const SHAKE0 = 0.622, SHAKE1 = 0.69;
+
+// Scene 6: he hears them, trots up the east deck to the corner by the gap, meets them there, spins, and
+// sits facing us while they hug him. The children keep to the lawn and that corner, well clear of the pool.
+const F1 = V(10.2, 0.45, -1.0);
+export const M = V(11.9, 0.45, -10.3);         // where he sits for the hug
+const FACE6 = -2.25;                           // sitting, three-quarters to us, looking up at her
+const ARRIVE = 0.772, SPUN = 0.788;
+function fansDog(p: number, t: number): DogPose {
+  const after: DogPose = { ...stand, x: S5.x, y: S5.y, z: S5.z, yaw: FACE5, head: 0.22, tail: 0.6, wag: 1 };
+  // ears up and head round: he has heard something
+  const hear = smooth(0.703, 0.712, p);
+  if (p < 0.712) return { ...after, head: mix(0.22, 0.45, hear), ears: mix(0.15, 0.45, hear), eyes: mix(0.2, 0.6, hear) };
+  const route = [S5, F1, M], u = smooth(0.712, ARRIVE, p);
+  const a = along(route, u), l1 = S5.distanceTo(F1);
+  let yaw = turn(FACE5, heading(S5, F1), smooth(0.71, 0.724, p));
+  yaw = turn(yaw, heading(F1, M), smooth(l1 - 0.5, l1 + 0.5, a.dist));
+  const trot: DogPose = { ...stand, x: a.pos.x, y: a.pos.y, z: a.pos.z, yaw, phase: a.dist * 5.2, paddle: 0.7 * (1 - smooth(ARRIVE - 0.004, ARRIVE + 0.004, p)), head: 0.35, ears: 0.45, tail: 0.6, wag: 1, eyes: 0.5 };
+  if (p < ARRIVE) return trot;
+  // a happy spin on the spot, with a little hop, ending facing us, and down he sits
+  const s = smooth(ARRIVE, SPUN, p);
+  const end = heading(F1, M);
+  const spunYaw = end + s * (FACE6 + Math.PI * 2 - end);
+  const spin: DogPose = { ...trot, x: M.x, y: M.y + 0.22 * Math.sin(Math.PI * lin(ARRIVE, SPUN - 0.004, p)), z: M.z, yaw: spunYaw, phase: 0, paddle: 0 };
+  const seated: DogPose = { ...sit, x: M.x, y: M.y, z: M.z, yaw: FACE6, phase: 0, head: 0.05 + 0.05 * Math.sin(t * 1.3), ears: 0.2, tail: 0.1, wag: 1, eyes: 0 };
+  return blend(spin, seated, smooth(SPUN - 0.004, SPUN + 0.01, p));
+}
+
+// The children: where each runs from, the way through the gap, and where each crouches beside him.
+export interface Child { on: boolean; pos: THREE.Vector3; yaw: number; pose: ChildPose }
+const KIDS = [
+  // in a striped top: on his east side, one hand on his side, the other arm over his back
+  { route: [V(16.5, 0, -27), V(12.4, 0, -14.8), V(12.35, 0, -13.2), V(12.7, 0, -10.55)], face: Math.PI, go: 0.712, at: 0.79,
+    hands: [V(12.15, 0.95, -10.3), V(12.0, 1.08, -10.68)], look: 0.6 },
+  // in the coral dress: on his west side, an arm over his shoulders, a hand on his chest
+  { route: [V(13.2, 0, -30), V(11.15, 0, -14.8), V(11.2, 0, -13.2), V(11.15, 0, -10.15)], face: 0, go: 0.712, at: 0.794,
+    hands: [V(11.92, 1.16, -10.42), V(11.72, 0.95, -10.0)], look: -0.85 },
+];
+const STRIDE = (Math.PI * 2) / 2.3;            // radians of stride per foot covered
+export function kidsAt(p: number, t: number): Child[] {
+  return KIDS.map((k, i) => {
+    const u = smooth(k.go, k.at, p);
+    const a = along(k.route, u);
+    const pos = a.pos.setY(groundAt(a.pos.z));
+    const settle = smooth(k.at - 0.012, k.at, p);
+    const yaw = turn(a.yaw, k.face, settle);
+    const run = running(a.dist * STRIDE, 1 - smooth(k.at - 0.016, k.at - 0.002, p));
+    if (p < k.at - 0.004) return { on: p > 0.7, pos, yaw, pose: run };
+    // down on their heels, arms round him; hands are worked out in each child's own upper-body space
+    const hug = crouched([0, 1].map((j) => toKid(pos, k.face, k.hands[j].clone().add(V(0, 0.025 * Math.sin(t * 1.6 + i * 2), 0)))) as [THREE.Vector3, THREE.Vector3]);
+    hug.look = k.look + 0.08 * Math.sin(t * 0.9 + i);
+    hug.tilt = 0.14 * (i ? 1 : -1);
+    hug.mouth = 0.75 + 0.2 * Math.sin(t * 7 + i * 3);
+    return { on: true, pos, yaw, pose: blendChild(run, hug, smooth(k.at - 0.004, k.at + 0.012, p)) };
+  });
+}
+// A world point in a crouched child's upper-body space: standing at pos, facing yaw, hips down, leaning in.
+function toKid(pos: THREE.Vector3, yaw: number, world: THREE.Vector3) {
+  const m = new THREE.Matrix4().compose(pos, new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), yaw), V(1, 1, 1))
+    .multiply(new THREE.Matrix4().makeTranslation(0, CROUCH.hipY, 0)).multiply(new THREE.Matrix4().makeRotationZ(-CROUCH.lean));
+  return world.clone().applyMatrix4(m.invert());
+}
 
 // ---------- the bed, the woman, her hat ----------
 export const RELEASE = 0.365;
@@ -280,8 +351,18 @@ export function womanAt(p: number, t: number): Woman {
   out.legs = [[-0.25 + 0.15 * Math.sin(t * 2.6), 0.15], [-0.1 + 0.15 * Math.sin(t * 2.6 + 2), -0.15]];
   out.mouth = 0.85 + 0.15 * Math.sin(t * 9);
   out.under = 0;
+  if (p <= SWIM0) return out;
+  // Scenes 6 and 7: an easy swim over to the north edge, near the corner, to watch.
+  const sw = smooth(SWIM0, SWIM1, p), from = out.pos.clone();
+  out.pos.lerpVectors(from, REST, sw);
+  out.pos.y = from.y;
+  const dir = REST.clone().sub(from).setY(0).normalize();
+  out.q.slerp(upright(dir), smooth(SWIM0, SWIM0 + 0.02, p) * (1 - smooth(SWIM1 - 0.02, SWIM1, p))).slerp(upright(V(0, 0, -1)), smooth(SWIM1 - 0.02, SWIM1, p));
+  out.mouth = mix(out.mouth, 0.35, smooth(SWIM0, SWIM0 + 0.02, p));
   return out;
 }
+const SWIM0 = 0.6, SWIM1 = 0.8;
+export const REST = V(4.2, -1.05, -4.35);      // her spot at the north edge, facing the wall
 
 // Scene 4 timing for the hat: she reaches it at GRAB and has it back on her head by ON.
 const GRAB = 0.49, ON = 0.515;
