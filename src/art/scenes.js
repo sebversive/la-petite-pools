@@ -4,7 +4,16 @@ import { at, shape, line } from './brush.js';
 import { stroller, lounger, recliner, floater } from './figures.js';
 import { oak, agave, parasol, house, paving, table } from './scenery.js';
 
-export const cast = (c, d) => shape(d, c.shadow, `opacity="${c.shadowO}" filter="url(#soft)"`);
+// One sun, upper right and a little behind us. Something h units tall throws its shadow sun(h) away: left, and a little toward us.
+// cast() is a sun shadow, painted by day only. At night the light comes from the pool and the house, so only foot() stays: the dark right under a thing.
+export const sun = (h) => [-0.9 * h, 0.15 * h];
+export const cast = (c, d, dark) => (dark ? '' : shape(d, c.shadow, `opacity="${c.shadowO}" filter="url(#soft)"`));
+export const foot = (c, x, y, rx, ry) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${c.shadow}" opacity="${c.shadowO}" filter="url(#soft)"/>`;
+const disc = (c, x, y, rx, ry, dark) => (dark ? '' : `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${c.shadow}" opacity="${c.shadowO}" filter="url(#soft)"/>`);
+// The parasol's shadow: canopy and pole, thrown by the sun from its base at x, y. h is the height of the canopy.
+const shade = (c, x, y, h, rx, ry, dark) => { const [dx, dy] = sun(h); return disc(c, x + dx, y + dy, rx, ry, dark) + (dark ? '' : `<path d="M${x} ${y}L${x + dx} ${y + dy}" stroke="${c.shadow}" stroke-width="12" stroke-linecap="round" opacity="${c.shadowO}" filter="url(#soft)"/>`) + foot(c, x, y + 4, 44, 12); };
+// A low parapet along the back of the terrace. The house and the oaks stand on the rise beyond it.
+const parapet = (c, w, y) => shape(`M-40 ${y - 20}H${w + 40}V${y + 8}H-40Z`, c.copingShade) + shape(`M-40 ${y - 28}H${w + 40}V${y - 18}H-40Z`, c.coping);
 export const coping = (c, [x, y, w, h]) => [
   shape(`M${x - 26} ${y - 22}h${w + 52}v${h + 52}h${-w - 52}Z`, c.shadow, `opacity="${c.shadowO * 0.9}" filter="url(#soft)" transform="translate(-14 14)"`),
   shape(`M${x - 24} ${y - 20}h${w + 48}v${h + 40}h${-w - 48}Z`, c.coping), shape(`M${x - 24} ${y + h + 20}h${w + 48}v9h${-w - 48}Z`, c.copingShade),
@@ -21,35 +30,35 @@ export const scene = (kind, c, dark) => {
   if (kind === 'wide') return {
     back: [
       shape(`M-40-40H${w + 40}V420H-40Z`, c.sky), moon(1010, 206, 26), hills(c, w, 404),
-      at(640, 404, 0.66, oak(c, 8, 420, 270)), at(96, 406, 0.86, oak(c, 21, 440, 270)),
-      at(250, 404, 1, house(c, 800, 116)), at(1880, 408, 0.78, oak(c, 15, 460, 260)), at(1290, 414, 0.98, oak(c, 3, 640, 262)),
-      paving(c, -40, 404, w + 80, h - 364), shape(`M0 404H${w}V412H0Z`, c.joint),
-      cast(c, 'M1240 414C1120 420 960 440 900 456C1000 470 1200 446 1262 418Z'), cast(c, 'M1900 412C1800 418 1690 430 1640 442C1740 456 1880 436 1918 416Z'),
-      coping(c, p), cast(c, 'M838 470L760 474C640 484 560 492 470 486 560 474 700 462 838 462Z'),
+      at(640, 380, 0.66, oak(c, 8, 420, 270)), at(96, 382, 0.86, oak(c, 21, 440, 270)),
+      at(250, 378, 1, house(c, 800, 116)), at(1880, 382, 0.78, oak(c, 15, 460, 260)), at(1290, 388, 0.98, oak(c, 3, 640, 262)),
+      paving(c, -40, 404, w + 80, h - 364), parapet(c, w, 404),
+      cast(c, 'M1240 412C1120 418 960 438 900 454C1000 468 1200 444 1262 416Z', dark), cast(c, 'M1900 412C1800 418 1690 430 1640 442C1740 456 1880 436 1918 416Z', dark),
+      coping(c, p), cast(c, 'M838 470L760 474C640 484 560 492 470 486 560 474 700 462 838 462Z', dark), foot(c, 838, 474, 40, 6),
       at(96, 470, 0.62, agave(c, 4)), at(180, 462, 0.4, agave(c, 7)),
-      cast(c, 'M1650 868C1560 742 1330 660 1180 690 1040 720 1150 850 1300 870 1450 892 1590 890 1650 868Z'),
-      cast(c, 'M1424 966C1500 952 1760 950 1880 960 1900 990 1700 1014 1500 1012 1400 1010 1330 1000 1424 966Z'),
-      cast(c, 'M1494 1110C1400 1100 1330 1112 1300 1124 1380 1142 1480 1136 1504 1122Z'),
+      shade(c, 1725, 880, 360, 260, 120, dark),
+      cast(c, 'M1320 958H1640C1660 966 1650 984 1630 988H1320C1300 984 1300 966 1320 958Z', dark), foot(c, 1514, 973, 170, 9),
+      cast(c, 'M1494 1110C1400 1100 1330 1112 1300 1124 1380 1142 1480 1136 1504 1122Z', dark), foot(c, 1486, 1114, 30, 6),
     ].join(''),
     front: [
       at(838, 474, 0.72, stroller(c)),
-      at(1660, 496, 1, parasol(c, 330, 402)), at(1672, 912, 0.92, lounger(c) + recliner(c)), at(1486, 1114, 1.2, table(c)),
+      at(1725, 520, 1, parasol(c, 265, 360)), at(1535, 930, 0.7, lounger(c) + recliner(c)), at(1486, 1114, 1.2, table(c)),
       at(1916, 1206, 1.35, agave(c, 2, 17)), at(1812, 1220, 0.8, agave(c, 6)),
     ].join(''),
   };
   return {
     back: [
       shape(`M-40-40H${w + 40}V440H-40Z`, c.sky), moon(440, 196, 22), hills(c, w, 420),
-      at(24, 422, 0.74, oak(c, 21, 420, 270)), at(150, 420, 0.94, house(c, 600, 112)), at(730, 426, 0.96, oak(c, 3, 520, 268)),
-      paving(c, -40, 420, w + 80, h - 380, 6, 66), shape(`M0 420H${w}V427H0Z`, c.joint),
-      coping(c, p), cast(c, 'M560 496L480 500C400 508 320 514 250 510 320 500 440 490 560 488Z'),
+      at(24, 398, 0.74, oak(c, 21, 420, 270)), at(150, 396, 0.94, house(c, 600, 112)), at(730, 402, 0.96, oak(c, 3, 520, 268)),
+      paving(c, -40, 420, w + 80, h - 380, 6, 66), parapet(c, w, 420),
+      coping(c, p), cast(c, 'M560 496L480 500C400 508 320 514 250 510 320 500 440 490 560 488Z', dark), foot(c, 560, 500, 38, 6),
       at(58, 500, 0.62, agave(c, 4)),
-      `<g transform="translate(0 210)">${cast(c, 'M610 1636C520 1500 330 1384 200 1390 90 1400 150 1540 270 1590 400 1640 540 1656 610 1636Z')}</g>`,
-      `<g transform="translate(0 210)">${cast(c, 'M170 1650C260 1636 520 1636 640 1644 660 1676 470 1690 280 1690 170 1690 90 1680 170 1650Z')}</g>`,
+      shade(c, 600, 1792, 262, 240, 110, dark),
+      cast(c, 'M190 1860H500C520 1868 510 1884 490 1888H190C170 1884 170 1868 190 1860Z', dark), foot(c, 380, 1872, 165, 9),
     ].join(''),
     front: [
       at(560, 500, 0.7, stroller(c)),
-      at(590, 1540, 1, parasol(c, 268, 312)), at(424, 1814, 0.88, lounger(c) + recliner(c, 'B')), at(730, 2026, 1.05, agave(c, 2)),
+      at(600, 1530, 1, parasol(c, 240, 262)), at(400, 1830, 0.68, lounger(c) + recliner(c, 'B')), at(730, 2026, 1.05, agave(c, 2)),
     ].join(''),
   };
 };

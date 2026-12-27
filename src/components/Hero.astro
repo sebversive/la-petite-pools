@@ -14,8 +14,8 @@ const webp = async (src: ImageMetadata, width: number) => (await getImage({ src,
 const [fd, fn, fd2, fn2] = await Promise.all([webp(floatDay, 640), webp(floatNight, 640), webp(floatDay, 320), webp(floatNight, 320)]);
 // Where things sit, as shares of the drawing, so the page and the painting can never drift apart.
 const place = (k: 'wide' | 'tall') => {
-  const { w, h, pool: [x, y, pw, ph], float: [fx, fy, fs, ft] } = scenes[k], pc = (n: number) => `${(n * 100).toFixed(4)}%`;
-  return `--w:${w};--h:${h};--px:${pc(x / w)};--py:${pc(y / h)};--pw:${pc(pw / w)};--ph:${pc(ph / h)};--fx:${pc((x + fx) / w)};--fy:${pc((y + fy) / h)};--fs:${pc((420 * fs) / w)};--ft:${ft}deg`;
+  const { w, h, tilt, pool: [x, y, pw, ph], float: [fx, fy, fs, ft] } = scenes[k], pc = (n: number) => `${(n * 100).toFixed(4)}%`;
+  return `--w:${w};--h:${h};--px:${pc(x / w)};--py:${pc(y / h)};--pw:${pc(pw / w)};--ph:${pc(ph / h)};--fx:${pc((x + fx) / w)};--fy:${pc((y + fy) / h)};--fs:${pc((420 * fs) / w)};--ft:${ft}deg;--fk:${(1 / tilt).toFixed(4)}`;
 };
 const rules = `.stage{${place('wide')}}@media(max-width:700px){.stage{${place('tall')}}}`;
 ---
@@ -47,7 +47,7 @@ const rules = `.stage{${place('wide')}}@media(max-width:700px){.stage{${place('t
   .stage { position: relative; width: max(100%, 1180px); aspect-ratio: var(--w) / var(--h); }
   .stage > :global(picture img), .stage > :global(.after img) { width: 100%; height: auto; }
   .water { position: absolute; left: var(--px); top: var(--py); width: var(--pw); height: var(--ph); }
-  .float { position: absolute; left: var(--fx); top: var(--fy); width: var(--fs); transform: translate(-50%, -50%) rotate(var(--ft)); }
+  .float { position: absolute; left: var(--fx); top: var(--fy); width: var(--fs); transform: translate(-50%, -50%) scale(1, var(--fk)) rotate(var(--ft)); }
   .float div { position: relative; }
   .float :global(img) { width: 100%; }
 

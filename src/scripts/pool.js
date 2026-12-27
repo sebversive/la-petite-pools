@@ -39,10 +39,10 @@ void main(){
   float a1=1.-smoothstep(168.,171.,run),a2=1.-smoothstep(112.,115.,run),a3=1.-smoothstep(56.,59.,run);
   float rise=(a1+a2+a3)/3.;
   vec3 deep=mix(vec3(.408,.745,.808),vec3(.475,.796,.835),v.y);
-  vec3 col=mix(deep,vec3(.655,.875,.878),rise*.72);
+  vec3 col=mix(deep,vec3(.69,.89,.885),rise*.95); // each tread a step lighter, so they read as steps
   col=mix(col,mix(vec3(.545,.835,.859),vec3(.745,.914,.902),rise),patch_*.62);
   float lip=(1.-smoothstep(1.5,4.,abs(run-170.)))+(1.-smoothstep(1.5,4.,abs(run-114.)))+(1.-smoothstep(1.5,4.,abs(run-58.)));
-  col=mix(col,vec3(.93,.965,.925),lip*.5);
+  col=mix(col,vec3(.93,.965,.925),min(lip,1.)*.72);
 
   // shade: the parasol, the right hand wall, the bed
   vec2 d=(f-par.xy)/par.zw;float ang=atan(d.y,d.x),r=length(d);
@@ -50,7 +50,7 @@ void main(){
   float sh=1.-smoothstep(edge-.05,edge+.05,r);
   float wall=steps<1.5?1.-smoothstep(20.,34.,size.x-f.x+10.*sin(f.y*.02+t*.2)):0.;
   float top=1.-smoothstep(38.,62.,f.y);
-  float cs=cos(bed.z),sn=sin(bed.z);vec2 b=f-bed.xy-vec2(-34.,40.);b=vec2(b.x*cs+b.y*sn,-b.x*sn+b.y*cs)/bed.w;
+  float cs=cos(bed.z),sn=sin(bed.z);vec2 b=f-bed.xy-vec2(-34.,40.)*(1.-dark);b.y*=tilt;b=vec2(b.x*cs+b.y*sn,-b.x*sn+b.y*cs)/bed.w; // flat on the floor, so it tips with the pool; after dark it sits right under the bed
   vec2 bb=abs(b)-vec2(30.,158.);float bs=1.-smoothstep(16.,52.,length(max(bb,0.))+min(max(bb.x,bb.y),0.));
   float shade=max(max(sh*.92,wall*.75),max(top*.62,bs*.9));
   vec3 cool=mix(vec3(.290,.608,.706),vec3(.345,.655,.737),patch_);

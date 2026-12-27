@@ -28,6 +28,24 @@ export const oak = (c, seed = 3, w = 420, h = 250) => {
   ].join('');
 };
 
+// Live oak from straight above: lumpy masses, the shade side to the lower left, sunlit leaves to the upper right. Centre at 0,0.
+export const crown = (c, seed = 5, R = 140) => {
+  const r = rng(seed), tufts = Array.from({ length: 9 }, (_, i) => { const a = (i / 9) * 6.283 + r() * 0.4, d = R * (0.5 + r() * 0.12); return [Math.cos(a) * d, Math.sin(a) * d, R * (0.42 + r() * 0.1)]; }).concat([[0, 0, R * 0.55]]);
+  const leaf = (x, y, fill) => `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${(2.6 + r() * 4).toFixed(1)}" ry="${(1.6 + r() * 1.8).toFixed(1)}" transform="rotate(${(-50 + r() * 70).toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})" fill="${fill}"/>`;
+  return [
+    tufts.map(([x, y, t]) => shape(blob(x - 8, y + 8, t, t, r, 11), c.oakDark)).join(''),
+    tufts.map(([x, y, t]) => shape(blob(x + 2, y - 2, t * 0.9, t * 0.9, r, 11), c.oak)).join(''),
+    tufts.map(([x, y, t]) => Array.from({ length: 22 }, () => { const a = -2.4 + r() * 2.4, q = 0.35 + 0.55 * Math.sqrt(r()); return leaf(x + 2 + Math.cos(a) * t * q, y - 2 + Math.sin(a) * t * q, c.oakLight); }).join('')).join(''),
+    tufts.map(([x, y, t]) => Array.from({ length: 10 }, () => { const a = r() * 6.283; return leaf(x + Math.cos(a) * t * 0.95, y + Math.sin(a) * t * 0.95, c.oakDark); }).join('')).join(''),
+  ].join('');
+};
+
+// Agave from straight above: blades all the way round. Centre at 0,0.
+export const rosette = (c, seed = 1, n = 11, R = 60) => {
+  const r = rng(seed), blade = (a, L) => `<g transform="rotate(${a.toFixed(1)})">${shape(`M-7 0C-15-${L * 0.4} -10-${L * 0.75} 0-${L}C1-${L * 0.6} 0-${L * 0.3} 0 0Z`, c.agaveDark)}${shape(`M7 0C15-${L * 0.4} 10-${L * 0.75} 0-${L}C-1-${L * 0.6} 0-${L * 0.3} 0 0Z`, c.agave)}</g>`;
+  return [...Array.from({ length: n }, (_, i) => blade((i / n) * 360 + r() * 12, R * (0.9 + r() * 0.15))), ...Array.from({ length: n - 4 }, (_, i) => blade(((i + 0.5) / (n - 4)) * 360 + r() * 12, R * (0.55 + r() * 0.1)))].join('');
+};
+
 // Agave: blades with one light face and one dark. Base at 0,0.
 export const agave = (c, seed = 1, n = 15) => {
   const r = rng(seed), blades = Array.from({ length: n }, (_, i) => ({ a: -84 + (168 * i) / (n - 1) + (r() - 0.5) * 7, l: 96 + r() * 26 })).sort((p, q) => Math.abs(q.a) - Math.abs(p.a));
@@ -38,7 +56,7 @@ export const agave = (c, seed = 1, n = 15) => {
   }).join('');
 };
 
-// The brand's parasol, from a little above. Hub at 0,0, about 2 R wide.
+// The brand's parasol, from a little above. Hub at 0,0, about 2 R wide. With a pole, it stands on a round iron base.
 export const parasol = (c, R = 300, pole = 420) => {
   const n = 18, ry = 0.3, tilt = -9, rad = Math.PI / 180, apex = [R * 0.04, -R * 0.5];
   // Rim points front to back; the top sheet is drawn panel by panel from the apex.
@@ -49,16 +67,18 @@ export const parasol = (c, R = 300, pole = 420) => {
   }).sort((p, q) => p.z - q.z);
   const sheet = ({ a, b, m, z, i }) => {
     const A = rim(a), B = rim(b), bow = (p) => `${(apex[0] + (p[0] - apex[0]) * 0.62).toFixed(1)} ${(apex[1] + (p[1] - apex[1]) * 0.36 - R * 0.035).toFixed(1)}`;
-    const scal = Array.from({ length: 2 }, (_, k) => { const t0 = a + ((b - a) * k) / 2, t1 = a + ((b - a) * (k + 1)) / 2, q = rim((t0 + t1) / 2), e = rim(t1); return `Q${q[0].toFixed(1)} ${(q[1] + R * 0.075).toFixed(1)} ${e[0].toFixed(1)} ${e[1].toFixed(1)}`; }).join('');
+    const dip = R * 0.075 * Math.min(1, Math.max(0, z * 2.5)), scal = Array.from({ length: 2 }, (_, k) => { const t0 = a + ((b - a) * k) / 2, t1 = a + ((b - a) * (k + 1)) / 2, q = rim((t0 + t1) / 2), e = rim(t1); return `Q${q[0].toFixed(1)} ${(q[1] + dip).toFixed(1)} ${e[0].toFixed(1)} ${e[1].toFixed(1)}`; }).join('');
     const d = `M${apex}Q${bow(A)} ${A.map((v) => v.toFixed(1))}${scal}Q${bow(B)} ${apex}Z`;
     const blue = i % 2, left = Math.cos(m) < -0.25;
     return shape(d, blue ? (left ? c.parasolShade : c.parasol) : left ? c.creamShade : c.white);
   };
   const U = R * 0.95, under = `M${-U} 4A${U} ${U * ry} 0 0 1 ${U} 4A${U} ${U * ry} 0 0 1 ${-U} 4Z`;
   // The scalloped edging from the brand's own parasol, hung just below the stripes.
-  const trim = Array.from({ length: n * 2 }, (_, i) => { const p = rim((i / (n * 2)) * 2 * Math.PI), q = rim(((i + 0.5) / (n * 2)) * 2 * Math.PI), e = rim(((i + 1) / (n * 2)) * 2 * Math.PI), y = R * 0.04; return Math.sin(((i + 0.5) / n) * Math.PI) < -0.05 ? '' : shape(`M${p[0]} ${p[1] - 8}V${p[1] + y}Q${q[0]} ${q[1] + R * 0.075 + y} ${e[0]} ${e[1] + y}V${e[1] - 8}Z`, c.aqua); }).join('');
+  // Scallops flatten toward the sides, where the edge turns away from us.
+  const trim = Array.from({ length: n * 2 }, (_, i) => { const p = rim((i / (n * 2)) * 2 * Math.PI), q = rim(((i + 0.5) / (n * 2)) * 2 * Math.PI), e = rim(((i + 1) / (n * 2)) * 2 * Math.PI), k = Math.min(1, Math.sin(((i + 0.5) / n) * Math.PI) * 2.5), y = R * 0.04 * k; return k < 0.12 ? '' : shape(`M${p[0]} ${p[1] - 8}V${p[1] + y}Q${q[0]} ${q[1] + R * 0.075 * k + y} ${e[0]} ${e[1] + y}V${e[1] - 8}Z`, c.aqua); }).join('');
   return [
     limb([[0, -R * 0.2, 9], [0, pole, 9]], c.navy),
+    pole ? `<ellipse cx="0" cy="${pole}" rx="38" ry="10" fill="${c.navy}"/><ellipse cx="0" cy="${pole - 3}" rx="30" ry="7" fill="${c.navyLight}"/>` + limb([[0, pole - 22, 13], [0, pole - 4, 13]], c.navy) : '',
     `<g transform="rotate(${tilt})">`, shape(under, c.navyLight), panels.filter((p) => p.z < 0).map(sheet).join(''), trim, panels.filter((p) => p.z >= 0).map(sheet).join(''),
     limb([[apex[0], apex[1] + 6, 9], [apex[0], apex[1] - 14, 5]], c.navy), '</g>',
   ].join('');
@@ -89,20 +109,25 @@ export const house = (c, w = 860, h = 118) => {
 };
 
 // Big stone slabs, laid in courses. No two quite the same color.
-export const paving = (c, x, y, w, h, seed = 5, sh = 74) => {
+// flat: seen from straight above, so every course is the same depth.
+export const paving = (c, x, y, w, h, seed = 5, sh = 74, flat = false) => {
   const r = rng(seed), out = [shape(`M${x} ${y}h${w}v${h}h${-w}Z`, c.joint)];
   for (let j = 0, yy = y; yy < y + h; j++) {
-    const rowH = sh * (0.45 + 0.55 * Math.min(1, (yy - y + 40) / 260));
+    const rowH = flat ? sh : sh * (0.45 + 0.55 * Math.min(1, (yy - y + 40) / 260));
     for (let xx = x - r() * 160; xx < x + w;) { const s = 130 + r() * 170; out.push(shape(`M${xx.toFixed(1)} ${yy.toFixed(1)}h${(s - 2.6).toFixed(1)}v${(rowH - 2.4).toFixed(1)}h${(-s + 2.6).toFixed(1)}Z`, [c.stone, c.stone, c.stoneB, c.stoneC][Math.floor(r() * 4)])); xx += s; }
     yy += rowH;
   }
   return out.join('');
 };
 
-// Side table: a jug of something with lemon in it, and one glass too few.
+// Lemonade, in a jug and a tumbler. Used on both tables.
+export const jug = (c) => [
+  shape('M-24-116H-2L2-74C2-66-28-66-28-74Z', c.aqua, 'opacity=".9"'), shape('M-26-100H0L2-74C2-66-28-66-28-74Z', c.lemon, 'opacity=".7"'), line('M0-108C16-108 16-84 2-84', c.aqua, 4),
+  `<circle cx="-15" cy="-86" r="7.5" fill="${c.white}"/><circle cx="-15" cy="-86" r="5.5" fill="${c.lemon}"/><circle cx="-7" cy="-77" r="5.5" fill="${c.white}"/><circle cx="-7" cy="-77" r="4" fill="${c.lemon}"/>`,
+].join('');
+export const tumbler = (c) => shape('M-8-28H8L6 0H-6Z', c.aqua) + shape('M-7.3-18H7.3L6 0H-6Z', c.lemon, 'opacity=".7"') + `<circle cx="6" cy="-27" r="4" fill="${c.lemon}"/>`;
+// Side table: a jug of lemonade, and one glass too few.
 export const table = (c) => [
   line('M0-62V0M-20 0H20', c.navy, 4), `<ellipse cy="-64" rx="46" ry="10" fill="${c.wallShade}"/><ellipse cy="-67" rx="46" ry="10" fill="${c.white}"/>`,
-  shape('M-24-116H-2L2-74C2-66-28-66-28-74Z', c.aqua, 'opacity=".9"'), shape('M-26-98H0L2-74C2-66-28-66-28-74Z', c.parasol), line('M0-108C16-108 16-84 2-84', c.aqua, 4),
-  `<circle cx="-14" cy="-88" r="7" fill="${c.lemon}"/><circle cx="-7" cy="-79" r="5" fill="${c.lemon}"/>`,
-  shape('M16-96H32L29-68H19Z', c.aqua), shape('M17-86H31L29-68H19Z', c.parasol),
+  jug(c), `<g transform="translate(24 -68)">${tumbler(c)}</g>`,
 ].join('');

@@ -1,6 +1,6 @@
 import { limb, shape, line, clip } from './brush.js';
 
-// Tall woman in a striped caftan, one hand on her hat. Stands on 0,0 and is about 430 high.
+// Tall woman in a striped caftan, one hand on her hat, a lemonade in the other. Stands on 0,0 and is about 430 high.
 export const stroller = (c) => {
   const gown = 'M-27-350C-30-322-27-300-21-276C-30-226-50-130-66-22C-52-8-26-14-6-6C22 2 66 2 104-14C78-90 44-190 27-272C30-300 32-326 27-350C14-342-12-342-27-350Z';
   const stripes = [-58, -36, -14, 10, 36, 64, 92].map((x, i) => limb([[(-24 + i * 8), -354, 4.2], [(-17 + i * 5.6), -274, 3.2], [(-34 + i * 15), -130, 8], [x + 4, 4, 14]], c.parasol)).join('');
@@ -8,11 +8,12 @@ export const stroller = (c) => {
     // far leg and sandals, seen at the hem
     limb([[-22, -40, 13], [-26, -12, 9], [-34, 3, 8], [-48, 7, 4]], c.skinAs),
     limb([[30, -44, 14], [32, -10, 9], [30, 5, 9], [20, 11, 4]], c.skinA),
-    // arm with a glass
-    limb([[-25, -340, 16], [-47, -288, 11], [-51, -276, 10], [-84, -304, 8], [-94, -311, 6]], c.skinAs),
+    // arm with a tumbler of lemonade, fingers round the glass
+    limb([[-25, -340, 16], [-47, -288, 11], [-51, -276, 10], [-82, -302, 8], [-96, -314, 7]], c.skinAs),
     shape('M-31-350C-48-330-60-300-66-262C-58-230-44-216-28-236C-24-268-18-310-18-346Z', c.white),
     shape('M-52-318C-60-300-64-280-66-262C-58-230-44-216-28-236C-36-250-48-276-52-318Z', c.creamShade),
-    line('M-96-312V-334', c.white, 1.6), shape('M-109-352Q-107-335-96-334-85-335-83-352Z', c.aqua), line('M-109-352H-83', c.white, 1.6), line('M-104-311H-88', c.white, 1.8),
+    shape('M-107-350H-87L-89-310H-105Z', c.aqua), shape('M-106.3-338H-87.7L-89-310H-105Z', c.lemon, 'opacity=".7"'), `<circle cx="-88" cy="-349" r="4.5" fill="${c.lemon}"/>`,
+    shape('M-109-326C-104-331-94-331-89-327L-88-317C-94-312-104-313-109-318Z', c.skinAs),
     // gown
     shape(gown, c.white), clip(gown, stripes + shape('M-27-350C-30-322-27-300-21-276C-30-226-50-130-70-10L-28 0C-22-90-8-190-6-268C-8-300-10-330-8-350Z', c.parasolShade, 'opacity=".3"') + shape('M30-30C34-110 26-190 14-262C34-190 58-100 74 0H30Z', c.parasolShade, 'opacity=".2"')),
     line('M-20-277Q2-268 26-275', c.navy, 4.5), line('M20-273C28-250 30-226 27-204M21-273C34-254 40-240 41-218', c.navy, 2.6),
