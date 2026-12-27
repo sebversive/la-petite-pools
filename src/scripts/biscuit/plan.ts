@@ -7,7 +7,7 @@ export const scenes = [
     alt: 'Biscuit springs off the edge and sails out over the water toward the air bed, ears streaming.' },
   { id: 'under', from: 0.26, to: 0.45, still: 0.4, cap: 'Unplanned, for everyone.',
     alt: 'Under the water Biscuit paddles with his eyes wide. Above him the air bed has tipped, and the woman who was on it drops in beside him, arms flung out, surprised and laughing, her hat left floating on top.' },
-  { id: 'steps', from: 0.45, to: 0.59, still: 0.51, cap: 'He takes the steps, like a guest.',
+  { id: 'steps', from: 0.45, to: 0.59, still: 0.509, cap: 'He takes the steps, like a guest.',
     alt: 'Biscuit paddles off toward the steps while the woman, up behind him and laughing, puts her hat back on.' },
   { id: 'shake', from: 0.59, to: 0.71, still: 0.66, cap: 'He shares.',
     alt: 'On the deck by the parasol Biscuit shakes himself off in a spray of droplets.' },

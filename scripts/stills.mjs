@@ -5,6 +5,7 @@
 //   src/assets/story/poster.webp   the opening frame, shown in the stage while three.js loads
 //   src/assets/story/poster-tall.webp   the same frame as a phone held upright sees it
 // With ids, only those scenes are rendered (and the posters only if the first scene is among them).
+// Nothing is written until every picture is taken: a new file in src/assets makes the dev server reload the page.
 import { chromium } from 'playwright';
 import sharp from 'sharp';
 import { mkdirSync } from 'fs';
@@ -16,6 +17,7 @@ const out = new URL('../src/assets/story/', import.meta.url);
 mkdirSync(out, { recursive: true });
 
 const browser = await chromium.launch({ channel: 'msedge', args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
+const taken = [];
 
 async function shoot(w, h, jobs) {
   const page = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
@@ -31,8 +33,7 @@ async function shoot(w, h, jobs) {
   for (const [p, name] of jobs) {
     await page.evaluate((p) => window.__story.hold(p), p);
     await page.waitForTimeout(300);
-    const png = await page.locator('.story canvas').screenshot();
-    await sharp(png).webp({ quality: 90 }).toFile(new URL(name, out).pathname.replace(/^\/(\w:)/, '$1'));
+    taken.push([name, await page.locator('.story canvas').screenshot()]);
     console.log(name, p);
   }
   await page.close();
@@ -44,3 +45,4 @@ if (first) wide.push([0, 'poster.webp']);
 await shoot(1600, 1000, wide);
 if (first) await shoot(720, 1560, [[0, 'poster-tall.webp']]);
 await browser.close();
+for (const [name, png] of taken) await sharp(png).webp({ quality: 90 }).toFile(new URL(name, out).pathname.replace(/^\/(\w:)/, '$1'));

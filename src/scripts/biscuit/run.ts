@@ -136,7 +136,8 @@ export function run(root: HTMLElement) {
     wu.uBed.value.set(b.pos.x, b.pos.z, -b.yaw, 1 - smooth(0.3, 0.36, p) * 0.4);
     wu.uBedSize.value.set(BED.l / 2, BED.w / 2);
     const out = p > 0.553;
-    const lift = out ? (p < 0.572 ? 0.4 : 0.08) : Math.max(0, d.y + 0.35);
+    // how far the shadow is thrown: his height above the coping he sits on and jumps from, or the deck
+    const lift = out ? (p < 0.572 ? 0.4 : 0.08) : Math.max(0, d.y - 0.5) + 0.08;
     const sx = d.x - 0.9 * lift + Math.cos(d.yaw) * 0.3, sz = d.z + 0.2 * lift - Math.sin(d.yaw) * 0.3;
     const overWater = sx > POOL.x0 && sx < POOL.x0 + POOL.w && sz > POOL.z0 && sz < POOL.z0 + POOL.d;
     const inAir = p < ENTRY;

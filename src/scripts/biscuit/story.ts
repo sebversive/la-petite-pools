@@ -53,7 +53,7 @@ export const track: Key[] = [
   // Scene 4: from the south edge, low, alongside him the length of the pool: she comes up behind him
   // and fishes out her hat; he takes the steps and walks out
   k(0.47, [-0.6, 1.5, 7.4], [0.6, 0.0, 1.4], 46, false, [[-6.8, 1.9, 2.6], [0.6, -0.2, 1.4], 60]),
-  k(0.5, [0.4, 1.6, 7.6], [1.4, 0.0, 1.4], 46, false, [[-6.6, 2.8, 2.4], [2.6, -0.1, 1.4], 56]),
+  k(0.5, [0.2, 1.6, 7.6], [1.1, 0.0, 1.4], 46, false, [[-6.6, 2.8, 2.4], [2.6, -0.1, 1.4], 56]),
   k(0.535, [4.0, 1.5, 6.8], [6.3, 0.0, 1.6], 42, false, [[2.6, 2.3, 3.9], [6.0, -0.1, 1.6], 56]),
   k(0.575, [6.4, 1.8, 6.7], [8.9, 0.45, 1.8], 42, true, [[5.4, 3.0, 7.8], [9.1, 0.45, 2.0], 56]),
   // Scene 5: down low in front of him as he plants his feet, close enough to be in range
