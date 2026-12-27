@@ -48,7 +48,7 @@ A 1960s resort poster that happens to sell pools, with real light moving in the 
 - `src/art/` holds the drawings as code. `npm run paint` renders them to `src/assets/art/` and must be run after any change there or in `src/scripts/pool.js`.
 - `src/scripts/pool.js` is the water. Caustics are computed from the curvature of the waves. The still picture is one frame of the same shader, so the moving water starts from an exact match.
 - `src/art/spec.js` is the one place for positions. The page and the painting both read it.
-- The water starts after load, runs at 30 frames a second, caps device pixel ratio at 1.5, and stops offscreen or in a hidden tab. Reduced motion, no WebGL or a missing mask shows the still painting.
+- The water is drawn in a worker (`src/scripts/water-worker.ts`) on an OffscreenCanvas, so its GPU work never blocks the page; `src/scripts/water.ts` only keeps time and sends frames. It starts in idle time after load (the plan's water only once the plan is on screen), runs at 30 frames a second, caps device pixel ratio at 1.5, and stops offscreen or in a hidden tab. Reduced motion, save-data, under 4 GB of device memory, no OffscreenCanvas WebGL or a missing mask shows the still painting.
 - Night swim is a real button with `aria-pressed`. Night files load on first hover, focus or press.
 - At night the water behind the lettering stays dark (`words` in `spec.js`). Re-measure contrast over moving water if the text moves.
 
@@ -65,6 +65,8 @@ A plan of the yard with the chosen pool drawn to true scale beside a full-size p
 
 Home order: hero, size picker, scenes with captions, how it works, questions, form.
 
+Below 700 px the header nav becomes a panel behind a menu button: a real button with `aria-expanded`, focus kept inside while open, closed by Escape, a link tap or a tap outside.
+
 ## SEO
 
 - One `h1` per page, unique title and description, canonical, Open Graph image cut from the hero painting.
@@ -76,7 +78,17 @@ Home order: hero, size picker, scenes with captions, how it works, questions, fo
 
 - Lighthouse mobile: 95 or higher for performance, 100 for the other categories. SEO will read lower while `live` is `false`; test once with it on, then turn it back off.
 - Hero image under 200 KB on mobile. AVIF and WebP through `astro:assets`, explicit dimensions, `fetchpriority="high"` on the hero only.
-- Under 15 KB of JavaScript in total. No React, no animation library.
+- Under 15 KB of JavaScript in total. No React, no animation library. The home page is at about 14 KB, so new script has to replace old script.
+- LCP under 2.5 s, TBT under 200 ms, CLS exactly 0. Measure with three Lighthouse mobile runs on the production build and report the median; this machine is noisy, so one run proves nothing.
+
+## Speed, as built
+
+- The still hero painting is the LCP element, preloaded from the head of the home page (`HeroPreload.astro`) from the same image sets as the picture (`src/scripts/scene-sets.ts`). Change one, the other follows.
+- Nothing reads layout in JavaScript at load. The hero lettering and the plan are sized in viewport units, not container queries.
+- Sections below the hero use `content-visibility: auto`, each with its own size estimate at the end of its component. The estimate is the content height without padding. If a section's layout changes, re-measure and refit it.
+- In-page links glide through `src/scripts/glide.ts`, which re-aims every frame because sections settle their heights on the way.
+- The hero headline's letters are cut from Yellowtail by `npm run fonts` into `src/assets/fonts/` and ride inside the CSS. Run it again whenever the home page `h1` changes.
+- Every other font swaps in over Arial stretched to its width (fallback faces at the top of `src/styles.css`). Anything right-aligned or centered that holds text above the fold needs a fixed width, or it moves at the swap.
 
 ## Accessibility
 
