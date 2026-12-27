@@ -19,3 +19,7 @@ export const sizes = [
   { id: 'grande', name: 'The Grande Petite', w: 20, h: 12, seats: 'Six to eight', gallons: '8,100',
     line: 'As big as petite gets. Long enough to float on your back and forget which end you started from.' },
 ];
+
+// The Biscuit story after the spread: a scroll-driven 3D sequence. Off renders nothing.
+// dive is how the camera goes under: 'cut' jumps to the underwater view, 'pan' follows him down through the surface.
+export const story = { on: true, dive: 'pan' as 'cut' | 'pan' };

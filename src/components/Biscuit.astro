@@ -1,0 +1,113 @@
+---
+// The Biscuit story: a scroll-driven 3D sequence after the spread. Switch: story.on in src/site.ts.
+// The section pins while the scroll plays the story forward and back. It is daylight even on the night page,
+// framed on stone. Without JavaScript, with reduced motion or save-data, or without WebGL, it is a finished still
+// of each scene with its caption. three.js and the scene load only as the section comes near.
+import { Picture } from 'astro:assets';
+import { story } from '../site';
+import { scenes } from '../scripts/biscuit/plan';
+const files = import.meta.glob<{ default: ImageMetadata }>('../assets/story/*.webp', { eager: true });
+const still = (id: string) => files[`../assets/story/${id}.webp`]?.default;
+// Rendered from the 3D scene by scripts/stills.mjs. The posters hold the stage while three.js loads.
+const poster = still('poster'), posterTall = still('poster-tall');
+const W = [640, 960, 1280, 1600];
+const last = scenes.length - 1;
+---
+{story.on && (
+  <section class="story" aria-labelledby="story-h" data-dive={story.dive}>
+    <h2 id="story-h" class="vh">Biscuit goes in</h2>
+    <a class="leave" href="#build">Skip the story</a>
+    <div class="track">
+      <div class="stage">
+        <div class="view">
+          {poster && <Picture src={poster} formats={['avif', 'webp']} widths={W} sizes="100vw" alt="" class="poster wide" loading="lazy" decoding="async" />}
+          {posterTall && <Picture src={posterTall} formats={['avif', 'webp']} widths={[480, 720]} sizes="100vw" alt="" class="poster tall" loading="lazy" decoding="async" />}
+          <canvas aria-hidden="true"></canvas>
+        </div>
+        <ol class="caps">
+          {scenes.map((s, i) => (
+            <li class="cap" data-cap>
+              <span class="vh">{s.alt} </span>{s.cap}
+              {i === last && <a class="go" href="/#plan">Plan your pool</a>}
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
+    <ol class="stills">
+      {scenes.map((s, i) => {
+        const img = still(s.id);
+        return (
+          <li>
+            <figure>
+              {img && <Picture src={img} formats={['avif', 'webp']} widths={W} sizes="(max-width: 700px) 100vw, 46vw" alt={s.alt} loading="lazy" decoding="async" />}
+              <figcaption>{s.cap}{i === last && <a class="go" href="/#plan">Plan your pool</a>}</figcaption>
+            </figure>
+          </li>
+        );
+      })}
+    </ol>
+  </section>
+)}
+<style>
+  /* Daylight on stone in both modes, with clean edges, so it reads as a picture set into the page. */
+  .story { --stone: #f2eada; --frame: clamp(10px, 1.4vw, 24px); position: relative; background: var(--stone); color: var(--navy); }
+  .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .leave {
+    position: relative; top: calc(var(--frame) + 12px); z-index: 3; display: flex; align-items: center; width: max-content; min-height: 44px;
+    margin: 0 calc(var(--frame) + 12px) -44px auto; padding: 0 16px; background: var(--stone); color: var(--navy);
+    font-size: 14px; font-weight: 650; letter-spacing: 0.02em; text-decoration: underline; text-underline-offset: 4px;
+  }
+  .leave:hover { background: var(--navy); color: var(--cream); }
+  .leave:focus-visible { outline: 3px solid var(--navy); outline-offset: 3px; }
+
+  .track { display: none; }
+  .stage { position: sticky; top: 0; height: 100vh; height: 100svh; padding: var(--frame); }
+  .view { position: relative; height: 100%; overflow: hidden; background: #f6efe0; }
+  .view canvas, .view :global(.poster) { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
+  .view :global(.tall) { display: none; }
+  @media (max-aspect-ratio: 9/10) { .view :global(.tall) { display: block; } .view :global(.wide) { display: none; } }
+  .view canvas { opacity: 0; transition: opacity 0.6s; }
+  .story:global(.ready) .view canvas { opacity: 1; }
+
+  .caps { position: absolute; left: calc(var(--frame) + clamp(14px, 2vw, 36px)); bottom: calc(var(--frame) + clamp(14px, 2vw, 36px)); width: min(26em, calc(100% - var(--frame) * 2 - 28px)); margin: 0; padding: 0; list-style: none; }
+  .cap {
+    position: absolute; left: 0; bottom: 0; width: max-content; max-width: 100%; padding: 15px 22px 17px; border-top: 1px solid var(--navy); background: var(--stone);
+    font-style: italic; font-size: clamp(17px, 0.45vw + 12px, 22px); line-height: 1.35; opacity: 0; pointer-events: none; transition: opacity 0.35s;
+  }
+  .cap:global(.on), .cap:focus-within { opacity: 1; pointer-events: auto; }
+  /* a focused caption shows even before the story has caught up, and alone */
+  .caps:focus-within .cap:not(:focus-within) { opacity: 0; }
+  .cap .go, figcaption .go { display: flex; width: max-content; margin-top: 14px; font-style: normal; }
+
+  .stills { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(28px, 3vw, 56px) clamp(16px, 2.2vw, 44px); margin: 0; padding: clamp(72px, 7vw, 140px) var(--edge); list-style: none; }
+  .stills figure { margin: 0; }
+  .stills :global(img) { width: 100%; height: auto; }
+  figcaption { margin-top: 12px; font-style: italic; font-size: clamp(15px, 0.3vw + 11.4px, 18px); line-height: 1.4; }
+
+  /* the chip rides along only while the story is pinned; over the stills it stays at the top */
+  .story:global(.live) .leave { position: sticky; }
+  .story:global(.live) .track { display: block; height: calc(100svh + 400vh); }
+  .story:global(.live) .stills { display: none; }
+  @media (max-width: 700px) {
+    .story:global(.live) .track { height: calc(100svh + 300vh); }
+    .caps { left: calc(var(--frame) + 10px); right: calc(var(--frame) + 10px); bottom: calc(var(--frame) + 10px); width: auto; }
+    .cap { width: auto; right: 0; padding: 13px 16px 15px; }
+    .stills { grid-template-columns: minmax(0, 1fr); padding: 84px 16px 64px; }
+  }
+</style>
+<script>
+  // Only the switch and the loader live here. The story itself is fetched a screen and a half before it is reached.
+  // Its bundle comes in by address (built whole, three.js inside), which keeps Vite's preload helper out of the page.
+  import story from '../scripts/biscuit/run.ts?worker&url';
+  const root = document.querySelector<HTMLElement>('.story');
+  const n = navigator as Navigator & { connection?: { saveData?: boolean } };
+  if (root && !matchMedia('(prefers-reduced-motion: reduce)').matches && !n.connection?.saveData) {
+    root.classList.add('live');
+    new IntersectionObserver((es, io) => {
+      if (!es.some((e) => e.isIntersecting)) return;
+      io.disconnect();
+      import(/* @vite-ignore */ story).catch(() => root.classList.remove('live'));
+    }, { rootMargin: '150% 0px' }).observe(root);
+  }
+</script>

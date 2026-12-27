@@ -62,6 +62,15 @@ A 1960s resort poster that happens to sell pools, with real light moving in the 
 - Night swim is a real button with `aria-pressed`. Night files load on first hover, focus or press.
 - At night the water behind the lettering stays dark (`words` in `spec.js`). Re-measure contrast over moving water if the text moves.
 
+## Biscuit story
+
+A scroll-driven three.js sequence after the spread: Biscuit goes in, in seven scenes with captions. `src/components/Biscuit.astro` is the section and its loader; `src/scripts/biscuit/` is the scene. `story.on` in `src/site.ts` switches it off; `story.dive` picks how the camera goes under (`cut` or `pan`).
+- Seb asked for dark outlines on Biscuit, and only on Biscuit. Nothing else in the story gets one.
+- Unlit paint with light and shadows baked in, one sun matching `sun(h)`, daylight even on the night page. Under 150 draw calls (it uses about 37), pixel ratio 1, stops offscreen, pauses the hero water (`lp:hush`) while it draws.
+- three.js arrives as one bundle by address, only as the section comes near, so it stays outside the 15 KB budget. The loader in the page is about 350 bytes.
+- Reduced motion, save-data or no WebGL get a still of each scene with its caption. The stills are rendered from the 3D scene: run `node scripts/stills.mjs <dev or preview url>` after any change to the story.
+- `?story-p=0.3` holds a moment, `?dive=cut` tries the other transition; `window.__story` is for the test scripts.
+
 ## Size picker
 
 A plan of the yard with the chosen pool drawn to true scale beside a full-size pickup (19 ft 4 in by 6 ft 8 in), in the same style as the hero. Three sizes from `src/site.ts`. Must work from the keyboard and announce the change.
@@ -73,7 +82,7 @@ A plan of the yard with the chosen pool drawn to true scale beside a full-size p
 - `/small-pool-cost/`
 - `/thanks/` and `404`
 
-Home order: hero, size picker, scenes with captions, how it works, questions, form.
+Home order: hero, size picker, scenes with captions, the Biscuit story, how it works, questions, form.
 
 Below 700 px the header nav becomes a panel behind a menu button: a real button with `aria-expanded`, focus kept inside while open, closed by Escape, a link tap or a tap outside.
 

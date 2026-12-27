@@ -11,6 +11,10 @@ interface Lean { connection?: { saveData?: boolean }; deviceMemory?: number }
 // for reduced motion, and where the browser cannot draw WebGL off the main thread.
 const lean = () => { const n = navigator as Navigator & Lean; return !!n.connection?.saveData || (n.deviceMemory ?? 8) < 4; };
 const able = () => typeof OffscreenCanvas !== 'undefined' && 'transferControlToOffscreen' in HTMLCanvasElement.prototype;
+// The Biscuit story asks the water to rest while it draws (lp:hush), so two WebGL scenes never run at once.
+let hushed = false;
+const hushers = new Set<() => void>();
+addEventListener('lp:hush', (e) => { hushed = (e as CustomEvent<boolean>).detail; hushers.forEach((f) => f()); });
 const idle = () => new Promise<void>((r) => ('requestIdleCallback' in window ? requestIdleCallback(() => r(), { timeout: 1000 }) : setTimeout(r, 30)));
 
 export function live(box: HTMLElement, spec: object, opt: Options = {}) {
@@ -46,7 +50,7 @@ function start(box: HTMLElement, spec: object, opt: Options) {
     worker!.postMessage({ type: 'frame', t: time, dark, bed: opt.bed?.(time - T0) });
   };
   const play = () => {
-    const go = ready && seen && !document.hidden;
+    const go = ready && seen && !document.hidden && !hushed;
     if (go && !raf) { last = performance.now(); raf = requestAnimationFrame(frame); }
     if (!go && raf) { cancelAnimationFrame(raf); raf = 0; dark = night.want; }
   };
@@ -57,10 +61,12 @@ function start(box: HTMLElement, spec: object, opt: Options) {
     over = true; ready = false; play();
     resize.disconnect(); view.disconnect();
     document.removeEventListener('visibilitychange', play);
+    hushers.delete(play);
     worker?.terminate();
     canvas.remove();
   };
   night.on(() => { if (!raf) dark = night.want; });
+  hushers.add(play);
 
   void (async () => {
     await idle();

@@ -9,4 +9,6 @@ export default defineConfig({
   // Lighter AVIF effort: files a few percent larger, builds much faster.
   image: { service: { entrypoint: 'astro/assets/services/sharp', config: { avif: { effort: 2 } } } },
   integrations: [sitemap({ filter: (page) => !page.includes('/thanks/') })],
+  // Workers and the Biscuit story are built as ES modules: the story is loaded by address (see Biscuit.astro).
+  vite: { worker: { format: 'es' } },
 });
