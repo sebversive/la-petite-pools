@@ -1,0 +1,14 @@
+---
+// Netlify serves this for any address that does not exist. Same layout as the thanks page.
+import Base from '../layouts/Base.astro';
+---
+<Base title="Page not found | La Petite Pools" description="This page does not exist. The pool is still on the home page." index={false}>
+  <section class="gone">
+    <h1>Someone drained this page.</h1>
+    <a class="go" href="/">Back to the pool</a>
+  </section>
+</Base>
+<style>
+  .gone { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 34px; padding: 160px var(--edge) 96px; }
+  h1 { max-width: 9em; font-size: clamp(64px, 9vw, 168px); line-height: 0.95; }
+</style>
