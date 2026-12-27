@@ -27,6 +27,7 @@ const WIDE1 = k(0.12, [-8.2, 4.3, 14.6], [-0.2, 1.2, -1.5], 38, false, [[-2.8, 7
 const SHOULDER = k(0.19, [0.9, 1.5, 7.6], [-2.1, 0.35, 3.0], 44, false, [[-2.5, 2.5, 8.6], [-1.3, 0.25, 1.9], 58]);
 const UNDER1 = k(0, [-4.2, -1.9, 4.72], [-1.4, -0.95, 1.95], 55, false, [[-3.6, -2.05, 4.72], [-1.5, -0.7, 2.1], 66]);
 const UNDER2 = k(0, [-4.4, -1.95, 4.72], [-1.15, -0.95, 1.55], 55, false, [[-3.8, -2.1, 4.72], [-1.3, -0.72, 1.8], 66]);
+const SHAKE = k(0, [8.7, 1.15, 6.4], [10.0, 0.75, 2.9], 40, true, [[8.9, 1.2, 6.2], [10.05, 1.0, 2.9], 58]);
 const at = (key: Key, t: number, stop = key.stop): Key => ({ ...key, t, stop });
 
 export const track: Key[] = [
@@ -52,7 +53,10 @@ export const track: Key[] = [
   k(0.5, [0.4, 1.6, 7.6], [1.4, 0.0, 1.4], 46, false, [[-6.6, 2.8, 2.4], [2.6, -0.1, 1.4], 56]),
   k(0.535, [4.0, 1.5, 6.8], [6.3, 0.0, 1.6], 42, false, [[2.6, 2.3, 3.9], [6.0, -0.1, 1.6], 56]),
   k(0.575, [6.4, 1.8, 6.7], [8.9, 0.45, 1.8], 42, true, [[5.4, 3.0, 7.8], [9.1, 0.45, 2.0], 56]),
-  k(1, [6.4, 1.8, 6.7], [8.9, 0.45, 1.8], 42, true, [[5.4, 3.0, 7.8], [9.1, 0.45, 2.0], 56])];
+  // Scene 5: down low in front of him as he plants his feet, close enough to be in range
+  k(0.6, [7.5, 1.45, 6.9], [9.8, 0.55, 2.5], 42, false, [[6.9, 2.3, 8.3], [9.8, 0.55, 2.5], 56]),
+  at(SHAKE, 0.622), at(SHAKE, 0.69),
+  at(SHAKE, 1)];
 
 // On a screen narrower than 16:9 the view widens, but only part way: the subject keeps its size and the
 // sides give. Shots framed for a phone already say how wide they want to be.
@@ -169,10 +173,20 @@ function outAt(p: number, t: number): DogPose {
     pos.y += 0.42 * 4 * u * (1 - u);
     return { ...stand, x: pos.x, y: pos.y, z: pos.z, yaw: heading(W2, W3), pitch: mix(0.62, 0, smooth(0.35, 1, u)), front: mix(1.0, 0, smooth(0.3, 0.9, u)), rear: mix(0.2, -0.6, Math.sin(Math.PI * u)), paddle: 0, head: mix(0.05, 0.15, u), ears: mix(0.2, 0.5, Math.sin(Math.PI * u)), wag: 0.3 };
   }
-  // out, dripping, he walks onto the deck
-  const a = along([W3, W4], smooth(0.572, 0.59, p));
-  return { ...stand, x: a.pos.x, y: mix(W3.y, W4.y, smooth(0.572, 0.59, p)), z: a.pos.z, yaw: a.yaw, phase: a.dist * 7, paddle: 0.55 * (1 - smooth(0.585, 0.592, p)), wag: 0.7 };
+  // out, dripping, he walks onto the deck and a few steps toward us, turning the corner at W4
+  const l1 = W3.distanceTo(W4), a = along([W3, W4, S5], smooth(0.572, 0.612, p));
+  const yaw = turn(turn(heading(W3, W4), heading(W4, S5), smooth(l1 - 0.35, l1 + 0.35, a.dist)), FACE5, smooth(0.6, 0.618, p));
+  const walk: DogPose = { ...stand, x: a.pos.x, y: a.pos.y, z: a.pos.z, yaw, phase: a.dist * 7, paddle: 0.55 * (1 - smooth(0.604, 0.613, p)), wag: 0.7 };
+  if (p < SHAKE0 - 0.004) return walk;
+  // Scene 5: feet planted, and he shakes it all off, head first, on the clock, so it keeps going while the
+  // scroll rests. Then a big wag.
+  const sh = smooth(SHAKE0 - 0.004, SHAKE0 + 0.006, p) * (1 - smooth(SHAKE1 - 0.012, SHAKE1, p));
+  const after = smooth(SHAKE1 - 0.006, SHAKE1 + 0.008, p);
+  return { ...walk, head: mix(0.12, 0.3, sh) + 0.1 * after, ears: mix(0.15, 0.4, sh), eyes: mix(0.2, 0, sh), tail: mix(0.35, 0.6, after), wag: mix(0.7, 1, after), shake: sh };
 }
+// Scene 5: where he stops to shake, facing us three-quarters on, and when.
+export const S5 = V(10.05, 0.45, 2.95), FACE5 = -1.8;
+export const SHAKE0 = 0.622, SHAKE1 = 0.69;
 
 // ---------- the bed, the woman, her hat ----------
 export const RELEASE = 0.365;

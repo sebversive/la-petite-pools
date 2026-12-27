@@ -105,7 +105,7 @@ export function makeDog(paint: THREE.Material, ink: THREE.Material) {
       const front = i < 2, side = i % 2 ? 1 : -1;
       const base = front ? s.front : s.rear;
       const swing = go * (front ? 0.75 : 0.6) * Math.sin(w + (front ? 0 : Math.PI) + (side > 0 ? 0 : Math.PI / 2));
-      g.rotation.set(0, 0, base + swing);
+      g.rotation.set(-tw * 0.42, 0, base + swing); // feet stay planted while the body twists
     });
     // ears: hang, stream back in the air, float up in the water; always a little alive
     const sway = Math.sin(t * 2.1) * 0.06;

@@ -54,18 +54,20 @@ export function makeBubbles(n = 160) {
 
 // The shake: drops flung off all round his body, square to its length, falling to the deck. It runs on the
 // clock while he shakes, so the spray keeps going when the scroll stops. uOn: how much, 0 to 1.
-export function makeShake(n = 170) {
+// Flat drops in two tones from the palette, lit from the upper right, so they read against the cream deck.
+export function makeShake(n = 340) {
   const mat = sprites(
     `varying float vA;void main(){vec2 q=gl_PointCoord-.5;float d=length(q)*2.;if(d>1.)discard;
-      float a=(1.-smoothstep(.3,1.,d))*vA;vec3 c=mix(vec3(1.,1.,.99),vec3(.62,.86,.90),smoothstep(.2,1.,d+q.y*.7));gl_FragColor=vec4(c,a);}`,
+      vec3 c=mix(vec3(.533,.737,.843),vec3(.745,.914,.910),smoothstep(.02,.16,q.x-q.y));
+      gl_FragColor=vec4(c,(1.-smoothstep(.8,1.,d))*vA);}`,
     `attribute vec4 seed;uniform vec3 uO;uniform vec3 uAx;uniform float uOn;uniform float uFloor;uniform float uTime;uniform float uScale;varying float vA;
-    void main(){float life=.55+seed.y*.25;float ph=fract(uTime/life+seed.z);float t=ph*life;
+    void main(){float life=.5+seed.y*.3;float ph=fract(uTime/life+seed.z);float t=ph*life;
       vec3 up=vec3(0.,1.,0.);vec3 side=normalize(cross(uAx,up));float a=seed.x*6.2832;
       vec3 dir=normalize(cos(a)*side+(sin(a)*.8+.35)*up+uAx*(seed.w-.5)*.5);
-      vec3 o=uO+uAx*(seed.w-.5)*1.25+dir*.2;
-      vec3 p=o+dir*(3.2+seed.y*3.4)*t+vec3(0.,-11.*t*t,0.);
-      vA=(fract(seed.y*31.7)<uOn&&p.y>uFloor)?1.-smoothstep(.75,1.,ph):0.;
-      vec4 mv=viewMatrix*vec4(p,1.);gl_PointSize=min(vA*(.045+seed.y*.065)*uScale/max(-mv.z,.05),30.);gl_Position=projectionMatrix*mv;}`,
+      vec3 o=uO+uAx*(seed.w-.5)*1.2+dir*.22;
+      vec3 p=o+dir*(1.4+seed.y*3.4)*t+vec3(0.,-9.*t*t,0.);
+      vA=(fract(seed.y*31.7)<uOn&&p.y>uFloor)?1.-smoothstep(.8,1.,ph):0.;
+      vec4 mv=viewMatrix*vec4(p,1.);gl_PointSize=min(vA*(.03+seed.y*.055)*uScale/max(-mv.z,.05),26.);gl_Position=projectionMatrix*mv;}`,
     { uO: { value: new THREE.Vector3() }, uAx: { value: new THREE.Vector3(1, 0, 0) }, uOn: { value: 0 }, uFloor: { value: 0.45 } },
   );
   const pts = new THREE.Points(cloud(n, 23), mat);
@@ -77,7 +79,7 @@ export function makeShake(n = 170) {
 export function makeDrips(n = 36) {
   const mat = sprites(
     `varying float vA;void main(){vec2 q=gl_PointCoord-.5;float d=length(q)*2.;if(d>1.)discard;
-      gl_FragColor=vec4(mix(vec3(1.),vec3(.66,.88,.91),smoothstep(.2,1.,d)),(1.-smoothstep(.4,1.,d))*vA);}`,
+      gl_FragColor=vec4(mix(vec3(1.,.984,.945),vec3(.533,.737,.843),smoothstep(.15,.9,d)),(1.-smoothstep(.6,1.,d))*vA);}`,
     `attribute vec4 seed;uniform vec3 uO;uniform vec3 uAx;uniform float uOn;uniform float uFloor;uniform float uTime;uniform float uScale;varying float vA;
     void main(){float life=.7+seed.y*.9;float ph=fract(uTime/life+seed.z);float fall=max(0.,ph-.55)/.45;
       vec3 side=normalize(cross(uAx,vec3(0.,1.,0.)));

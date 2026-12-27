@@ -7,7 +7,7 @@ import { shared, paint, ink, causticPass, waterMaterial, shadowDecal, POOL, SUN 
 import { buildWorld } from './world';
 import { makeDog } from './dog';
 import { makeBed, makeHat, makeWoman, BED } from './swimmer';
-import { makeSplash, makeBubbles, makeDrips } from './fx';
+import { makeSplash, makeBubbles, makeDrips, makeShake } from './fx';
 import { cameraAt, dogAt, bedAt, womanAt, hatAt, E, RELEASE, smooth, lin } from './story';
 
 export function run(root: HTMLElement) {
@@ -76,6 +76,8 @@ export function run(root: HTMLElement) {
   scene.add(bubbles.pts);
   const drips = makeDrips();
   scene.add(drips.pts);
+  const spray = makeShake();
+  scene.add(spray.pts);
 
   // ---------- framing ----------
   let W = 1, H = 1;
@@ -113,7 +115,7 @@ export function run(root: HTMLElement) {
     wu.uBed.value.set(b.pos.x, b.pos.z, -b.yaw, 1 - smooth(0.3, 0.36, p) * 0.4);
     wu.uBedSize.value.set(BED.l / 2, BED.w / 2);
     const out = p > 0.553;
-    const lift = out ? 0.4 : Math.max(0, d.y + 0.35);
+    const lift = out ? (p < 0.572 ? 0.4 : 0.08) : Math.max(0, d.y + 0.35);
     const sx = d.x - 0.9 * lift + Math.cos(d.yaw) * 0.3, sz = d.z + 0.2 * lift - Math.sin(d.yaw) * 0.3;
     const overWater = sx > POOL.x0 && sx < POOL.x0 + POOL.w && sz > POOL.z0 && sz < POOL.z0 + POOL.d;
     const inAir = p < ENTRY;
@@ -131,6 +133,10 @@ export function run(root: HTMLElement) {
     drips.mat.uniforms.uO.value.set(d.x + ax.x * 0.2, d.y + 0.42, d.z + ax.z * 0.2);
     drips.mat.uniforms.uOn.value = smooth(0.535, 0.55, p) * (1 - smooth(0.62, 0.64, p)) * 0.9;
     drips.mat.uniforms.uFloor.value = p < 0.552 ? 0 : 0.45;
+    // and the spray when he shakes, flung off round the middle of him
+    spray.mat.uniforms.uAx.value.copy(ax);
+    spray.mat.uniforms.uO.value.set(d.x, d.y + d.hipY + 0.05, d.z);
+    spray.mat.uniforms.uOn.value = d.shake ?? 0;
 
     // the splash: in the browser it plays out in time once he crosses the surface, either way;
     // in a still picture its age comes from the scroll
@@ -157,7 +163,7 @@ export function run(root: HTMLElement) {
     (bubbles.mat.uniforms.uE1.value as THREE.Vector4).set(E.x, -1.6, E.z, p > ENTRY && p < 0.33 ? 1 - smooth(0.27, 0.33, p) : 0);
     (bubbles.mat.uniforms.uE2.value as THREE.Vector4).set(w.pos.x + 0.6, w.pos.y + 0.4, w.pos.z, p > RELEASE ? 0.9 - 0.6 * smooth(0.39, 0.44, p) : 0);
     const scale = H / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2));
-    splash.mat.uniforms.uScale.value = splash2.mat.uniforms.uScale.value = bubbles.mat.uniforms.uScale.value = drips.mat.uniforms.uScale.value = scale;
+    splash.mat.uniforms.uScale.value = splash2.mat.uniforms.uScale.value = bubbles.mat.uniforms.uScale.value = drips.mat.uniforms.uScale.value = spray.mat.uniforms.uScale.value = scale;
 
     shared.uTime.value = t;
   };
