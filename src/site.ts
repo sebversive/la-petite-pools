@@ -14,7 +14,7 @@ export const site = {
 export const sizes = [
   { id: 'trempette', name: 'The Trempette', w: 12, h: 8, seats: 'Two to four', gallons: '3,200',
     line: 'French for a quick dip. For the side yard, the courtyard, or the strip behind the garage you gave up on.' },
-  { id: 'apero', name: 'The Apéro', w: 16, h: 10, seats: 'Four to six', gallons: '5,400',
+  { id: 'riviera', name: 'The Riviera', w: 16, h: 10, seats: 'Four to six', gallons: '5,400',
     line: 'Room for a bench along one side and everyone you actually like. Still shorter than the truck.' },
   { id: 'grande', name: 'The Grande Petite', w: 20, h: 12, seats: 'Six to eight', gallons: '8,100',
     line: 'As big as petite gets. Long enough to float on your back and forget which end you started from.' },

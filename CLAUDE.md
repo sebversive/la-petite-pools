@@ -18,6 +18,12 @@ No city, state or region names anywhere on the site: headline, copy, alt text, t
 
 The drawings may show the setting (limestone, live oaks, agave). The words may not name it.
 
+One exception, Seb's choice: the middle size is called The Riviera. It names a pool, not where we work.
+
+## No alcohol
+
+No wine, cocktails, bottles, stemmed glasses or drink jokes, in words or drawings. People drink lemonade. Do not use the term cocktail pool.
+
 ## The idea
 
 A 1960s resort poster that happens to sell pools, with real light moving in the water. The captions are dry.
@@ -100,7 +106,7 @@ Netlify Forms: `data-netlify="true"`, hidden `form-name`, honeypot, posts to `/t
 
 ## Brand rules
 
-- Never write "Tiny Pool" or "Tiny Pools" anywhere, including alt text and meta tags. A competitor owns the trademark. Say small pool, plunge pool or cocktail pool.
+- Never write "Tiny Pool" or "Tiny Pools" anywhere, including alt text and meta tags. A competitor owns the trademark. Say small pool or plunge pool.
 - Never mention Slim Aarons on the site and never use his photographs. He is a reference only.
 - Never mention or link ICF Pools. Separate brand, separate site.
 - Never caption a stock photograph or an illustration as a pool La Petite built.

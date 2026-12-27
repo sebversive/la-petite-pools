@@ -38,7 +38,7 @@ Sizes, names and capacities are in `src/site.ts`. CONFIRM
 - How small is small? Around 8 by 12 feet up to about 12 by 20. Below that you want a hot tub. Above that you want a different company.
 - Will it fit with the city's impervious cover rules? Often, yes, and it is a big reason to go small. We work out your number before you fall in love with a drawing.
 - Can we use it in winter? Less water takes less energy to heat, so a small pool is a reasonable thing to keep warm in January. A chiller earns its keep in August.
-- Can we swim in it? Stand, float, and hold a drink above the waterline. If you want laps, add a swim jet.
+- Can we swim in it? Stand, float, and keep your hat dry. If you want laps, add a swim jet.
 - What does it cost? It depends on access, rock, equipment and decking more than on size. Link to the cost page.
 
 **Form heading:** Tell us about the yard
@@ -52,7 +52,7 @@ Sizes, names and capacities are in `src/site.ts`. CONFIRM
 **H1:** Plunge pools
 **Lead:** A plunge pool is a small in-ground pool built for sitting, standing and cooling off. In a city with small lots and long summers, it is usually the right amount of pool.
 
-Sections: what size works, impervious cover in plain words, tight gates and protected trees, warm in January and cold in August, plunge pool or cocktail pool.
+Sections: what size works, impervious cover in plain words, tight gates and protected trees, warm in January and cold in August, plunge pool or small pool.
 
 ## /small-pool-cost/
 
