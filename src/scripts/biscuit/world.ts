@@ -21,6 +21,8 @@ function deck(): THREE.BufferGeometry[] {
   const strip = (a: number, b: number, c: number, d: number) => piece(flat(b - a, d - c), L, (a + b) / 2, DECK, (c + d) / 2);
   const cx0 = x0 - COP, cx1 = X1 + COP, cz0 = z0 - COP, cz1 = Z1 + COP;
   const out = [strip(W0, W1, N, cz0), strip(W0, W1, cz1, S), strip(W0, cx0, cz0, cz1), strip(cx1, W1, cz0, cz1)];
+  // the threshold through the gap in the parapet, where the children come in from the lawn
+  out.push(strip(GAP[0], GAP[1], N - 1.25, N));
   // coping: a white slab all round, standing proud of the deck, its lip just over the water
   const C: Look = { a: 'coping', occ: 0 };
   const t = 0.13, y = 0.5 - t / 2;
@@ -62,6 +64,7 @@ function walls(): THREE.BufferGeometry[] {
   run(GAP[1], 18.5, WALL_Z - T, WALL_Z);
   run(17.5, 18.5, WALL_Z, 20);
   run(-18, -17, WALL_Z, 20);
+  run(-18, 18.5, 20, 21); // south: the garden is walled all round
   return out;
 }
 
@@ -73,7 +76,7 @@ function lawn(): THREE.BufferGeometry[] {
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i), z = p.getZ(i) - 60;
     p.setZ(i, z);
-    const inside = z > WALL_Z - 0.5 && Math.abs(x) < 18;
+    const inside = z > WALL_Z - 0.5 && z < 19 && Math.abs(x) < 18;
     p.setY(i, inside ? -6 : 0.2 + rise(z) + 0.35 * Math.sin(x * 0.05) * THREE.MathUtils.smoothstep(-z, 30, 60));
   }
   g.computeVertexNormals();
@@ -199,6 +202,7 @@ function lounger(): THREE.BufferGeometry[] {
 export function buildWorld() {
   const parts = [...deck(), ...pool(), ...walls(), ...lawn(), ...house(), ...parasol(), ...lounger(),
     ...oak(-44, -56, 1.35, 1), ...oak(-24, -76, 1.2, 2), ...oak(24, -70, 1.4, 3), ...oak(46, -50, 1.3, 4), ...oak(28, -6, 1, 5), ...oak(-30, -2, 0.95, 6), ...oak(6, -84, 1.2, 7),
+    ...oak(-6, 33, 1.15, 8), ...oak(22, 31, 1, 9),
     ...agave(-14.6, -10.6, 1, true, 0), ...agave(-11.8, -11.6, 0.8, false, 1), ...agave(15.6, 12.2, 1.1, true, 2)];
   return merge(parts);
 }

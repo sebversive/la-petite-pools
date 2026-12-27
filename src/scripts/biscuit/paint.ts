@@ -30,16 +30,21 @@ export const shared = {
 const HASH = 'float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}';
 const CAUS = `uniform sampler2D uCaus;uniform vec4 uPool;
 vec4 caus(vec2 xz){vec2 uv=clamp((xz-uPool.xy)/uPool.zw,.001,.999);return texture2D(uCaus,uv);}`;
-// Static cast shadows: bilinear comparison of the once-drawn sun depth, then a firm edge.
+// Static cast shadows from the once-drawn sun depth: four bilinear comparisons, a tent three texels wide, so
+// the edge stays clean even right in front of the lens, then firmed up a little.
 const SHADOW = `uniform sampler2D uShadow;uniform mat4 uShadowMat;
+float shadow1(vec2 t,float z){
+  float ts=1./2048.;vec2 g=t-.5;vec2 f=fract(g);vec2 b=(floor(g)+.5)*ts;
+  float s00=step(texture2D(uShadow,b).r,z),s10=step(texture2D(uShadow,b+vec2(ts,0.)).r,z);
+  float s01=step(texture2D(uShadow,b+vec2(0.,ts)).r,z),s11=step(texture2D(uShadow,b+vec2(ts)).r,z);
+  return mix(mix(s00,s10,f.x),mix(s01,s11,f.x),f.y);
+}
 float shadowAt(vec3 w){
   vec4 s=uShadowMat*vec4(w,1.);vec3 c=s.xyz/s.w*.5+.5;
   if(c.x<0.||c.y<0.||c.x>1.||c.y>1.||c.z>1.)return 0.;
-  float ts=1./2048.;vec2 g=c.xy/ts-.5;vec2 f=fract(g);vec2 b=(floor(g)+.5)*ts;
-  float z=c.z-.0009;
-  float s00=step(texture2D(uShadow,b).r,z),s10=step(texture2D(uShadow,b+vec2(ts,0.)).r,z);
-  float s01=step(texture2D(uShadow,b+vec2(0.,ts)).r,z),s11=step(texture2D(uShadow,b+vec2(ts)).r,z);
-  return smoothstep(.32,.68,mix(mix(s00,s10,f.x),mix(s01,s11,f.x),f.y));
+  vec2 t=c.xy*2048.;float z=c.z-.0009;
+  float v=shadow1(t+vec2(-.5,-.5),z)+shadow1(t+vec2(.5,-.5),z)+shadow1(t+vec2(-.5,.5),z)+shadow1(t+vec2(.5,.5),z);
+  return smoothstep(.18,.82,v*.25);
 }`;
 
 // Every painted thing. Per vertex: ca and cb are two colors (cb is the stripe or the speckle), look is
@@ -54,7 +59,7 @@ void main(){
   vA=ca;vB=cb;vL=look;
   gl_Position=projectionMatrix*viewMatrix*w;
 }`;
-const PAINT_F = `uniform float uTime;uniform float uRecv;
+const PAINT_F = `uniform float uTime;uniform float uRecv;uniform float uWet;
 varying vec3 vA;varying vec3 vB;varying vec4 vL;varying float vLit;varying vec3 vW;varying vec3 vN;
 ${HASH}
 ${CAUS}
@@ -85,6 +90,7 @@ void main(){
     float d=length(f+vec3(r-.5,0.,0.)*.3);
     c=mix(c,b,step(r,.42)*(1.-smoothstep(.2,.26,d))*L);
   }
+  if(vL.z>.5&&vL.z<1.5)c*=1.-uWet*.13; // wet fur reads a little darker, until he shakes it off
   if(kind>4.5&&kind<5.5){ // pool tile, under the water: caustic light, and the waterline band of blue tiles
     vec2 f=vW.xz+vN.xz*(-vW.y)*.8;
     float l=caus(f).r*6.;
@@ -110,7 +116,7 @@ void main(){
 
 export function paint(recv = true) {
   return new THREE.ShaderMaterial({
-    uniforms: { ...shared, uRecv: { value: recv ? 1 : 0 } },
+    uniforms: { ...shared, uRecv: { value: recv ? 1 : 0 }, uWet: { value: 0 } },
     vertexShader: PAINT_V,
     fragmentShader: PAINT_F,
   });

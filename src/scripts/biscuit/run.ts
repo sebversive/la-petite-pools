@@ -7,7 +7,7 @@ import { shared, paint, ink, causticPass, waterMaterial, shadowDecal, POOL, SUN 
 import { buildWorld } from './world';
 import { makeDog } from './dog';
 import { makeBed, makeHat, makeWoman, BED } from './swimmer';
-import { makeSplash, makeBubbles } from './fx';
+import { makeSplash, makeBubbles, makeDrips } from './fx';
 import { cameraAt, dogAt, bedAt, womanAt, hatAt, E, RELEASE, smooth, lin } from './story';
 
 export function run(root: HTMLElement) {
@@ -59,7 +59,8 @@ export function run(root: HTMLElement) {
   const wu = (water.material as THREE.ShaderMaterial).uniforms;
 
   const look = paint();
-  const dog = makeDog(look, ink());
+  const dogLook = paint(); // his own, so his fur can be wet
+  const dog = makeDog(dogLook, ink());
   scene.add(dog.root);
   const bed = makeBed(look);
   scene.add(bed);
@@ -73,6 +74,8 @@ export function run(root: HTMLElement) {
   scene.add(splash.pts, splash2.pts);
   const bubbles = makeBubbles();
   scene.add(bubbles.pts);
+  const drips = makeDrips();
+  scene.add(drips.pts);
 
   // ---------- framing ----------
   let W = 1, H = 1;
@@ -106,18 +109,28 @@ export function run(root: HTMLElement) {
     hat.position.copy(h.pos);
     hat.quaternion.copy(h.q);
 
-    // shadows of the moving things: the bed's on the pool floor, Biscuit's on the coping or the water
+    // shadows of the moving things: the bed's on the pool floor, Biscuit's on the coping, the deck or the water
     wu.uBed.value.set(b.pos.x, b.pos.z, -b.yaw, 1 - smooth(0.3, 0.36, p) * 0.4);
     wu.uBedSize.value.set(BED.l / 2, BED.w / 2);
-    const lift = Math.max(0, d.y + 0.35);
-    const sx = d.x - 0.9 * lift + Math.cos(d.yaw) * 0.35, sz = d.z + 0.2 * lift - Math.sin(d.yaw) * 0.35;
+    const out = p > 0.553;
+    const lift = out ? 0.4 : Math.max(0, d.y + 0.35);
+    const sx = d.x - 0.9 * lift + Math.cos(d.yaw) * 0.3, sz = d.z + 0.2 * lift - Math.sin(d.yaw) * 0.3;
     const overWater = sx > POOL.x0 && sx < POOL.x0 + POOL.w && sz > POOL.z0 && sz < POOL.z0 + POOL.d;
     const inAir = p < ENTRY;
-    dogShade.visible = inAir && !overWater;
-    dogShade.position.set(sx, 0.506, sz);
+    dogShade.visible = (inAir || out) && !overWater;
+    const onCoping = Math.abs(sx) < 9.1 && Math.abs(sz) < 6.1;
+    dogShade.position.set(sx, (onCoping ? 0.5 : 0.45) + 0.006, sz);
     dogShade.rotation.y = d.yaw;
-    dogShade.scale.set(p < 0.2 ? 1.9 : 1.6, 1, p < 0.2 ? 0.95 : 0.7);
+    dogShade.scale.set(p < 0.2 ? 1.9 : out ? 1.7 : 1.6, 1, p < 0.2 ? 0.95 : 0.7);
     wu.uDog.value.set(sx, sz, 0.55, inAir && overWater ? 1 : 0);
+    // wet from the moment he goes in until he shakes it off
+    dogLook.uniforms.uWet.value = p > ENTRY ? 1 - smooth(0.66, 0.69, p) : 0;
+    // drips as he climbs out and stands there
+    const ax = tmp.set(Math.cos(d.yaw), 0, -Math.sin(d.yaw));
+    drips.mat.uniforms.uAx.value.copy(ax);
+    drips.mat.uniforms.uO.value.set(d.x + ax.x * 0.2, d.y + 0.42, d.z + ax.z * 0.2);
+    drips.mat.uniforms.uOn.value = smooth(0.535, 0.55, p) * (1 - smooth(0.62, 0.64, p)) * 0.9;
+    drips.mat.uniforms.uFloor.value = p < 0.552 ? 0 : 0.45;
 
     // the splash: in the browser it plays out in time once he crosses the surface, either way;
     // in a still picture its age comes from the scroll
@@ -144,7 +157,7 @@ export function run(root: HTMLElement) {
     (bubbles.mat.uniforms.uE1.value as THREE.Vector4).set(E.x, -1.6, E.z, p > ENTRY && p < 0.33 ? 1 - smooth(0.27, 0.33, p) : 0);
     (bubbles.mat.uniforms.uE2.value as THREE.Vector4).set(w.pos.x + 0.6, w.pos.y + 0.4, w.pos.z, p > RELEASE ? 0.9 - 0.6 * smooth(0.39, 0.44, p) : 0);
     const scale = H / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2));
-    splash.mat.uniforms.uScale.value = splash2.mat.uniforms.uScale.value = bubbles.mat.uniforms.uScale.value = scale;
+    splash.mat.uniforms.uScale.value = splash2.mat.uniforms.uScale.value = bubbles.mat.uniforms.uScale.value = drips.mat.uniforms.uScale.value = scale;
 
     shared.uTime.value = t;
   };

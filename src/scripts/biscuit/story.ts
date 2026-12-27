@@ -3,6 +3,8 @@
 import * as THREE from 'three';
 import { ENTRY, SURFACE } from './plan';
 import type { DogPose } from './dog';
+import { NECK, HAT_ON, type WomanPose } from './swimmer';
+import { bendAt } from './rig';
 
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -25,7 +27,6 @@ const WIDE1 = k(0.12, [-8.2, 4.3, 14.6], [-0.2, 1.2, -1.5], 38, false, [[-2.8, 7
 const SHOULDER = k(0.19, [0.9, 1.5, 7.6], [-2.1, 0.35, 3.0], 44, false, [[-2.5, 2.5, 8.6], [-1.3, 0.25, 1.9], 58]);
 const UNDER1 = k(0, [-4.2, -1.9, 4.72], [-1.4, -0.95, 1.95], 55, false, [[-3.6, -2.05, 4.72], [-1.5, -0.7, 2.1], 66]);
 const UNDER2 = k(0, [-4.4, -1.95, 4.72], [-1.15, -0.95, 1.55], 55, false, [[-3.8, -2.1, 4.72], [-1.3, -0.72, 1.8], 66]);
-const STEPS = k(0, [-7.2, 0.55, 1.2], [5, 0.1, 0.3], 42, true);
 const at = (key: Key, t: number, stop = key.stop): Key => ({ ...key, t, stop });
 
 export const track: Key[] = [
@@ -41,10 +42,17 @@ export const track: Key[] = [
   k(0.276, [-1.05, -0.06, 4.45], [-1.8, -0.42, 2.9], 57, false, [[-1.35, -0.06, 4.45], [-1.8, -0.75, 2.9], 84]),
   k(0.29, [-2.6, -1.2, 4.6], [-1.7, -0.6, 2.6], 57, false, [[-2.6, -1.2, 4.6], [-1.7, -0.9, 2.6], 84]),
   at(UNDER1, 0.31), at(UNDER2, 0.42),
-  k(0.433, [-4.5, -1.1, 2.5], [2, 0.1, 1.0], 48),
-  k(0.441, [-5.2, -0.2, 1.9], [3, 0.3, 0.8], 46),
-  k(0.449, [-5.9, 0.2, 1.55], [4, 0.25, 0.5], 44),
-  at(STEPS, 0.47), at(STEPS, 1)];
+  // up through the surface by the south wall, turning to find them both
+  k(0.433, [-4.0, -1.0, 4.5], [0, -0.2, 2.0], 50, false, [[-5.0, -1.0, 3.6], [-0.6, -0.6, 2.3], 66]),
+  k(0.441, [-3.4, -0.25, 4.5], [0.5, 0.1, 1.8], 48, false, [[-6.4, -0.25, 2.6], [-0.6, -0.3, 1.5], 64]),
+  k(0.449, [-3.4, 0.55, 4.7], [0.6, 0.1, 1.8], 46, false, [[-6.8, 0.9, 2.6], [-0.2, -0.1, 1.5], 62]),
+  // Scene 4: from the south edge, low, alongside him the length of the pool: she comes up behind him
+  // and fishes out her hat; he takes the steps and walks out
+  k(0.47, [-0.6, 1.5, 7.4], [0.6, 0.0, 1.4], 46, false, [[-6.8, 1.9, 2.6], [0.6, -0.2, 1.4], 60]),
+  k(0.5, [0.4, 1.6, 7.6], [1.4, 0.0, 1.4], 46, false, [[-6.6, 2.8, 2.4], [2.6, -0.1, 1.4], 56]),
+  k(0.535, [4.0, 1.5, 6.8], [6.3, 0.0, 1.6], 42, false, [[2.6, 2.3, 3.9], [6.0, -0.1, 1.6], 56]),
+  k(0.575, [6.4, 1.8, 6.7], [8.9, 0.45, 1.8], 42, true, [[5.4, 3.0, 7.8], [9.1, 0.45, 2.0], 56]),
+  k(1, [6.4, 1.8, 6.7], [8.9, 0.45, 1.8], 42, true, [[5.4, 3.0, 7.8], [9.1, 0.45, 2.0], 56])];
 
 // On a screen narrower than 16:9 the view widens, but only part way: the subject keeps its size and the
 // sides give. Shots framed for a phone already say how wide they want to be.
@@ -104,13 +112,13 @@ export function dogAt(p: number, t: number): DogPose {
     const fly: DogPose = { ...crouch, x, y, z, yaw: NORTH + 0.06, pitch: Math.atan2(dy, span) * 0.72, hipY: 0.5, crouch: 0, front: 1.15, rear: -1.05, head: 0.15, ears: 1, tail: 0.05, wag: 0.1, eyes: smooth(0.55, 0.95, u) };
     return u < 0.12 ? blend({ ...crouch, x: B0.x, y: B0.y, z: B0.z, yaw: NORTH + 0.06 }, fly, u / 0.12) : fly;
   }
-  // in the water: under, paddling, then up for air and off toward the steps
-  const U1 = V(-1.65, -1.65, 2.75), U2 = V(-1.5, -1.4, 2.6), U3 = V(-1.3, -0.98, 2.5), U4 = V(-0.4, -0.98, 2.3);
+  if (p >= SURFACE) return outAt(p, t);
+  // in the water: under, paddling, then up for air
+  const U1 = V(-1.65, -1.65, 2.75), U2 = V(-1.5, -1.4, 2.6);
   const pos = new THREE.Vector3();
   if (p < 0.3) pos.lerpVectors(V(E.x, -0.8, E.z), U1, smooth(T1, 0.3, p) ** 0.7);
   else if (p < 0.42) pos.lerpVectors(U1, U2, smooth(0.3, 0.42, p));
-  else if (p < SURFACE) pos.lerpVectors(U2, U3, smooth(0.42, SURFACE, p));
-  else pos.lerpVectors(U3, U4, smooth(SURFACE, 0.59, p));
+  else pos.lerpVectors(U2, U3, smooth(0.42, SURFACE, p));
   const up = smooth(0.42, SURFACE + 0.01, p);
   pos.y += Math.sin(t * 2.2) * 0.04;
   return {
@@ -118,6 +126,52 @@ export function dogAt(p: number, t: number): DogPose {
     front: 0.45, rear: -0.35, paddle: 1, head: mix(-0.28, 0.25, up), ears: mix(2, 0.6, up), tail: 0.1, wag: 0.5,
     eyes: mix(1, 0.35, smooth(SURFACE, SURFACE + 0.02, p)),
   };
+}
+
+// Scene 4: he paddles the length of the pool to the steps, takes them like a guest and steps out by the parasol.
+const U3 = V(-1.3, -0.98, 2.5);                // where he comes up
+const W1 = V(6.15, -0.98, 1.75);               // over the second step
+const W2 = V(7.35, -0.75, 1.65);               // standing on the top step, chest out of the water
+const W3 = V(8.7, 0.5, 1.6);                   // up on the coping
+export const W4 = V(9.85, 0.45, 2.1);          // on the deck
+const stand: DogPose = { x: 0, y: 0, z: 0, yaw: 0, pitch: 0, hipY: 0.48, front: 0, rear: 0, paddle: 0, head: 0.12, ears: 0.15, tail: 0.35, wag: 0.5, eyes: 0.2, crouch: 0 };
+const heading = (a: THREE.Vector3, b: THREE.Vector3) => Math.atan2(-(b.z - a.z), b.x - a.x);
+const turn = (a: number, b: number, u: number) => a + (Math.atan2(Math.sin(b - a), Math.cos(b - a))) * u;
+// along a run of points, by share of its length: where, which way, and how far along in feet
+function along(pts: THREE.Vector3[], u: number) {
+  const lens = pts.slice(1).map((q, i) => q.distanceTo(pts[i])), all = lens.reduce((a, b) => a + b, 0);
+  let d = clamp(u) * all, i = 0;
+  while (i < lens.length - 1 && d > lens[i]) d -= lens[i++];
+  const f = lens[i] ? d / lens[i] : 0;
+  return { pos: pts[i].clone().lerp(pts[i + 1], f), yaw: heading(pts[i], pts[i + 1]), dist: clamp(u) * all };
+}
+
+function outAt(p: number, t: number): DogPose {
+  const swim: DogPose = { ...stand, pitch: 0.42, hipY: 0.5, front: 0.45, rear: -0.35, paddle: 1, head: 0.25, ears: 0.6, tail: 0.1, wag: 0.5, eyes: 0.35 };
+  const bob = Math.sin(t * 2.2) * 0.04;
+  if (p < 0.535) {
+    // up for air, turning from the lens to the steps, then paddling the length of the pool
+    const u = smooth(SURFACE, 0.535, p);
+    const pos = U3.clone().lerp(W1, u);
+    const yaw = turn(3.1, heading(U3, W1), smooth(SURFACE, 0.478, p));
+    return { ...swim, x: pos.x, y: pos.y + bob, z: pos.z, yaw, eyes: mix(1, 0.35, smooth(SURFACE, SURFACE + 0.02, p)), ears: mix(2, 0.6, smooth(SURFACE, SURFACE + 0.02, p)) };
+  }
+  if (p < 0.552) {
+    // front paws on the top step, then up onto it, chest out of the water
+    const u = smooth(0.535, 0.552, p);
+    const pos = W1.clone().lerp(W2, u);
+    return { ...swim, x: pos.x, y: pos.y + bob * (1 - u), z: pos.z, yaw: heading(W1, W3), pitch: mix(0.42, 0.62, u), front: mix(0.45, 1.0, u), rear: mix(-0.35, 0.2, u), paddle: mix(1, 0.25, u), head: mix(0.25, 0.05, u), ears: mix(0.6, 0.2, u) };
+  }
+  if (p < 0.572) {
+    // a scramble up onto the coping
+    const u = lin(0.552, 0.572, p);
+    const pos = W2.clone().lerp(W3, smooth(0, 1, u));
+    pos.y += 0.42 * 4 * u * (1 - u);
+    return { ...stand, x: pos.x, y: pos.y, z: pos.z, yaw: heading(W2, W3), pitch: mix(0.62, 0, smooth(0.35, 1, u)), front: mix(1.0, 0, smooth(0.3, 0.9, u)), rear: mix(0.2, -0.6, Math.sin(Math.PI * u)), paddle: 0, head: mix(0.05, 0.15, u), ears: mix(0.2, 0.5, Math.sin(Math.PI * u)), wag: 0.3 };
+  }
+  // out, dripping, he walks onto the deck
+  const a = along([W3, W4], smooth(0.572, 0.59, p));
+  return { ...stand, x: a.pos.x, y: mix(W3.y, W4.y, smooth(0.572, 0.59, p)), z: a.pos.z, yaw: a.yaw, phase: a.dist * 7, paddle: 0.55 * (1 - smooth(0.585, 0.592, p)), wag: 0.7 };
 }
 
 // ---------- the bed, the woman, her hat ----------
@@ -150,9 +204,19 @@ const upright = (face: THREE.Vector3) => {
   return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(y, f, y.clone().cross(f)));
 };
 
-export function womanAt(p: number, t: number) {
+export interface Woman extends WomanPose { pos: THREE.Vector3; q: THREE.Quaternion; under: number }
+// Her arms, in her own space when upright (x up, y the way she faces, z her left): shoulders, and treading water.
+const SHOULDER_L = V(1.05, 0.22, 0.33), SHOULDER_R = V(1.05, 0.22, -0.33);
+const arm = (sh: THREE.Vector3, hand: THREE.Vector3, bend: THREE.Vector3): [THREE.Vector3, THREE.Vector3] => [bendAt(sh, hand, 0.78, 0.7, bend), hand];
+const treading = (t: number): [THREE.Vector3, THREE.Vector3][] => [
+  arm(SHOULDER_L, V(0.8, 0.62 + 0.12 * Math.sin(t * 3), 0.62), V(-0.4, -0.2, 1)),
+  arm(SHOULDER_R, V(0.8, 0.62 + 0.12 * Math.sin(t * 3 + 1.4), -0.62), V(-0.4, -0.2, -1)),
+];
+const toLocal = (w: { pos: THREE.Vector3; q: THREE.Quaternion }, world: THREE.Vector3) => world.clone().sub(w.pos).applyQuaternion(w.q.clone().invert());
+
+export function womanAt(p: number, t: number): Woman {
   const slide = smooth(0.33, RELEASE, p);
-  const out = { pos: new THREE.Vector3(), q: new THREE.Quaternion(), arms: [[2.7, 0.35], [0.35, -0.95]] as [number, number][], legs: [[0, 0.06], [-0.12, -0.04]] as [number, number][], mouth: 0.15, under: 0 };
+  const out: Woman = { pos: new THREE.Vector3(), q: new THREE.Quaternion(), arms: [[2.7, 0.35], [0.35, -0.95]], legs: [[0, 0.06], [-0.12, -0.04]], mouth: 0.15, under: 0 };
   if (p < RELEASE) {
     const m = bedMatrix(bedAt(p, t)).multiply(onBed(slide));
     m.decompose(out.pos, out.q, new THREE.Vector3());
@@ -180,21 +244,73 @@ export function womanAt(p: number, t: number) {
   out.legs = [[-1.0 * down + Math.sin(t * 5) * 0.22 * flail, 0.18], [-0.8 * down + Math.sin(t * 5 + 2) * 0.22 * flail, -0.18]];
   out.mouth = mix(mix(0.5, 0.7, down), 1, smooth(SURFACE, SURFACE + 0.02, p));
   out.under = 1;
+  if (p <= SURFACE) return out;
+
+  // Scene 4: she comes up behind him, laughing, swims to her hat, puts it back on and turns to us.
+  const hat0 = hatFloat(GRAB, 0);
+  const T0 = V(-0.35, -1.05, 0.05), T1 = V(hat0.x + 0.85, -1.05, hat0.z - 0.15);
+  const up = smooth(SURFACE, 0.465, p), go = smooth(0.465, GRAB, p);
+  out.pos.copy(top).lerp(T0, up).lerp(T1, go);
+  out.pos.y += Math.sin(t * 1.7) * 0.05 * (1 - up) + Math.sin(t * 2.3) * 0.035 * up;
+  const toHat = hat0.clone().sub(out.pos).setY(0).normalize();
+  out.q.copy(qu).slerp(upright(toHat), up).slerp(upright(LENS), smooth(GRAB + 0.006, ON + 0.004, p));
+  out.reach = treading(t);
+  if (p > GRAB - 0.012 && p < ON + 0.008) {
+    // the right hand goes out to the hat and carries it up to her head
+    const h = hatAt(p, t, out).pos;
+    const hand = toLocal(out, h.add(V(0, -0.06, 0)));
+    const r = arm(SHOULDER_R, hand, V(-0.6, 0, -1));
+    const u = smooth(GRAB - 0.012, GRAB - 0.002, p) * (1 - smooth(ON, ON + 0.008, p));
+    out.reach[1] = [out.reach[1][0].lerp(r[0], u), out.reach[1][1].lerp(r[1], u)];
+  }
+  out.legs = [[-0.25 + 0.15 * Math.sin(t * 2.6), 0.15], [-0.1 + 0.15 * Math.sin(t * 2.6 + 2), -0.15]];
+  out.mouth = 0.85 + 0.15 * Math.sin(t * 9);
+  out.under = 0;
   return out;
 }
 
-export function hatAt(p: number, t: number, woman: ReturnType<typeof womanAt>) {
+// Scene 4 timing for the hat: she reaches it at GRAB and has it back on her head by ON.
+const GRAB = 0.49, ON = 0.515;
+const LENS = V(-0.15, 0, 1).normalize();       // the way she faces once the hat is back on: toward us
+// The hat on the water: it stays where it fell and drifts toward us until she takes it.
+function hatFloat(p: number, t: number) {
+  const w0 = womanAt(0.33, 0);
+  const f0 = new THREE.Matrix4().compose(w0.pos, w0.q, V(1, 1, 1)).multiply(new THREE.Matrix4().makeTranslation(1.62, 0.6, 0));
+  const p0 = new THREE.Vector3().setFromMatrixPosition(f0);
+  const d = lin(0.33, GRAB, p);
+  return V(p0.x - 1.9 * d, -0.004 + 0.015 * Math.sin(t * 1.5), p0.z + 0.35 * d);
+}
+// The hat on her head, from her pose: on her neck, the head turned, then the hat's own seat and tilt.
+function hatOnHead(w: Woman) {
+  const m = new THREE.Matrix4().compose(w.pos, w.q, V(1, 1, 1))
+    .multiply(new THREE.Matrix4().makeTranslation(NECK.x, NECK.y, NECK.z))
+    .multiply(new THREE.Matrix4().makeRotationX(w.look ?? 0))
+    .multiply(new THREE.Matrix4().makeTranslation(HAT_ON.pos.x, HAT_ON.pos.y, HAT_ON.pos.z))
+    .multiply(new THREE.Matrix4().makeRotationZ(-Math.PI / 2 + HAT_ON.tilt));
+  const pos = new THREE.Vector3(), q = new THREE.Quaternion();
+  m.decompose(pos, q, new THREE.Vector3());
+  return { pos, q };
+}
+
+export function hatAt(p: number, t: number, woman: Woman) {
+  if (p > GRAB) {
+    // lifted out of the water in an arc and set back on her head
+    const on = hatOnHead(woman);
+    if (p >= ON) return on;
+    const u = smooth(GRAB, ON, p);
+    const from = hatFloat(GRAB, t);
+    const pos = from.clone().lerp(on.pos, u);
+    pos.y += 0.35 * Math.sin(Math.PI * u);
+    const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0.4 + GRAB, 0)).slerp(on.q, u);
+    return { pos, q };
+  }
   const face = new THREE.Matrix4().compose(woman.pos, woman.q, V(1, 1, 1)).multiply(new THREE.Matrix4().makeTranslation(1.62, 0.6, 0)).multiply(new THREE.Matrix4().makeRotationZ(-0.12));
   const pos = new THREE.Vector3(), q = new THREE.Quaternion();
   face.decompose(pos, q, new THREE.Vector3());
   // From the moment she starts to go, the hat stays on the water where it was, and drifts.
   const lift = smooth(0.33, 0.35, p);
   if (lift > 0) {
-    const w0 = womanAt(0.33, 0);
-    const f0 = new THREE.Matrix4().compose(w0.pos, w0.q, V(1, 1, 1)).multiply(new THREE.Matrix4().makeTranslation(1.62, 0.6, 0));
-    const p0 = new THREE.Vector3().setFromMatrixPosition(f0);
-    const float = V(p0.x + 0.6 * lin(0.33, 0.6, p), -0.004 + 0.015 * Math.sin(t * 1.5), p0.z + 0.4 * lin(0.33, 0.6, p));
-    pos.lerp(float, lift);
+    pos.lerp(hatFloat(p, t), lift);
     q.slerp(new THREE.Quaternion().setFromEuler(new THREE.Euler(0.03 * Math.sin(t * 1.2), 0.4 + p, 0.03 * Math.cos(t * 1.4))), lift);
   }
   return { pos, q };

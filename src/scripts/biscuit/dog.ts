@@ -22,6 +22,8 @@ export interface DogPose {
   wag: number;          // tail wag amount
   eyes: number;         // 0 calm, 1 wide
   crouch: number;
+  phase?: number;       // walking: the legs follow the ground covered, not the clock
+  shake?: number;       // 0 still, 1 shaking himself dry
 }
 
 export function makeDog(paint: THREE.Material, ink: THREE.Material) {
@@ -93,10 +95,12 @@ export function makeDog(paint: THREE.Material, ink: THREE.Material) {
     root.position.set(s.x, s.y, s.z);
     root.rotation.set(0, s.yaw, 0);
     hip.position.set(-0.5, s.hipY - s.crouch * 0.12, 0);
-    hip.rotation.set(0, 0, s.pitch);
-    head.rotation.set(0, 0, s.head);
+    // the shake: the body twists about its length, the head a beat behind, ears flung out
+    const sh = s.shake ?? 0, tw = Math.sin(t * 26) * sh;
+    hip.rotation.set(tw * 0.42, 0, s.pitch);
+    head.rotation.set(Math.sin(t * 26 - 1.1) * sh * 0.85, 0, s.head);
     const go = s.paddle;
-    const w = t * 9.5;
+    const w = s.phase ?? t * 9.5;
     legs.forEach((g, i) => {
       const front = i < 2, side = i % 2 ? 1 : -1;
       const base = front ? s.front : s.rear;
@@ -109,9 +113,10 @@ export function makeDog(paint: THREE.Material, ink: THREE.Material) {
       const side = i ? 1 : -1;
       const back = s.ears <= 1 ? s.ears : 1 - (s.ears - 1) * 0.2;
       const up = Math.max(0, s.ears - 1);
-      e.rotation.set(side * (0.12 + up * 0.75 + back * 0.3) + sway * side, 0, -back * 1.45 - up * 0.9 + sway + Math.sin(t * 6 + i) * 0.08 * up);
+      const fling = Math.abs(Math.sin(t * 26 + i)) * sh * 1.3;
+      e.rotation.set(side * (0.12 + up * 0.75 + back * 0.3 + fling) + sway * side, 0, -back * 1.45 - up * 0.9 + sway + Math.sin(t * 6 + i) * 0.08 * up);
     });
-    tail.rotation.set(0, Math.sin(t * (s.paddle > 0.5 ? 11 : 5.5)) * s.wag, 1.25 - s.tail);
+    tail.rotation.set(0, Math.sin(t * (s.paddle > 0.5 || sh > 0.1 ? 11 : 5.5)) * s.wag, 1.25 - s.tail);
     const wide = s.eyes;
     eyeW.forEach((m) => m.scale.setScalar(0.62 + wide * 0.75));
     eyeP.forEach((m) => { m.scale.setScalar(1.25 - wide * 0.55); m.position.x = 0.03 + wide * 0.012; });
