@@ -54,6 +54,10 @@ A 1960s resort poster that happens to sell pools, with real light moving in the 
 - `src/art/` holds the drawings as code. `npm run paint` renders them to `src/assets/art/` and must be run after any change there or in `src/scripts/pool.js`.
 - `src/scripts/pool.js` is the water. Caustics are computed from the curvature of the waves. The still picture is one frame of the same shader, so the moving water starts from an exact match.
 - `src/art/spec.js` is the one place for positions. The page and the painting both read it.
+- One sun, upper right and a little behind. Every day shadow goes through `sun(h)` in `scenes.js`: left and a little toward us, as long as the thing is tall. `cast()` is a sun shadow and is painted by day only; `foot()` is the dark right under a thing and stays at night, when the light comes from the pool and the house. The parasol's shade in the water (`shade` in `spec.js`) must sit where `sun()` throws it.
+- Everything stands on something: parasols on a base, chairs on the deck and clear of the coping, the air bed on the water. Figures and furniture in one painting share one scale; nothing shrinks with distance.
+- `tilt` in `spec.js` is how far the pool tips toward us. The air bed and its shadow are foreshortened by it, on the page and in the water.
+- The side-yard painting is seen from straight above (`tilt: 1`), like the plan, using `crown`, `rosette` and flat `paving`.
 - The water is drawn in a worker (`src/scripts/water-worker.ts`) on an OffscreenCanvas, so its GPU work never blocks the page; `src/scripts/water.ts` only keeps time and sends frames. It starts in idle time after load (the plan's water only once the plan is on screen), runs at 30 frames a second, caps device pixel ratio at 1.5, and stops offscreen or in a hidden tab. Reduced motion, save-data, under 4 GB of device memory, no OffscreenCanvas WebGL or a missing mask shows the still painting.
 - Night swim is a real button with `aria-pressed`. Night files load on first hover, focus or press.
 - At night the water behind the lettering stays dark (`words` in `spec.js`). Re-measure contrast over moving water if the text moves.
