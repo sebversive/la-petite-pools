@@ -65,7 +65,12 @@ export const track: Key[] = [
   k(0.74, [8.6, 2.0, 1.2], [11.4, 1.6, -12], 44, false, [[9.0, 2.6, 2.5], [11.2, 1.4, -12], 60]),
   k(0.77, [9.9, 1.9, -4.3], [11.9, 1.2, -11.0], 44, false, [[9.6, 2.3, -3.2], [11.9, 1.2, -11], 58]),
   at(HUG, 0.8), k(0.855, [10.75, 1.25, -6.1], [11.95, 0.85, -10.3], 37, true, [[10.4, 1.65, -5.0], [11.95, 0.95, -10.3], 53]),
-  k(1, [10.75, 1.25, -6.1], [11.95, 0.85, -10.3], 37, true, [[10.4, 1.65, -5.0], [11.95, 0.95, -10.3], 53])];
+  // Scene 7: back and up along the east deck, turning to take in the pool: her at the far edge on the left,
+  // looking across at them in the corner on the right; then a slow drift while the last caption holds.
+  // Upright on a phone there is room for one, so it comes round to her and she looks straight out.
+  k(0.885, [12.4, 2.8, -2.6], [8.6, 0.8, -7.8], 42, false, [[9.6, 2.3, -6.2], [5.8, 0.6, -5.4], 54]),
+  k(0.915, [13.4, 3.4, 0.4], [7.6, 1.0, -7.4], 44, true, [[9.0, 2.8, -7.2], [4.3, 0.4, -4.5], 52]),
+  k(1, [13.25, 3.5, 0.6], [7.5, 1.0, -7.3], 43, true, [[8.9, 2.85, -7.3], [4.3, 0.4, -4.5], 51])];
 
 // On a screen narrower than 16:9 the view widens, but only part way: the subject keeps its size and the
 // sides give. Shots framed for a phone already say how wide they want to be.
@@ -359,10 +364,31 @@ export function womanAt(p: number, t: number): Woman {
   const dir = REST.clone().sub(from).setY(0).normalize();
   out.q.slerp(upright(dir), smooth(SWIM0, SWIM0 + 0.02, p) * (1 - smooth(SWIM1 - 0.02, SWIM1, p))).slerp(upright(V(0, 0, -1)), smooth(SWIM1 - 0.02, SWIM1, p));
   out.mouth = mix(out.mouth, 0.35, smooth(SWIM0, SWIM0 + 0.02, p));
+  if (p <= SWIM1) return out;
+  // Scene 7: she settles at the edge, leaning in, arms folded on the coping and her chin on her hands,
+  // smiling over at the children and Biscuit. Still in the water: best seat there is.
+  const r = smooth(SWIM1, SETTLED, p);
+  out.pos.lerpVectors(REST, RESTED, r);
+  out.pos.y += Math.sin(t * 1.1) * 0.015 * r;
+  out.q.copy(upright(V(0, 0, -1))).multiply(new THREE.Quaternion().setFromAxisAngle(V(0, 0, 1), 0.36 * r));
+  // elbows out on the coping, an upper arm's length from each shoulder; forearms in to meet under her chin
+  const chin = V(out.pos.x, 0.72, -5.0);
+  const rest = [SHOULDER_L, SHOULDER_R].map((sh, i): [THREE.Vector3, THREE.Vector3] => {
+    const s = sh.clone().applyQuaternion(out.q).add(out.pos), side = i ? 1 : -1;
+    const dy = 0.57 - s.y, dz = Math.sqrt(Math.max(0, 0.78 * 0.78 - 0.22 * 0.22 - dy * dy));
+    const elbow = V(s.x + side * 0.22, 0.57, s.z - dz);
+    const hand = elbow.clone().addScaledVector(chin.clone().sub(elbow).normalize(), 0.7);
+    return [toLocal(out, elbow), toLocal(out, hand)];
+  });
+  out.reach = out.reach!.map((a, i) => [a[0].clone().lerp(rest[i][0], r), a[1].clone().lerp(rest[i][1], r)]);
+  out.look = -0.8 * smooth(SWIM1 + 0.01, SETTLED + 0.01, p) + 0.05 * Math.sin(t * 0.5);
+  out.mouth = mix(out.mouth, 0.25, r);
+  out.legs = [[-0.35 + 0.12 * Math.sin(t * 1.4), 0.12], [-0.15 + 0.12 * Math.sin(t * 1.4 + 2.2), -0.12]];
   return out;
 }
-const SWIM0 = 0.6, SWIM1 = 0.8;
-export const REST = V(4.2, -1.05, -4.35);      // her spot at the north edge, facing the wall
+const SWIM0 = 0.6, SWIM1 = 0.8, SETTLED = 0.845;
+export const REST = V(4.2, -1.05, -4.35);      // where she swims to, at the north edge, facing the wall
+const RESTED = V(4.2, -0.4, -4.1);             // her hips once she is leaning on the coping
 
 // Scene 4 timing for the hat: she reaches it at GRAB and has it back on her head by ON.
 const GRAB = 0.49, ON = 0.515;
