@@ -21,5 +21,4 @@ export const sizes = [
 ];
 
 // The Biscuit story after the spread: a scroll-driven 3D sequence. Off renders nothing.
-// dive is how the camera goes under: 'cut' jumps to the underwater view, 'pan' follows him down through the surface.
-export const story = { on: true, dive: 'pan' as 'cut' | 'pan' };
+export const story = { on: true };

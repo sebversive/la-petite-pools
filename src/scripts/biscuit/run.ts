@@ -10,13 +10,10 @@ import { makeBed, makeHat, makeWoman, BED } from './swimmer';
 import { makeSplash, makeBubbles } from './fx';
 import { cameraAt, dogAt, bedAt, womanAt, hatAt, E, RELEASE, smooth, lin } from './story';
 
-type Dive = 'cut' | 'pan';
-
-export function run(root: HTMLElement, dive: Dive) {
+export function run(root: HTMLElement) {
   const q = new URLSearchParams(location.search);
   let forcedP: number | null = q.has('story-p') ? Number(q.get('story-p')) : null;
   let forcedT: number | null = q.has('story-t') ? Number(q.get('story-t')) : forcedP !== null ? 2.4 : null;
-  if (q.get('dive') === 'cut' || q.get('dive') === 'pan') dive = q.get('dive') as Dive;
 
   const canvas = root.querySelector<HTMLCanvasElement>('canvas')!;
   const track = root.querySelector<HTMLElement>('.track')!;
@@ -90,7 +87,7 @@ export function run(root: HTMLElement, dive: Dive) {
   const tmp = new THREE.Vector3();
   const pose = (p: number, t: number) => {
     const still = forcedP !== null;
-    const c = cameraAt(p, dive, W / H);
+    const c = cameraAt(p, W / H);
     camera.position.copy(c.pos);
     camera.lookAt(c.tgt);
     frame(c.fov);
@@ -160,11 +157,10 @@ export function run(root: HTMLElement, dive: Dive) {
     return Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - sh)));
   };
   const stats = { calls: 0, maxCalls: 0, frames: 0, dt: [] as number[] };
-  // for the test scripts: hold a moment of the story, freeze the clock, switch the dive
+  // for the test scripts: hold a moment of the story and freeze the clock
   (window as unknown as { __story: unknown }).__story = {
     stats, renderer,
     hold: (p: number | null, time: number | null = p === null ? null : 2.4) => { forcedP = p; forcedT = time; if (time !== null) t = time; lastP = -1; },
-    dive: (d: Dive) => (dive = d),
   };
   const draw = (now: number) => {
     raf = requestAnimationFrame(draw);
@@ -212,4 +208,4 @@ export function run(root: HTMLElement, dive: Dive) {
 // It starts itself on arrival: Biscuit.astro imports this bundle by address once the section is near.
 // If WebGL is missing, the throw rejects that import and the section falls back to its stills.
 const root = document.querySelector<HTMLElement>('.story');
-if (root) run(root, (root.dataset.dive as Dive) || 'pan');
+if (root) run(root);
