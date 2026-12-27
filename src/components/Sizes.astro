@@ -6,7 +6,7 @@ import dayWater from '../assets/art/plan-water-day.webp';
 import nightWater from '../assets/art/plan-water-night.webp';
 
 const LOT = { w: 46, h: 33.5 }, POOL = { x: 4, y: 8 };
-const TRUCK = { x: 4, y: 24.4, l: 19 + 4 / 12, w: 6 + 8 / 12 }; // full-size crew cab pickup
+const TRUCK = { x: 4, y: 24.4, l: 19 + 4 / 12, w: 6 + 8 / 12 }; // full-size crew cab pickup: short bed, a cab long enough for two rows of doors
 const set = async (src: ImageMetadata) => (await Promise.all([600, 1200].map(async (w) => `${(await getImage({ src, width: w, format: 'webp', quality: 80 })).src} ${w}w`))).join(', ');
 const [daySet, nightSet] = await Promise.all([set(dayWater), set(nightWater)]);
 const water = await getImage({ src: dayWater, width: 600, format: 'webp', quality: 80 });
@@ -27,21 +27,21 @@ const oak = (x: number, y: number, r: number, n = 15) => {
 const agave = (x: number, y: number, r = 1.5) => Array.from({ length: 9 }, (_, i) => { const a = (i / 9) * Math.PI * 2; return line(`M${u(x)} ${u(y)}L${u(x + Math.cos(a) * r)} ${u(y + Math.sin(a) * r)}`); }).join('');
 const T = TRUCK, L = u(T.l), W = u(T.w);
 const truck = `<g transform="translate(${u(T.x)} ${u(T.y)})">
-  <rect width="${L}" height="${W}" rx="9"/><rect x="5" y="6" width="84" height="${W - 12}" rx="2"/>${line(`M9 6V${W - 6}`)}
-  ${line(`M94 8V${W - 8}`)}<rect x="101" y="8" width="38" height="${W - 16}" rx="4"/>${line(`M139 8L153 5V${W - 5}L139 ${W - 8}`)}
+  <rect width="${L}" height="${W}" rx="9"/><rect x="5" y="6" width="58" height="${W - 12}" rx="2"/>${line(`M9 6V${W - 6}`)}
+  ${line(`M68 8V${W - 8}`)}<rect x="75" y="8" width="64" height="${W - 16}" rx="4"/>${line(`M139 8L153 5V${W - 5}L139 ${W - 8}`)}
   ${line(`M153 12Q172 13 188 17M153 ${W - 12}Q172 ${W - 13} 188 ${W - 17}`)}
   <rect x="136" y="-6" width="9" height="6" rx="1"/><rect x="136" y="${W}" width="9" height="6" rx="1"/>
-  <rect x="24" y="-2.5" width="24" height="2.5"/><rect x="24" y="${W}" width="24" height="2.5"/><rect x="150" y="-2.5" width="24" height="2.5"/><rect x="150" y="${W}" width="24" height="2.5"/>
+  <rect x="29" y="-2.5" width="24" height="2.5"/><rect x="29" y="${W}" width="24" height="2.5"/><rect x="150" y="-2.5" width="24" height="2.5"/><rect x="150" y="${W}" width="24" height="2.5"/>
 </g>`;
 const plan = [
   `<rect x="1" y="1" width="${u(LOT.w) - 2}" height="${u(LOT.h) - 2}" stroke-dasharray="14 4 3 4" opacity=".7"/>`,
   `<rect x="0" y="0" width="${u(31)}" height="${u(5)}" fill="url(#hatch)" stroke="none"/>`, line(`M0 ${u(5)}H${u(12)}M${u(15)} ${u(5)}H${u(31)}V0`),
-  line(`M${u(12)} ${u(5)}V${u(8)}A${u(3)} ${u(3)} 0 0 0 ${u(15)} ${u(5)}`, 'opacity=".6"'),
+  line(`M${u(12)} ${u(4.8)}H${u(13.8)}M${u(13.2)} ${u(5.2)}H${u(15)}`), // a sliding door, so nothing swings out over the pool
   line(`M0 ${u(23.4)}H${u(31)}V${u(LOT.h)}`),
   truck, line(`M${u(T.x)} ${u(32.1)}H${u(T.x + T.l)}M${u(T.x)} ${u(31.5)}V${u(32.7)}M${u(T.x + T.l)} ${u(31.5)}V${u(32.7)}`),
-  oak(38.5, 12, 6.6), oak(42, 26, 4.4), agave(34, 24.6), agave(35.6, 20.8, 1.1), agave(44.2, 4, 1.2),
+  oak(38.5, 12, 6.6), oak(40.6, 26.4, 4.4), agave(34, 24.6), agave(35.6, 20.8, 1.1), agave(44.2, 4, 1.2),
   // north point and scale bar
-  `<circle cx="${u(27.4)}" cy="${u(27.4)}" r="${u(1.3)}"/>`, line(`M${u(27.4)} ${u(25.6)}L${u(27.9)} ${u(27.4)}H${u(26.9)}Z`, 'fill="currentColor"'),
+  `<circle cx="${u(26.4)}" cy="${u(26.7)}" r="${u(1.3)}"/>`, line(`M${u(26.4)} ${u(24.9)}L${u(26.9)} ${u(26.7)}H${u(25.9)}Z`, 'fill="currentColor"'),
   `<rect x="${u(24.6)}" y="${u(31.8)}" width="${u(2.5)}" height="${u(0.5)}" fill="currentColor"/><rect x="${u(27.1)}" y="${u(31.8)}" width="${u(2.5)}" height="${u(0.5)}"/>`,
 ].join('');
 ---
@@ -68,10 +68,10 @@ const plan = [
         <g set:html={plan} />
       </svg>
       <span class="tag" style="left:calc(14 * var(--ft));top:calc(1.9 * var(--ft))">House</span>
-      <span class="tag" style="left:calc(24.6 * var(--ft));top:calc(24.4 * var(--ft))">Drive</span>
-      <span class="tag" style="left:calc(5.4 * var(--ft));top:calc(26.4 * var(--ft))">Crew cab<br />pickup</span>
+      <span class="tag" style="left:calc(24.6 * var(--ft));top:calc(28.55 * var(--ft))">Drive</span>
+      <span class="tag" style="left:calc(11.75 * var(--ft));top:calc(26.4 * var(--ft))">Crew cab<br />pickup</span>
       <span class="tag" style="left:calc(36.1 * var(--ft));top:calc(13.5 * var(--ft))">Live oak</span>
-      <span class="tag n" style="left:calc(26.9 * var(--ft));top:calc(28.85 * var(--ft))">N</span>
+      <span class="tag n" style="left:calc(25.9 * var(--ft));top:calc(23.85 * var(--ft))">N</span>
       <span class="tag" style="left:calc(24.6 * var(--ft));top:calc(30.45 * var(--ft))">0</span><span class="tag e" style="left:calc(29.6 * var(--ft));top:calc(30.45 * var(--ft))">5 ft</span>
       <span class="dim t" style={`left:calc(${TRUCK.x} * var(--ft));width:calc(${TRUCK.l.toFixed(3)} * var(--ft));top:calc(32.1 * var(--ft))`}><b>{feet(TRUCK.l)}</b></span>
       <div class="p" style={`left:calc(${POOL.x} * var(--ft));top:calc(${POOL.y} * var(--ft))`}>
