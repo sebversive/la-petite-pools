@@ -66,7 +66,7 @@ A 1960s resort poster that happens to sell pools, with real light moving in the 
 
 A scroll-driven three.js sequence after the spread: Biscuit goes in, in seven scenes with captions. `src/components/Biscuit.astro` is the section and its loader; `src/scripts/biscuit/` is the scene. `story.on` in `src/site.ts` switches it off. The camera follows him down through the surface and back up, one continuous move.
 - Seb asked for dark outlines on Biscuit, and only on Biscuit. Nothing else in the story gets one.
-- Unlit paint with light and shadows baked in, one sun matching `sun(h)`, daylight even on the night page. Under 150 draw calls (it uses about 37), pixel ratio 1, stops offscreen, pauses the hero water (`lp:hush`) while it draws.
+- Unlit paint with light and shadows baked in, one sun matching `sun(h)`, daylight even on the night page. Under 150 draw calls (it uses at most 66, in the last scene), pixel ratio 1, stops offscreen, pauses the hero water (`lp:hush`) while it draws.
 - three.js arrives as one bundle by address, only as the section comes near, so it stays outside the 15 KB budget. The loader in the page is about 350 bytes.
 - Reduced motion, save-data or no WebGL get a still of each scene with its caption. The stills are rendered from the 3D scene: run `node scripts/stills.mjs <dev or preview url>` after any change to the story.
 - `?story-p=0.3` holds a moment; `window.__story` is for the test scripts.

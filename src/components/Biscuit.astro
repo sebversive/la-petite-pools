@@ -20,8 +20,8 @@ const last = scenes.length - 1;
     <div class="track">
       <div class="stage">
         <div class="view">
-          {poster && <Picture src={poster} formats={['avif', 'webp']} widths={W} sizes="100vw" alt="" class="poster wide" loading="lazy" decoding="async" />}
-          {posterTall && <Picture src={posterTall} formats={['avif', 'webp']} widths={[480, 720]} sizes="100vw" alt="" class="poster tall" loading="lazy" decoding="async" />}
+          {poster && <Picture src={poster} formats={['avif', 'webp']} fallbackFormat="webp" widths={W} sizes="100vw" alt="" class="poster wide" loading="lazy" decoding="async" />}
+          {posterTall && <Picture src={posterTall} formats={['avif', 'webp']} fallbackFormat="webp" widths={[480, 720]} sizes="100vw" alt="" class="poster tall" loading="lazy" decoding="async" />}
           <canvas aria-hidden="true"></canvas>
         </div>
         <ol class="caps">
@@ -40,7 +40,7 @@ const last = scenes.length - 1;
         return (
           <li>
             <figure>
-              {img && <Picture src={img} formats={['avif', 'webp']} widths={W} sizes="(max-width: 700px) 100vw, 46vw" alt={s.alt} loading="lazy" decoding="async" />}
+              {img && <Picture src={img} formats={['avif', 'webp']} fallbackFormat="webp" widths={W} sizes="(max-width: 700px) 100vw, 46vw" alt={s.alt} loading="lazy" decoding="async" />}
               <figcaption>{s.cap}{i === last && <a class="go" href="/#plan">Plan your pool</a>}</figcaption>
             </figure>
           </li>
