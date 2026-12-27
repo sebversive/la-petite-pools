@@ -152,4 +152,8 @@ const plan = [
     .info { min-height: 0; }
     /* Phones see the part of the lot that matters: house, pool, truck. --ft above shows 30.4 of its 46 feet. */
   }
+  /* Not laid out until it comes near the screen. The estimate is the content height, fitted to measurements; once seen, the real height is kept. */
+  .sizes { content-visibility: auto; contain-intrinsic-block-size: auto max(640px, calc(318px + 24vw)); }
+  @media (max-width: 900px) { .sizes { contain-intrinsic-block-size: auto calc(510px + 98vw); } }
+  @media (max-width: 700px) { .sizes { contain-intrinsic-block-size: auto calc(820px + 45vw); } }
 </style>

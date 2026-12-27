@@ -35,4 +35,7 @@ import yardNight from '../assets/art/yard-night.webp';
     .dog { grid-column: 3 / -1; grid-row: auto; margin-top: 56px; }
     .yard { grid-column: 1 / 9; grid-row: auto; margin-top: 56px; }
   }
+  /* Not laid out until it comes near the screen. The estimate is the content height, fitted to measurements; once seen, the real height is kept. */
+  .spread { content-visibility: auto; contain-intrinsic-block-size: auto calc(220px + 76vw); }
+  @media (max-width: 700px) { .spread { contain-intrinsic-block-size: auto calc(595px + 236vw); } }
 </style>

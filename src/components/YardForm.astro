@@ -42,4 +42,8 @@ import { sizes } from '../site';
   .go:hover { background: var(--text); color: var(--panel); }
   @media (max-width: 1023px) { form { margin-inline: auto; width: calc(100% - 2 * var(--s)); } }
   @media (max-width: 700px) { .plan { --s: 13vw; padding: 64px 0; } form { width: auto; margin: 0 16px; padding: 32px 22px; } .fields { grid-template-columns: minmax(0, 1fr); } .go { width: 100%; } }
+  /* Not laid out until it comes near the screen. The estimate is the content height, fitted to measurements; once seen, the real height is kept. */
+  .plan { content-visibility: auto; contain-intrinsic-block-size: auto calc(351px + 33vw); }
+  @media (max-width: 1023px) { .plan { contain-intrinsic-block-size: auto calc(580px + 8vw); } }
+  @media (max-width: 700px) { .plan { contain-intrinsic-block-size: auto 830px; } }
 </style>

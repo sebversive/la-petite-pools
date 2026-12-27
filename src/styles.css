@@ -44,20 +44,3 @@ body { transition: background-color 1.2s, color 1.2s; background: var(--paper); 
 .skip { position: absolute; left: 0; top: -100px; z-index: 10; padding: 14px 20px; background: var(--navy); color: var(--cream); }
 .skip:focus { top: 0; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition: none !important; } }
-/* Sections below the hero are not laid out or painted until they come near the screen.
-   The sizes are estimates fitted to measured heights; once a section has been seen, the browser remembers its real height. */
-.sizes, .spread, .build, .faq, .plan, body > footer { content-visibility: auto; }
-.sizes { contain-intrinsic-block-size: auto calc(300px + 40vw); }
-.spread { contain-intrinsic-block-size: auto calc(100px + 100vw); }
-.build { contain-intrinsic-block-size: auto calc(190px + 46vw); }
-.faq { contain-intrinsic-block-size: auto calc(340px + 23vw); }
-.plan { contain-intrinsic-block-size: auto calc(340px + 49vw); }
-body > footer { contain-intrinsic-block-size: auto calc(110px + 10vw); }
-@media (max-width: 900px) {
-  .sizes { contain-intrinsic-block-size: auto 1390px; } .spread { contain-intrinsic-block-size: auto 950px; } .build { contain-intrinsic-block-size: auto 1195px; }
-  .faq { contain-intrinsic-block-size: auto 684px; } .plan { contain-intrinsic-block-size: auto 770px; } body > footer { contain-intrinsic-block-size: auto 334px; }
-}
-@media (max-width: 700px) {
-  .sizes { contain-intrinsic-block-size: auto calc(900px + 55vw); } .spread { contain-intrinsic-block-size: auto calc(750px + 236vw); } .build { contain-intrinsic-block-size: auto 1180px; }
-  .faq { contain-intrinsic-block-size: auto 720px; } .plan { contain-intrinsic-block-size: auto 955px; } body > footer { contain-intrinsic-block-size: auto 380px; }
-}

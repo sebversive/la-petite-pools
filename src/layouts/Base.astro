@@ -38,7 +38,8 @@ const og = new URL((await getImage({ src: scene, width: 1200, height: 630, fit: 
       <div class="awning" aria-hidden="true"><i></i></div>
       <div class="bar">
         <a class="logo" href="/"><img src="/logo.svg" alt="La Petite Pools, home" width="319" height="150" /><img class="lit" data-src="/logo-light.svg" alt="" width="319" height="150" /></a>
-        <nav aria-label="Main">
+        <button type="button" class="menu" aria-expanded="false" aria-controls="menu"><span class="vh">Menu</span><i aria-hidden="true"></i></button>
+        <nav id="menu" aria-label="Main">
           <a href="/#sizes">Sizes</a>
           <a href="/#build">How it works</a>
           <a href="/#plunge">Plunge pools</a>
@@ -72,4 +73,52 @@ const og = new URL((await getImage({ src: scene, width: 1200, height: 630, fit: 
   nav a:last-child { text-decoration: underline; text-underline-offset: 7px; text-decoration-thickness: 2px; text-decoration-color: var(--lemon); }
   @media (max-width: 860px) { nav a:not(:last-child) { display: none; } }
   @media (max-width: 700px) { nav { display: none; } .logo img { height: 58px; } .bar { padding-top: 4px; } }
+
+  /* The phone menu. The same nav, opened as a panel under the awning. */
+  .menu { display: none; }
+  .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  @media (max-width: 700px) {
+    .menu { display: grid; place-items: center; width: 44px; height: 44px; margin-right: -10px; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; pointer-events: auto; }
+    /* Three short stripes that cross when the panel is open. */
+    .menu i, .menu i::before, .menu i::after { display: block; width: 22px; height: 2px; background: currentColor; transition: transform 0.25s, background-color 0.25s; }
+    .menu i { position: relative; }
+    .menu i::before, .menu i::after { content: ''; position: absolute; left: 0; }
+    .menu i::before { top: -7px; }
+    .menu i::after { top: 7px; }
+    .open .menu i { background-color: transparent; }
+    .open .menu i::before { transform: translateY(7px) rotate(45deg); }
+    .open .menu i::after { transform: translateY(-7px) rotate(-45deg); }
+    .open nav { display: flex; flex-direction: column; gap: 0; position: absolute; left: 0; right: 0; top: 100%; padding: 6px var(--edge) 26px; background: var(--paper); box-shadow: 0 14px 24px rgb(29 42 56 / 0.18); font-size: 19px; pointer-events: auto; transition: background-color 1.2s; }
+    .open nav a { display: flex; min-height: 56px; border-top: 1px solid color-mix(in srgb, var(--ink) 28%, transparent); text-decoration: none; }
+    .open nav a:nth-last-child(2) { border-bottom: 1px solid color-mix(in srgb, var(--ink) 28%, transparent); }
+    .open nav a:last-child { justify-content: center; min-height: 52px; margin-top: 22px; border: 0; background: var(--lemon); color: var(--navy); text-decoration: none; }
+  }
 </style>
+<script>
+  import { glide } from '../scripts/glide';
+  glide();
+  // The phone menu: a real button, the same links, focus kept inside while it is open.
+  // Closes on Escape, on a tap on a link, on a tap outside, and when the screen grows past the phone layout.
+  const header = document.querySelector('header')!, button = header.querySelector<HTMLButtonElement>('.menu')!, nav = header.querySelector('nav')!;
+  const phone = matchMedia('(max-width: 700px)');
+  const isOpen = () => button.getAttribute('aria-expanded') === 'true';
+  const set = (open: boolean, focusButton = false) => {
+    header.classList.toggle('open', open);
+    button.setAttribute('aria-expanded', String(open));
+    if (focusButton) button.focus();
+  };
+  button.addEventListener('click', () => set(!isOpen()));
+  nav.addEventListener('click', (e) => { if (isOpen() && (e.target as Element).closest('a')) set(false); });
+  document.addEventListener('pointerdown', (e) => { if (isOpen() && !header.contains(e.target as Node)) set(false); });
+  phone.addEventListener('change', () => { if (!phone.matches && isOpen()) set(false); });
+  header.addEventListener('keydown', (e) => {
+    if (!isOpen()) return;
+    if (e.key === 'Escape') { e.preventDefault(); set(false, true); return; }
+    if (e.key !== 'Tab') return;
+    const ring = [button, ...nav.querySelectorAll<HTMLAnchorElement>('a')], first = ring[0], last = ring[ring.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
+  // Focus that lands outside (a click elsewhere, the browser's own controls) closes the menu rather than leaving it open behind.
+  document.addEventListener('focusin', (e) => { if (isOpen() && !header.contains(e.target as Node)) set(false); });
+</script>

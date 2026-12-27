@@ -21,4 +21,7 @@ import { site } from '../site';
   footer :focus-visible { outline-color: var(--lemon); }
   .c { grid-column: 1 / -1; padding-top: 20px; border-top: 1px solid rgb(246 239 224 / 0.3); font-size: 15px; }
   @media (max-width: 860px) { footer { grid-template-columns: minmax(0, 1fr); } }
+  /* Not laid out until it comes near the screen. The estimate is the content height, fitted to measurements; once seen, the real height is kept. */
+  footer { content-visibility: auto; contain-intrinsic-block-size: auto max(140px, calc(48px + 6.8vw)); }
+  @media (max-width: 860px) { footer { contain-intrinsic-block-size: auto max(254px, calc(560px - 66vw)); } }
 </style>

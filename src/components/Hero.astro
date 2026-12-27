@@ -77,7 +77,8 @@ const rules = `.stage{${place('wide')}}@media(max-width:700px){.stage{${place('t
     .copy p { margin: 22px 0 20px; font-size: 16.5px; }
     .foot { display: block; left: 0; right: 0; top: 0; bottom: 0; height: auto; pointer-events: none; }
     .foot button { pointer-events: auto; }
-    .swim { position: absolute; right: 18px; top: 2px; font-size: 15px; }
+    /* Beside the menu button in the header. */
+    .swim { position: absolute; right: calc(var(--edge) + 34px + 8px); top: 2px; font-size: 15px; }
     .cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 0 20px 14px; } .n { left: 20px; right: 20px; }
     .cap { white-space: normal; } .cap span { display: block; max-width: 17em; }
   }
