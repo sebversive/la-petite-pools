@@ -1,6 +1,7 @@
 ---
 // The Biscuit story: a scroll-driven 3D sequence after the spread. Switch: story.on in src/site.ts; the home page
-// renders this component only while it is on, so off leaves no markup, style or script behind.
+// renders this component only while it is on, so off leaves no markup or script behind (its scoped styles, a few
+// KB, stay in the stylesheet but match nothing).
 // The section pins while the scroll plays the story forward and back. It is daylight even on the night page,
 // framed on stone. Without JavaScript, with reduced motion or save-data, or without WebGL, it is a finished still
 // of each scene with its caption. three.js and the scene load only as the section comes near.
