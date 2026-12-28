@@ -28,3 +28,7 @@ export const night = {
 // A few more naturals for the spread: a dachshund, and the steel of the bistro chairs.
 Object.assign(day, { dog: '#B8743F', dogShade: '#91552D', dogEar: '#6B3B22', steel: '#1D2A38' });
 Object.assign(night, { dog: '#7E5A47', dogShade: '#5F4436', dogEar: '#45332B', steel: '#0D141C' });
+// The suburban yard: lawn, the cedar privacy fence, the neighbor's roof over it, and the face of the pool's raised
+// wall, in shade, which the hero's caption sits on (deep enough at night to keep cream words readable).
+Object.assign(day, { lawn: '#B9CFA3', lawnB: '#AFC799', lawnLight: '#C9DBB4', wood: '#C8A17B', woodB: '#BE966F', woodLight: '#D8B791', woodShade: '#9A7656', roof: '#8E9EAB', roofShade: '#76899A', roofLight: '#A9B7C1', face: '#C9DADF' });
+Object.assign(night, { lawn: '#2B4542', lawnB: '#283F3D', lawnLight: '#34504C', wood: '#4F5258', woodB: '#494C53', woodLight: '#5D6066', woodShade: '#32363E', roof: '#2C3D4E', roofShade: '#233241', roofLight: '#37495B', face: '#2E4253' });

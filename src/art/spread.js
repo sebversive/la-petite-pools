@@ -1,7 +1,7 @@
 // The three small paintings after the statement: the table, the dog and the side yard.
 import { at, limb, shape, line, clip } from './brush.js';
-import { parasol, paving, jug, tumbler, crown, rosette } from './scenery.js';
-import { cast, foot, sun, coping, tiles } from './scenes.js';
+import { parasol, jug, tumbler, crown, rosette, lawn, fence } from './scenery.js';
+import { cast, foot, sun, raised, tiles } from './scenes.js';
 
 const far = { shade: [-9e3, -9e3, 1, 1], steps: 2, tilt: 1.45 };
 const ell = (x, y, rx, ry, fill, extra = '') => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${fill}" ${extra}/>`;
@@ -33,20 +33,21 @@ const dachshund = (c) => [
 export const pieces = {
   table: {
     w: 800, h: 960,
-    // The parasol's shade, thrown down and to the left by the sun, falls across the top of the pool.
-    water: { pool: [-100, 730, 590, 330], ...far, shade: [188, 49, 400, 150] },
+    // The pool is behind the table, its raised wall facing us; the parasol's shade falls on the lawn in front.
+    water: { pool: [-100, 236, 560, 280], ...far },
     draw: (c, dark) => {
-      // Drawn with the table at 560 (top 566, foot 692), then the group is enlarged about it and set down at 580: foot at 697, well back from the pool. Both chairs are pushed in behind it.
+      // Drawn with the table at 560 (top 566, foot 692), then the group is enlarged about it and set down at 580: foot at 840, on the lawn in front of the pool. Both chairs are pushed in behind it.
       const back = [
-        paving(c, -40, -40, 880, 1040, 11, 70),
-        coping(c, [-100, 730, 590, 330]),
-        fall(c, 580, 697, 547, 400, 150, dark), dark ? '' : `<path d="M580 697L88 779" stroke="${c.shadow}" stroke-width="14" stroke-linecap="round" opacity="${c.shadowO}" filter="url(#soft)"/>`,
+        lawn(c, -40, 120, 880, 900, 11, 60),
+        fence(c, -40, 840, 150, 200, 9), cast(c, 'M-40 150H840V176H-40Z', dark),
+        raised(c, [-100, 236, 560, 280], dark),
+        fall(c, 580, 840, 547, 400, 150, dark), dark ? '' : `<path d="M580 840L88 922" stroke="${c.shadow}" stroke-width="14" stroke-linecap="round" opacity="${c.shadowO}" filter="url(#soft)"/>`,
         // The table and chairs are drawn at one scale with each other, then enlarged together.
-        `<g transform="translate(580 600) scale(1.35) translate(-560 -620)">${[fall(c, 560, 692, 126, 116, 34, dark), fall(c, 502, 646, 90, 46, 15, dark), fall(c, 620, 642, 90, 46, 15, dark), foot(c, 560, 694, 48, 10), foot(c, 502, 646, 48, 8), foot(c, 620, 642, 48, 8)].join('')}</g>`,
+        `<g transform="translate(580 743) scale(1.35) translate(-560 -620)">${[fall(c, 560, 692, 126, 116, 34, dark), fall(c, 502, 646, 90, 46, 15, dark), fall(c, 620, 642, 90, 46, 15, dark), foot(c, 560, 694, 48, 10), foot(c, 502, 646, 48, 8), foot(c, 620, 642, 48, 8)].join('')}</g>`,
       ].join('');
       const front = [
-        tiles(c, [-100, 730, 590]),
-        '<g transform="translate(580 600) scale(1.35) translate(-560 -620)">',
+        tiles(c, [-100, 236, 560]),
+        '<g transform="translate(580 743) scale(1.35) translate(-560 -620)">',
         at(502, 550, 0.9, chair(c)), at(620, 546, 0.9, chair(c)),
         line('M560 590V690', c.steel, 6), ell(560, 692, 40, 9, c.steel),
         ell(560, 572, 116, 34, c.wallShade), ell(560, 566, 116, 34, c.white),
@@ -56,8 +57,8 @@ export const pieces = {
         at(490, 590, 1, tumbler(c)), at(664, 582, 1, tumbler(c)),
         at(584, 584, 0.8, shape('M-30-12Q-28 12 0 14 28 12 30-12Z', c.white) + `<circle cx="-13" cy="-12" r="10" fill="${c.lemon}"/><circle cx="5" cy="-15" r="10" fill="${c.lemon}"/><circle cx="18" cy="-8" r="8.5" fill="${c.lemon}"/>` + shape('M-30-12Q0-5 30-12Q0-17-30-12Z', c.creamShade)),
         '</g>',
-        limb([[580, 140, 9], [580, 512, 9]], c.steel),
-        at(580, 150, 1, parasol(c, 440, 0)),
+        limb([[580, 226, 9], [580, 655, 9]], c.steel),
+        at(580, 236, 1, parasol(c, 440, 0)),
       ].join('');
       return { back, front };
     },
@@ -65,7 +66,7 @@ export const pieces = {
   dog: {
     w: 800, h: 800,
     water: { pool: [-100, -100, 1000, 520], ...far },
-    draw: (c) => {
+    draw: (c, dark) => {
       const towel = 'M-262-168H262V168H-262Z';
       const stripes = [-210, -126, -42, 42, 126, 210].map((x) => shape(`M${x - 21}-180h42v360h-42Z`, c.parasol)).join('');
       const fringe = Array.from({ length: 22 }, (_, i) => line(`M-262 ${-160 + i * 15.2}h-14M262 ${-160 + i * 15.2}h14`, c.white, 2.6)).join('');
@@ -80,32 +81,36 @@ export const pieces = {
         limb([[-170, -24, 30], [-158, 8, 34], [-148, 36, 22]], c.dogEar),
         limb([[-128, -34, 9], [-130, 38, 9]], c.parasolShade),
       ].join('');
-      const back = [paving(c, -40, 300, 880, 560, 3, 76), coping(c, [-100, -100, 1000, 520])].join('');
+      const back = [lawn(c, -40, 400, 880, 460, 3, 58), raised(c, [-100, -100, 1000, 520], dark)].join('');
       const front = [
-        `<g transform="translate(400 636) scale(1 .6) rotate(-7)">${shape(towel, c.white)}${clip(towel, stripes)}${fringe}</g>`,
+        `<g transform="translate(400 690) scale(1 .6) rotate(-7)">${shape(towel, c.white)}${clip(towel, stripes)}${fringe}</g>`,
         // Just the dark under her, so it holds by day and by the pool's light at night.
-        shape('M190 700C240 680 420 676 520 690 540 714 430 728 330 728 230 728 170 718 190 700Z', c.shadow, `opacity="${c.shadowO}" filter="url(#soft)"`),
-        at(400, 628, 0.86, dog, -4),
-        at(586, 562, 0.5, shape('M-40 0C-40-14-28-20-16-20-4-20 0-12 0-4H8C8-12 12-20 24-20 36-20 48-14 48 0 48 12 36 16 24 14 14 12 8 6 6 2H2C0 6-6 12-16 14-28 16-40 12-40 0Z', c.navy) + line('M-40-6L-56-12M48-6L64-12', c.navy, 4), -8),
+        shape('M190 754C240 734 420 730 520 744 540 768 430 782 330 782 230 782 170 772 190 754Z', c.shadow, `opacity="${c.shadowO}" filter="url(#soft)"`),
+        at(400, 682, 0.86, dog, -4),
+        at(586, 616, 0.5, shape('M-40 0C-40-14-28-20-16-20-4-20 0-12 0-4H8C8-12 12-20 24-20 36-20 48-14 48 0 48 12 36 16 24 14 14 12 8 6 6 2H2C0 6-6 12-16 14-28 16-40 12-40 0Z', c.navy) + line('M-40-6L-56-12M48-6L64-12', c.navy, 4), -8),
       ].join('');
       return { back, front };
     },
   },
   yard: {
     w: 640, h: 960,
-    // From straight above: an eight by twelve foot pool, 36 units to the foot, with room all round. The oak's shade reaches the near corner of the water.
+    // From straight above: an eight by twelve foot pool, 36 units to the foot, with a seat-wide coping all round and lawn
+    // beyond. The wall stands a seat's height proud of the lawn, so it throws a band of shadow to its left. The oak's shade reaches the near corner of the water.
     water: { pool: [150, 260, 288, 432], shade: [66, -31, 135, 135], steps: 1, tilt: 1 },
     draw: (c, dark) => {
-      const [x, y, w, h] = [150, 260, 288, 432], k = 24;
+      const [x, y, w, h] = [150, 260, 288, 432], k = 30, H = 54, [sx, sy] = sun(H);
       const joints = [...Array.from({ length: 4 }, (_, i) => `M${x - k + (i + 1) * ((w + 2 * k) / 5)} ${y - k}v${k}M${x - k + (i + 1) * ((w + 2 * k) / 5)} ${y + h}v${k}`), ...Array.from({ length: 5 }, (_, i) => `M${x - k} ${y - k + (i + 1) * ((h + 2 * k) / 6)}h${k}M${x + w} ${y - k + (i + 1) * ((h + 2 * k) / 6)}h${k}`)].join('');
       const back = [
-        paving(c, -40, -40, 720, 1040, 8, 72, true),
-        // the far wall with its striped gate, and the side wall down the left
-        shape('M-20-20H660V40H-20Z', c.white), shape('M-20 34H660V40H-20Z', c.copingShade),
-        shape('M250 8H390V40H250Z', c.navy), ...Array.from({ length: 7 }, (_, i) => shape(`M${256 + i * 19.4} 14h12v20h-12Z`, i % 2 ? c.parasol : c.white)),
-        shape('M-20 40H38V980H-20Z', c.white), shape('M32 40H38V980H32Z', c.copingShade),
-        cast(c, 'M38 40H660V92C500 96 200 96 38 90Z', dark),
-        // the coping, a foot wide all round, then the pool's shadow on the water's edge
+        lawn(c, -40, -40, 720, 1040, 8, 72, true),
+        // beyond the back fence, a corner of the neighbor's roof in shingle courses, its hip running up to the ridge
+        shape('M-20-40H400L468 60H-20Z', c.roof), ...Array.from({ length: 8 }, (_, i) => line(`M-20 ${-30 + i * 11}H${`${(407 + i * 7.5).toFixed(1)}`}`, c.roofShade, 1.6)), line('M400-40L468 60', c.roofLight, 5),
+        // the cedar fence along the back and down the left, seen from above: board tops between posts, and its shadow
+        cast(c, 'M38 84H660V118C500 122 200 122 38 116Z', dark),
+        shape('M-20 64H660V84H-20Z', c.woodShade), shape('M-20 66H660V80H-20Z', c.wood), ...Array.from({ length: 6 }, (_, i) => shape(`M${40 + i * 120} 60h20v28h-20Z`, c.woodB)),
+        shape('M250 66H390V80H250Z', c.woodLight), line('M256 73H384', c.woodShade, 1.4),
+        shape('M14 80H34V980H14Z', c.woodShade), shape('M16 80H30V980H16Z', c.wood), ...Array.from({ length: 8 }, (_, i) => shape(`M10 ${150 + i * 120}h28v20h-28Z`, c.woodB)),
+        // the raised pool: its shadow on the lawn, then the coping, a seat wide all round
+        cast(c, `M${x - k + sx} ${y - k + sy}h${w + 2 * k}v${h + 2 * k}h${-w - 2 * k}Z`, dark), foot(c, x - k, y + h / 2, 6, h / 2 + k),
         shape(`M${x - k} ${y - k}h${w + 2 * k}v${h + 2 * k}h${-w - 2 * k}Z`, c.coping), line(joints, c.copingShade, 1.6),
         // sun shadows: the oak, the dog, the pot
         dark ? '' : ell(216, 229, 135, 128, c.shadow, `opacity="${c.shadowO}" filter="url(#soft)"`) + `<path d="M540 175L330 210" stroke="${c.shadow}" stroke-width="18" stroke-linecap="round" opacity="${c.shadowO}" filter="url(#soft)"/>`,

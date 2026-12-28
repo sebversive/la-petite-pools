@@ -1,4 +1,4 @@
-import { limb, shape, line, clip, rng } from './brush.js';
+import { limb, shape, line, rng } from './brush.js';
 
 const blob = (x, y, rx, ry, r, k = 9) => {
   const p = Array.from({ length: k }, (_, i) => { const a = (i / k) * 6.283, s = 0.8 + r() * 0.36; return [x + Math.cos(a) * rx * s, y + Math.sin(a) * ry * s]; });
@@ -84,30 +84,6 @@ export const parasol = (c, R = 300, pole = 420) => {
   ].join('');
 };
 
-// Low white house: one long roof, glass, and a wall of coursed stone. Ground at y = 0.
-export const house = (c, w = 860, h = 118) => {
-  const r = rng(9), ch = w * 0.24, cw = w * 0.13, out = [];
-  out.push(shape(`M${w * 0.05} ${-h * 0.8}H${w * 0.97}V0H${w * 0.05}Z`, c.room));
-  const bays = 9, x0 = w * 0.05, bw = (w * 0.92) / bays;
-  for (let i = 0; i < bays; i++) {
-    const x = x0 + i * bw;
-    out.push(shape(`M${x} ${-h * 0.72}h${bw}V-6h${-bw}Z`, i % 3 === 1 ? c.glassDeep : c.glass));
-    if (i % 3 !== 1) out.push([0, 1, 2, 3].map((k) => shape(`M${x + 3 + k * 8} ${-h * 0.72}h5l2 ${h * 0.72 - 6}h-7Z`, c.drape)).join(''));
-    else out.push(shape(`M${x} ${-h * 0.2}l${bw * 0.7} ${-h * 0.52}h${bw * 0.3}L${x + bw * 0.3} -6h${-bw * 0.3}Z`, c.glass, 'opacity=".6"'));
-    out.push(line(`M${x} ${-h * 0.74}V-4`, c.wall, 3));
-  }
-  // white wall at one end, stone at the other
-  out.push(shape(`M${w * 0.74} ${-h * 0.76}H${w * 0.97}V0H${w * 0.74}Z`, c.wall), shape(`M${w * 0.74} ${-h * 0.76}H${w * 0.97}V${-h * 0.58}L${w * 0.74} ${-h * 0.5}Z`, c.wallShade));
-  out.push(shape(`M${w * 0.83} ${-h * 0.46}h${w * 0.05}V0h${-w * 0.05}Z`, c.parasol));
-  const stone = [shape(`M${ch - 4} ${-h * 1.32}h${cw + 8}V0H${ch - 4}Z`, c.lime)];
-  for (let y = 0, k = 0; y < h * 1.36; y += 11, k++) for (let x = ch - 30 + (k % 2) * 14; x < ch + cw + 20;) { const s = 18 + r() * 26; stone.push(shape(`M${x} ${-y - 10}h${s - 2}v9h${-s + 2}Z`, [c.lime, c.limeB, c.limeC, c.limeC][Math.floor(r() * 4)])); x += s; }
-  // roof slab, lit edge, dark soffit
-  out.push(shape(`M0 ${-h * 0.86}H${w}V${-h * 0.75}H${w * 0.03}Z`, c.soffit), shape(`M${-w * 0.02} ${-h}H${w * 1.02}V${-h * 0.85}H${-w * 0.02}Z`, c.wall), shape(`M${-w * 0.02} ${-h * 0.88}H${w * 1.02}V${-h * 0.85}H${-w * 0.02}Z`, c.wallShade));
-  out.push(clip(`M${ch} ${-h * 1.3}h${cw}V0h${-cw}Z`, stone.join('') + shape(`M${ch} ${-h * 1.4}h${cw * 0.16}V0h${-cw * 0.16}Z`, c.shadow, `opacity="${c.shadowO * 0.6}"`)));
-  out.push(shape(`M${-w * 0.03} -6H${w * 1.03}V2H${-w * 0.03}Z`, c.copingShade));
-  return out.join('');
-};
-
 // Big stone slabs, laid in courses. No two quite the same color.
 // flat: seen from straight above, so every course is the same depth.
 export const paving = (c, x, y, w, h, seed = 5, sh = 74, flat = false) => {
@@ -131,3 +107,51 @@ export const table = (c) => [
   line('M0-62V0M-20 0H20', c.navy, 4), `<ellipse cy="-64" rx="46" ry="10" fill="${c.wallShade}"/><ellipse cy="-67" rx="46" ry="10" fill="${c.white}"/>`,
   jug(c), `<g transform="translate(24 -68)">${tumbler(c)}</g>`,
 ].join('');
+
+// Lawn, mown in broad bands that deepen toward us, flecked with blades. flat: from straight above, every band the same.
+export const lawn = (c, x, y, w, h, seed = 3, band = 64, flat = false) => {
+  const r = rng(seed), out = [shape(`M${x} ${y}h${w}v${h}h${-w}Z`, c.lawn)];
+  for (let k = 0, yy = y; yy < y + h; k++) {
+    const bh = flat ? band : band * (0.5 + 0.5 * Math.min(1, (yy - y + 40) / 300));
+    if (k % 2) out.push(shape(`M${x} ${yy.toFixed(1)}h${w}v${bh.toFixed(1)}h${-w}Z`, c.lawnB));
+    yy += bh;
+  }
+  const n = Math.round((w * h) / 700);
+  for (let i = 0; i < n; i++) {
+    const px = x + r() * w, py = y + r() * h, l = 3 + r() * 4;
+    out.push(line(`M${px.toFixed(1)} ${py.toFixed(1)}l${(r() * 3 - 1.5).toFixed(1)} ${(-l).toFixed(1)}`, r() < 0.55 ? c.lawnLight : c.lawnB, 1.5));
+  }
+  return out.join('');
+};
+
+// Cedar privacy fence, seen from the good side: dog-eared boards, a little uneven in tone, base at y, h tall.
+// The sun is behind it, so the face is in its own soft shade; the board tops catch the light.
+export const fence = (c, x0, x1, y, h, seed = 4, bw = 24) => {
+  const r = rng(seed), top = y - h, out = [shape(`M${x0} ${top + 6}H${x1}V${y}H${x0}Z`, c.woodShade)];
+  for (let x = x0; x < x1; x += bw) {
+    const t = top + (r() - 0.5) * 1.6, e = 4.5;
+    out.push(shape(`M${(x + 0.9).toFixed(1)} ${(t + e).toFixed(1)}L${(x + e).toFixed(1)} ${t.toFixed(1)}H${(x + bw - e - 1.3).toFixed(1)}L${(x + bw - 1.3).toFixed(1)} ${(t + e).toFixed(1)}V${y}H${(x + 0.9).toFixed(1)}Z`, [c.wood, c.wood, c.wood, c.woodB][Math.floor(r() * 4)]));
+    out.push(shape(`M${(x + 0.9).toFixed(1)} ${(t + e).toFixed(1)}L${(x + e).toFixed(1)} ${t.toFixed(1)}H${(x + bw - e - 1.3).toFixed(1)}L${(x + bw - 1.3).toFixed(1)} ${(t + e).toFixed(1)}v3H${(x + 0.9).toFixed(1)}Z`, c.woodLight));
+    if (r() < 0.5) out.push(line(`M${(x + 5 + r() * (bw - 10)).toFixed(1)} ${(t + 14 + r() * 20).toFixed(1)}v${(18 + r() * 40).toFixed(1)}`, c.woodShade, 1.2, 'opacity=".5"'));
+  }
+  // where the boards meet the ground, the dark under them
+  out.push(shape(`M${x0} ${y - 5}H${x1}V${y + 2}H${x0}Z`, c.woodShade, 'opacity=".7"'));
+  return out.join('');
+};
+
+// The neighbor's house over the fence: a long low roof in shingle courses, a front gable with a window, a chimney.
+// Eaves at y = 0, so a fence drawn in front hides the walls. lit: the window glows (after dark).
+export const neighbor = (c, w = 640, h = 190, lit = false) => {
+  const out = [], rx = w * 0.12, ridge = -h * 0.55;
+  out.push(shape(`M${w * 0.3} ${-h * 0.86}h${w * 0.06}V${ridge + 10}h${-w * 0.06}Z`, c.wall), shape(`M${w * 0.3} ${-h * 0.86}h${w * 0.016}V${ridge + 10}h${-w * 0.016}Z`, c.wallShade), shape(`M${w * 0.292} ${-h * 0.9}h${w * 0.076}v${h * 0.05}h${-w * 0.076}Z`, c.copingShade));
+  out.push(shape(`M0 0L${rx} ${ridge}H${w - rx}L${w} 0Z`, c.roof));
+  for (let k = 1; k < 7; k++) { const y = (ridge * k) / 7, i = (rx * k) / 7; out.push(line(`M${(i + 2).toFixed(1)} ${y.toFixed(1)}H${(w - i - 2).toFixed(1)}`, c.roofShade, 1.6)); }
+  out.push(shape(`M${rx} ${ridge}H${w - rx}v4H${rx}Z`, c.roofLight));
+  // the front gable, its wall white, its two roof edges thick
+  const g0 = w * 0.56, g1 = w * 0.94, gm = (g0 + g1) / 2, apex = -h, eave = -h * 0.06;
+  out.push(shape(`M${g0 + 10} ${eave}L${gm} ${apex + 16}L${g1 - 10} ${eave}Z`, c.wall));
+  out.push(shape(`M${gm} ${apex + 16}L${g1 - 10} ${eave}H${g1 - 30}L${gm} ${apex + 40}Z`, c.wallShade, 'opacity=".55"'));
+  out.push(shape(`M${gm - 24} ${apex + h * 0.5}h48v${h * 0.3}h-48Z`, lit ? c.glass : c.glassDeep), line(`M${gm} ${apex + h * 0.5}v${h * 0.3}M${gm - 24} ${apex + h * 0.65}h48`, c.wall, 3));
+  out.push(limb([[g0 - 8, eave + 4, 14], [gm, apex + 4, 14]], c.roofShade), limb([[gm, apex + 4, 14], [g1 + 8, eave + 4, 14]], c.roofLight));
+  return out.join('');
+};
