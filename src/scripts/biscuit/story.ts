@@ -60,7 +60,7 @@ export const track: Key[] = [
   k(0.6, [7.5, 1.45, 6.9], [9.8, 0.55, 2.5], 42, false, [[6.9, 2.3, 8.3], [9.8, 0.55, 2.5], 56]),
   at(SHAKE, 0.622), at(SHAKE, 0.69),
   // Scene 6: round with him as he turns to look north, then up the deck behind him with the children coming
-  // down the lawn ahead, and down to their level for the hug
+  // across the next yard ahead, through the gate, and down to their level for the hug
   k(0.712, [8.9, 1.4, 6.2], [10.5, 1.2, -4.0], 42, false, [[9.0, 1.6, 6.8], [10.3, 1.2, -3.0], 60]),
   k(0.74, [8.6, 2.0, 1.2], [11.4, 1.6, -12], 44, false, [[9.0, 2.6, 2.5], [11.2, 1.4, -12], 60]),
   k(0.77, [9.9, 1.9, -4.3], [11.9, 1.2, -11.0], 44, false, [[9.6, 2.3, -3.2], [11.9, 1.2, -11], 58]),

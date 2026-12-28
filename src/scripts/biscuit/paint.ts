@@ -104,7 +104,8 @@ void main(){
       vec3 tile=mix(vec3(.37,.60,.73),vec3(.98,.98,.95),t);
       c=mix(c,tile*mix(.9,1.,L),1.);
     }
-  }else if(vW.y<0.){ // anything in the water reads through it: tinted and rippled with light
+  }else if(vW.y<0.&&vW.x>uPool.x&&vW.x<uPool.x+uPool.z&&vW.z>uPool.y&&vW.z<uPool.y+uPool.w){
+    // anything in the water reads through it: tinted and rippled with light (the lawn round the pool is lower than the water, but dry)
     float l=caus(vW.xz+vec2(vW.y*.5,0.)).r*6.;
     c=mix(c,vec3(.45,.80,.84),.16);
     c=mix(c,vec3(.90,.99,.97),smoothstep(1.8,2.6,l)*.22);

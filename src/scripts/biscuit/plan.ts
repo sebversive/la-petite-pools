@@ -3,7 +3,7 @@
 // tall: the scene is framed differently for a phone held upright, so it has a tall still for small screens too.
 export const scenes = [
   { id: 'attend', from: 0, to: 0.12, still: 0.07, cap: 'Biscuit, attending.',
-    alt: 'Biscuit the dachshund sits at the edge of a small pool while a woman in a straw hat drifts past on a striped air bed.' },
+    alt: 'Biscuit the dachshund sits on the raised edge of a small back yard pool while a woman in a straw hat drifts past on a striped air bed.' },
   { id: 'jump', from: 0.12, to: 0.26, still: 0.235, cap: 'At ten past four, policy changes.',
     alt: 'Biscuit springs off the edge and sails out over the water toward the air bed, ears streaming.' },
   { id: 'under', from: 0.26, to: 0.45, still: 0.4, cap: 'Unplanned, for everyone.',
@@ -11,9 +11,9 @@ export const scenes = [
   { id: 'steps', from: 0.45, to: 0.59, still: 0.509, cap: 'He takes the steps, like a guest.',
     alt: 'Biscuit paddles off toward the steps while the woman, up behind him and laughing, puts her hat back on.' },
   { id: 'shake', from: 0.59, to: 0.71, still: 0.66, cap: 'He shares.',
-    alt: 'On the deck by the parasol Biscuit shakes himself off in a spray of droplets.' },
+    alt: 'On the wooden deck by the parasol Biscuit shakes himself off in a spray of droplets.' },
   { id: 'fans', from: 0.71, to: 0.86, still: 0.81, cap: 'Word gets around.',
-    alt: 'Two children in sun hats, in from the lawn through a gap in the wall, crouch either side of Biscuit to hug him.' },
+    alt: 'Two children in sun hats, in from next door through the gate in the fence, crouch either side of Biscuit to hug him.' },
   { id: 'seat', from: 0.86, to: 1, still: 0.95, tall: true, cap: 'She stays in. Best seat there is.',
     alt: 'Still in the water, the woman rests her arms on the near edge of the pool with her chin on her hands, smiling, while across the pool behind her two children hug Biscuit.' },
 ];
