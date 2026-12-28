@@ -91,7 +91,11 @@ Below 700 px the header nav becomes a panel behind a menu button: a real button 
 - One `h1` per page, unique title and description, canonical, Open Graph image cut from the hero painting.
 - `HomeAndConstructionBusiness` JSON-LD on the home page using only facts in `src/site.ts`.
 - Sitemap through `@astrojs/sitemap`. Leave out `/thanks/`.
-- `site.live` is the single switch for `noindex`. Leave it `false` until Seb changes it.
+- `site.live` is the single switch for `noindex`. Leave it `false` until Seb changes it. While it is false:
+  - every page has `<meta name="robots" content="noindex, nofollow">` (`Base.astro`; `/thanks/` and 404 keep it after launch too);
+  - the build adds `X-Robots-Tag: noindex, nofollow` on `/*` to `_headers`, and drops it once `live` is true;
+  - `robots.txt` allows everything (crawlers must reach a page to read its noindex) and names the sitemap only once `live` is true.
+- `robots.txt` and the built `_headers` are written by `src/integrations/search.ts`. Do not add a robots file to `public/` or a robots header to `public/_headers`.
 
 ## Performance budget
 

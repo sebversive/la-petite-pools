@@ -6,7 +6,8 @@ export const site = {
   // Left empty on purpose: the site names no city, state or region.
   city: '',
   region: '',
-  // Flip to true at launch. While false, every page is noindex.
+  // Flip to true at launch. While false, every page is noindex twice over (a robots meta tag and an X-Robots-Tag
+  // header on every path) and robots.txt does not name the sitemap.
   live: false,
 };
 
