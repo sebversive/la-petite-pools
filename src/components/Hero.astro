@@ -2,6 +2,7 @@
 import { getImage } from 'astro:assets';
 import Scene from './Scene.astro';
 import { scenes } from '../art/spec.js';
+import { headlines, headline } from '../site';
 import wideDay from '../assets/art/wide-day.webp';
 import wideNight from '../assets/art/wide-night.webp';
 import tallDay from '../assets/art/tall-day.webp';
@@ -17,6 +18,9 @@ const place = (k: 'wide' | 'tall') => {
   const { w, h, tilt, pool: [x, y, pw, ph], float: [fx, fy, fs, ft] } = scenes[k], pc = (n: number) => `${(n * 100).toFixed(4)}%`;
   return `--w:${w};--h:${h};--px:${pc(x / w)};--py:${pc(y / h)};--pw:${pc(pw / w)};--ph:${pc(ph / h)};--fx:${pc((x + fx) / w)};--fy:${pc((y + fy) / h)};--fs:${pc((420 * fs) / w)};--ft:${ft}deg;--fk:${(1 / tilt).toFixed(4)}`;
 };
+// The headline from src/site.ts, broken in two on wide screens where the painting leaves room for two lines.
+const h1 = { shrunk: ['Honey, we shrunk', 'the pool'], afternoons: ['Small pools for', 'long afternoons'] }[headline];
+if (h1.join(' ') !== headlines[headline]) throw new Error('Hero line breaks do not match the headline in src/site.ts');
 const rules = `.stage{${place('wide')}}@media(max-width:700px){.stage{${place('tall')}}}`;
 ---
 <style is:inline set:html={rules}></style>
@@ -27,7 +31,7 @@ const rules = `.stage{${place('wide')}}@media(max-width:700px){.stage{${place('t
     <template data-night><div class="after"><Scene wide={wideNight} tall={tallNight} alt="" /></div></template>
     <div class="float" aria-hidden="true"><div><img src={fd} srcset={`${fd2} 320w, ${fd} 640w`} sizes="(max-width: 700px) 37vw, 17vw" alt="" width="420" height="420" /><template data-night><img class="after" src={fn} srcset={`${fn2} 320w, ${fn} 640w`} sizes="(max-width: 700px) 37vw, 17vw" alt="" width="420" height="420" /></template></div></div>
     <div class="copy">
-      <h1>Small pools for <br class="wide" />long afternoons</h1>
+      <h1>{h1[0]} <br class="wide" />{h1[1]}</h1>
       <p>Custom small pools and plunge pools for backyards that were told they were too little.</p>
       <a class="go" href="/#plan">Plan your pool</a>
     </div>
