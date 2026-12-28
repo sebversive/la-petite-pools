@@ -11,12 +11,12 @@ Read `docs/COPY.md` and look at `docs/reference/brand-board.jpg` before designin
 ## No locations
 
 No city, state or region names anywhere on the site: headline, copy, alt text, titles, descriptions, page addresses, file names or structured data.
-- The headline is "Small pools for long afternoons".
+- The headline is one of two in `src/site.ts` (`headline`): "Honey, we shrunk the pool" (the default) or "Small pools for long afternoons".
 - The pages are `/plunge-pools/` and `/small-pool-cost/`.
-- `city` and `region` in `src/site.ts` stay empty.
+- `city` and `region` in `src/site.ts` stay empty, and so does each builder's `serviceArea` until Seb confirms it.
 - JSON-LD has no `address` and no `areaServed`.
 
-The drawings may show the setting (limestone, live oaks, agave). The words may not name it.
+The drawings may show the setting (live oaks, agave, stone). The words may not name it.
 
 One exception, Seb's choice: the middle size is called The Riviera. It names a pool, not where we work.
 
@@ -39,7 +39,7 @@ A 1960s resort poster that happens to sell pools, with real light moving in the 
 
 ## Look
 
-**Illustration.** Flat gouache color, form from one light tone and one shade tone, long soft shadows, sun from the upper right. Figures are tall, slim and stylish: wide hats, caftans, sunglasses, no faces or very simple ones. Low white modernist house, limestone, live oaks (broad domes that droop, never flat umbrellas), agave.
+**Illustration.** Flat gouache color, form from one light tone and one shade tone, long soft shadows, sun from the upper right. Figures are tall, slim and stylish: wide hats, caftans, sunglasses, no faces or very simple ones. A modest suburban back yard: the pool standing partly above the lawn, its white coping wide enough to sit on, a dog-eared cedar privacy fence, the neighbor's gable roof over it, live oaks (broad domes that droop, never flat umbrellas), agave.
 
 **Color.** Navy `#1D2A38`, parasol blue `#88BCD7`, light aqua `#BEE9E8`, cream `#F6EFE0`. Lemon `#FFD23F` for the main button, and real lemons. Everything else is in `src/art/palette.js`, with day and night versions.
 
@@ -54,12 +54,13 @@ A 1960s resort poster that happens to sell pools, with real light moving in the 
 - `src/art/` holds the drawings as code. `npm run paint` renders them to `src/assets/art/` and must be run after any change there or in `src/scripts/pool.js`.
 - `src/scripts/pool.js` is the water. Caustics are computed from the curvature of the waves. The still picture is one frame of the same shader, so the moving water starts from an exact match.
 - `src/art/spec.js` is the one place for positions. The page and the painting both read it.
-- One sun, upper right and a little behind. Every day shadow goes through `sun(h)` in `scenes.js`: left and a little toward us, as long as the thing is tall. `cast()` is a sun shadow and is painted by day only; `foot()` is the dark right under a thing and stays at night, when the light comes from the pool and the house. The parasol's shade in the water (`shade` in `spec.js`) must sit where `sun()` throws it.
-- Everything stands on something: parasols on a base, chairs on the deck and clear of the coping, the air bed on the water. Figures and furniture in one painting share one scale; nothing shrinks with distance.
+- One sun, upper right and a little behind. Every day shadow goes through `sun(h)` in `scenes.js`: left and a little toward us, as long as the thing is tall. `cast()` is a sun shadow and is painted by day only; `foot()` is the dark right under a thing and stays at night, when the light comes from the pool and the windows. The parasol's shade in the water (`shade` in `spec.js`) must sit where `sun()` throws it.
+- The pool stands a seat's height above the lawn. `raised()` in `scenes.js` draws its coping, the near face of its wall and its shadow. The wall face has its own color, `face`, dark enough at night to keep the caption over it above 4.5:1.
+- Everything stands on something: parasols on a base, chairs on the patio or lawn and clear of the pool wall, the air bed on the water, the woman on the wall with her sandals on the grass. Figures and furniture in one painting share one scale; nothing shrinks with distance.
 - `tilt` in `spec.js` is how far the pool tips toward us. The air bed and its shadow are foreshortened by it, on the page and in the water.
-- The side-yard painting is seen from straight above (`tilt: 1`), like the plan, using `crown`, `rosette` and flat `paving`.
+- The side-yard painting is seen from straight above (`tilt: 1`), like the plan, using `crown`, `rosette` and flat `lawn`.
 - The water is drawn in a worker (`src/scripts/water-worker.ts`) on an OffscreenCanvas, so its GPU work never blocks the page; `src/scripts/water.ts` only keeps time and sends frames. It starts in idle time after load (the plan's water only once the plan is on screen), runs at 30 frames a second, caps device pixel ratio at 1.5, and stops offscreen or in a hidden tab. Reduced motion, save-data, under 4 GB of device memory, no OffscreenCanvas WebGL or a missing mask shows the still painting.
-- Night swim is a real button with `aria-pressed`. Night files load on first hover, focus or press.
+- Night swim is a real button with `aria-pressed`. Night files load on first hover, focus or press. The night painting goes under the live water, never over it, or the water stops moving after dark.
 - At night the water behind the lettering stays dark (`words` in `spec.js`). Re-measure contrast over moving water if the text moves.
 
 ## Biscuit story
@@ -69,11 +70,16 @@ A scroll-driven three.js sequence after the spread: Biscuit goes in, in seven sc
 - Unlit paint with light and shadows baked in, one sun matching `sun(h)`, daylight even on the night page. Under 150 draw calls (it uses at most 66, in the last scene), pixel ratio 1, stops offscreen, pauses the hero water (`lp:hush`) while it draws.
 - three.js arrives as one bundle by address, only as the section comes near, so it stays outside the 15 KB budget. The loader in the page is about 350 bytes.
 - Reduced motion, save-data or no WebGL get a still of each scene with its caption. The stills are rendered from the 3D scene: run `node scripts/stills.mjs <dev or preview url>` after any change to the story. A scene marked `tall` in `plan.ts` (the last one) is framed differently for a phone held upright, so it also gets a tall still that screens under 700 px show instead.
+- The garden matches the paintings: the lawn at `LAWN`, a seat's height under the coping; a cedar sun deck along the east side at `DECK`; the privacy fence with its gate open at `GAP`, where the children come in from next door. The paint treats only what is inside the pool and below the waterline as under water.
 - `?story-p=0.3` holds a moment; `window.__story` is for the test scripts.
 
-## Size picker
+## The menu
 
-A plan of the yard with the chosen pool drawn to true scale beside a full-size pickup (19 ft 4 in by 6 ft 8 in), in the same style as the hero. Three sizes from `src/site.ts`. Must work from the keyboard and announce the change.
+The size picker. A plan of the yard with the chosen pool drawn to true scale beside a full-size pickup (19 ft 4 in by 6 ft 8 in), in the same style as the hero. Three sizes from `src/site.ts`, measured as water, not to the outside walls. Each shows its "from" price, with the service area note under them; the chosen one shows its depth (48 inches), gallons and how many people. Then the add-ons, the financing line with its "See your monthly payment" button (outlined, not lemon), and under the plan the trust line linking to past work. Must work from the keyboard and announce the change, price included.
+
+## Placeholders
+
+Facts from the call that nobody has confirmed yet stay visible as placeholders, all set in `src/site.ts`: prices (`from: null` shows From $XX,XXX), add-ons (`addOnsConfirmed`), the financing link and the past-work link (`null` links to `#placeholder-...`). The build throws if `site.live` is true while any is left. Builder name, phone and service area live in `builders`, so a second builder can be added later; build only the first.
 
 ## Pages
 
@@ -82,7 +88,7 @@ A plan of the yard with the chosen pool drawn to true scale beside a full-size p
 - `/small-pool-cost/`
 - `/thanks/` and `404`
 
-Home order: hero, size picker, scenes with captions, the Biscuit story, how it works, questions, form.
+Home order: hero, the menu, the speed band, the spread of paintings with captions, the Biscuit story, how it works (four steps), questions, form.
 
 Below 700 px the header nav becomes a panel behind a menu button: a real button with `aria-expanded`, focus kept inside while open, closed by Escape, a link tap or a tap outside.
 
@@ -110,7 +116,7 @@ Below 700 px the header nav becomes a panel behind a menu button: a real button 
 - Nothing reads layout in JavaScript at load. The hero lettering and the plan are sized in viewport units, not container queries.
 - Sections below the hero use `content-visibility: auto`, each with its own size estimate at the end of its component. The estimate is the content height without padding. If a section's layout changes, re-measure and refit it.
 - In-page links glide through `src/scripts/glide.ts`, which re-aims every frame because sections settle their heights on the way.
-- The hero headline's letters are cut from Yellowtail by `npm run fonts` into `src/assets/fonts/` and ride inside the CSS. Run it again whenever the home page `h1` changes.
+- The hero headline's letters are cut from Yellowtail by `npm run fonts` into `src/assets/fonts/` and ride inside the CSS. It cuts the letters of both headlines in `src/site.ts`, so switching needs nothing else; run it again whenever either changes.
 - Every other font swaps in over Arial stretched to its width (fallback faces at the top of `src/styles.css`). Anything right-aligned or centered that holds text above the fold needs a fixed width, or it moves at the swap.
 
 ## Accessibility
@@ -119,7 +125,7 @@ WCAG AA contrast, checked against the brightest part of the picture behind any t
 
 ## Form
 
-Netlify Forms: `data-netlify="true"`, hidden `form-name`, honeypot, posts to `/thanks/`. Fields: name, email, ZIP, size, anything odd about the yard.
+Netlify Forms: `data-netlify="true"`, hidden `form-name`, honeypot, posts to `/thanks/`. Fields: name, email, phone (optional), ZIP, size, financing interest (yes or no), add-ons of interest (`addons[]`).
 
 ## Brand rules
 

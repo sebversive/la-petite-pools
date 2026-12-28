@@ -9,7 +9,9 @@ No city, state or region names anywhere.
 **Title tag:** Small Pools and Plunge Pools | La Petite Pools
 **Description:** La Petite designs and builds custom small pools and plunge pools for backyards that were told they were too little.
 
-**H1:** Small pools for long afternoons
+**H1:** one of two, chosen by `headline` in `src/site.ts`. Run `npm run fonts` after changing either.
+- `shrunk` (the default): Honey, we shrunk the pool
+- `afternoons`: Small pools for long afternoons
 **Under it:** Custom small pools and plunge pools for backyards that were told they were too little.
 **Action:** Plan your pool
 
@@ -19,20 +21,43 @@ No city, state or region names anywhere.
 - Day: Lunch was called for noon. It is now ten past four.
 - Night: 11:40 p.m. The party ended at nine. These three were informed.
 
-**Scene captions** (from the first illustrated version)
-- Heading: Nobody here has checked their phone since lunch
-- Dog: Biscuit, the only full-time resident. Does not swim. Attends.
-- Lunch and late-night captions now live in the hero. Write new ones for those scenes.
+**Spread captions**
+- Table: Somebody has had the last of the lemonade. Nobody saw who.
+- Dog: Biscuit, the only full-time resident. Swims once a summer, for effect.
+- Side yard: Plenty of room to maneuver with elegance.
 
-**Size picker heading:** Try one on for size
-**Note:** Drawn to scale beside a full-size crew cab pickup, which you already have room for.
-Sizes, names and capacities are in `src/site.ts`. CONFIRM
+## Facts from the call with Richard and Jessica
 
-**How it works** CONFIRM
-1. We walk the yard. Gates, trees, slope, utilities, and where the sun lands at five o'clock.
-2. We draw it. Size, depth, bench, steps, tile and deck, to scale on your actual lot.
-3. We handle the city. Setbacks, impervious cover, protected trees and permits.
-4. We build it, you get in. Then somebody has to go first.
+All of these live in `src/site.ts`. Anything not yet confirmed shows on the page as a placeholder, and the build refuses to go live (`site.live`) while one is left.
+- The pools stand partly above grade, with a raised wall all round that doubles as seating. Standard depth 48 inches. Sizes are the usable water.
+- For suburban families with small yards.
+- Three sizes, names kept: 8 by 12, 10 by 16 (The Riviera), 12 by 20.
+- Prices: "from" figures. PLACEHOLDER: shown as From $XX,XXX.
+- Add-ons: sun deck, steps, bench seating, striped umbrella. CONFIRM
+- About ten working days from dig to water. About two pools a month.
+- Financing through a lender, with a soft credit check. Link PLACEHOLDER.
+- Past work page. Link PLACEHOLDER.
+- Builder name, phone and service area are per builder (`builders`), so a second builder can be added later. Phone and service area are empty until confirmed; the no-locations rule stands until then.
+
+**The menu** (the size picker)
+- Heading: The menu
+- Intro: Three sizes, drawn to scale beside a full-size crew cab pickup, which is 19 feet 4 inches long and which you already have room for.
+- Measured where you swim, not to the outside walls.
+- Each size: its name, dimensions and From $XX,XXX; under the prices, "Intro pricing applies within our service area."
+- For the chosen size: its line, then "48 inches deep. About 4,800 gallons. Four to six people." (gallons worked out from the water area at 48 inches)
+- Add-ons: Sun deck, steps, bench seating, striped umbrella.
+- Financing through our lender, with a soft credit check. Button: See your monthly payment
+- Trust line under the plan: "We used to build really big pools." (links to the past work page) "We went on a diet."
+
+**Speed band**
+- Water in about ten working days.
+- We build two a month. 2027 slots are limited.
+
+**How it works, from the shallow end** CONFIRM (the four steps are from the call; the lines under them are ours)
+1. Pick your size and add-ons. Three sizes on the menu. Then the extras: sun deck, steps, bench seating, striped umbrella.
+2. A site visit and a fixed quote. We walk the yard, measure, and look hard at the gate. Then one written number, and it stays that number.
+3. We handle permits. The forms, the fees and the inspections. The unglamorous part, which is why it is our part.
+4. About ten working days to water. From the first dig to a full pool in about ten working days. Then somebody has to go first.
 
 **Questions** CONFIRM
 - How small is small? Around 8 by 12 feet up to about 12 by 20. Below that you want a hot tub. Above that you want a different company.
@@ -42,6 +67,8 @@ Sizes, names and capacities are in `src/site.ts`. CONFIRM
 - What does it cost? It depends on access, rock, equipment and decking more than on size. Link to the cost page.
 
 **Form heading:** Tell us about the yard
+**Under it:** A few quick things. We reply with whether it fits and what happens next.
+**Fields:** name, email, phone (optional), ZIP, size, interested in financing (yes or no), add-ons you are curious about.
 **Button:** Send my yard
 **Thanks page:** Got it. Go sit in the shade.
 **404:** Someone drained this page.
@@ -50,6 +77,7 @@ Sizes, names and capacities are in `src/site.ts`. CONFIRM
 
 **Title tag:** Plunge Pools | La Petite Pools
 **H1:** Plunge pools
+Note since the call: our pools stand partly above grade, so reword "in-ground" before this page is built.
 **Lead:** A plunge pool is a small in-ground pool built for sitting, standing and cooling off. In a city with small lots and long summers, it is usually the right amount of pool.
 
 Sections: what size works, impervious cover in plain words, tight gates and protected trees, warm in January and cold in August, plunge pool or small pool.
