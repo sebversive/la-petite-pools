@@ -1,15 +1,16 @@
 ---
-import { sizes } from '../site';
+import { sizes, addOns } from '../site';
 ---
 <section class="plan" id="plan" aria-labelledby="plan-h">
   <form name="yard" method="POST" action="/thanks/" data-netlify="true" netlify-honeypot="company" aria-labelledby="plan-h">
     <input type="hidden" name="form-name" value="yard" />
     <p hidden><label>Leave this empty <input name="company" tabindex="-1" autocomplete="off" /></label></p>
     <h2 id="plan-h">Tell us about <br />the yard</h2>
-    <p class="lede">Five quick things. We reply with whether it fits and what happens next.</p>
+    <p class="lede">A few quick things. We reply with whether it fits and what happens next.</p>
     <div class="fields">
       <p><label for="f-name">Name</label><input id="f-name" name="name" autocomplete="name" required /></p>
       <p><label for="f-email">Email</label><input id="f-email" name="email" type="email" autocomplete="email" required /></p>
+      <p><label for="f-phone">Phone</label><input id="f-phone" name="phone" type="tel" autocomplete="tel" /></p>
       <p><label for="f-zip">ZIP</label><input id="f-zip" name="zip" inputmode="numeric" autocomplete="postal-code" pattern="[0-9]{5}(-[0-9]{4})?" title="Five digits" required /></p>
       <p><label for="f-size">Size</label>
         <select id="f-size" name="size">
@@ -17,7 +18,12 @@ import { sizes } from '../site';
           {sizes.map((s) => <option value={s.name}>{`${s.name}, ${s.h} by ${s.w} ft`}</option>)}
         </select>
       </p>
-      <p class="wide"><label for="f-odd">Anything odd about the yard</label><textarea id="f-odd" name="odd" rows="3" placeholder="Slope, narrow gate, enormous oak"></textarea></p>
+      <fieldset class="money"><legend>Interested in financing?</legend>
+        <span class="opts"><label><input type="radio" name="financing" value="Yes" />Yes</label><label><input type="radio" name="financing" value="No" />No</label></span>
+      </fieldset>
+      <fieldset class="wide"><legend>Add-ons you are curious about</legend>
+        <span class="opts">{addOns.map((a) => <label><input type="checkbox" name="addons[]" value={a.name} />{a.name}</label>)}</span>
+      </fieldset>
     </div>
     <button class="go" type="submit">Send my yard</button>
   </form>
@@ -31,7 +37,17 @@ import { sizes } from '../site';
   .lede { margin-top: 16px; max-width: 30em; }
   .fields { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(22px, 2.2vw, 40px) clamp(20px, 3vw, 56px); margin: clamp(32px, 3.6vw, 64px) 0; }
   .wide { grid-column: 1 / -1; }
-  label { display: block; font-weight: 600; font-size: clamp(14px, 0.3vw + 11.6px, 17px); }
+  label, legend { display: block; font-weight: 600; font-size: clamp(14px, 0.3vw + 11.6px, 17px); }
+  fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+  legend { padding: 0; }
+  /* Ticks and choices: each a 44 px row of its own label, the box drawn in the panel's colors. */
+  .opts { display: flex; flex-wrap: wrap; gap: 0 clamp(18px, 2vw, 34px); margin-top: 6px; }
+  .opts label { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 500; font-size: max(16px, 1em); cursor: pointer; }
+  .opts input { appearance: none; flex: none; display: grid; place-items: center; width: 22px; min-height: 0; height: 22px; margin: 0; padding: 0; border: 1.5px solid currentColor; background: transparent; cursor: pointer; }
+  .opts input[type='radio'] { border-radius: 50%; }
+  .opts input::before { content: ''; width: 12px; height: 12px; background: currentColor; transform: scale(0); transition: transform 0.15s; }
+  .opts input[type='radio']::before { border-radius: 50%; }
+  .opts input:checked::before { transform: scale(1); }
   input, select, textarea { display: block; width: 100%; min-height: 48px; padding: 8px 0; border: 0; border-bottom: 1px solid currentColor; border-radius: 0; background: transparent; color: inherit; font: inherit; font-size: max(16px, 1em); }
   select { appearance: none; padding-right: 24px; background: linear-gradient(45deg, #0000 50%, currentColor 0) right 10px center / 7px 7px no-repeat, linear-gradient(-45deg, #0000 50%, currentColor 0) right 3px center / 7px 7px no-repeat; text-overflow: ellipsis; }
   option { background: var(--panel); color: var(--text); }
