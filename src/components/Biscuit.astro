@@ -1,10 +1,10 @@
 ---
-// The Biscuit story: a scroll-driven 3D sequence after the spread. Switch: story.on in src/site.ts.
+// The Biscuit story: a scroll-driven 3D sequence after the spread. Switch: story.on in src/site.ts; the home page
+// renders this component only while it is on, so off leaves no markup, style or script behind.
 // The section pins while the scroll plays the story forward and back. It is daylight even on the night page,
 // framed on stone. Without JavaScript, with reduced motion or save-data, or without WebGL, it is a finished still
 // of each scene with its caption. three.js and the scene load only as the section comes near.
 import { Picture, getImage } from 'astro:assets';
-import { story } from '../site';
 import { scenes } from '../scripts/biscuit/plan';
 const files = import.meta.glob<{ default: ImageMetadata }>('../assets/story/*.webp', { eager: true });
 const still = (id: string) => files[`../assets/story/${id}.webp`]?.default;
@@ -21,50 +21,48 @@ const sets = async (img: ImageMetadata, widths: number[]) => {
 const tall = Object.fromEntries(await Promise.all(scenes.filter((s) => s.tall && still(s.id) && still(`${s.id}-tall`))
   .map(async (s) => [s.id, { wide: await sets(still(s.id)!, W), tall: await sets(still(`${s.id}-tall`)!, [480, 720, 1080]) }])));
 ---
-{story.on && (
-  <section class="story" aria-labelledby="story-h">
-    <h2 id="story-h" class="vh">Biscuit goes in</h2>
-    <a class="leave" href="#build">Skip the story</a>
-    <div class="track">
-      <div class="stage">
-        <div class="view">
-          {poster && <Picture src={poster} formats={['avif', 'webp']} fallbackFormat="webp" widths={W} sizes="100vw" alt="" class="poster wide" loading="lazy" decoding="async" />}
-          {posterTall && <Picture src={posterTall} formats={['avif', 'webp']} fallbackFormat="webp" widths={[480, 720]} sizes="100vw" alt="" class="poster tall" loading="lazy" decoding="async" />}
-          <canvas aria-hidden="true"></canvas>
-        </div>
-        <ol class="caps">
-          {scenes.map((s, i) => (
-            <li class="cap" data-cap>
-              <span class="vh">{s.alt} </span>{s.cap}
-              {i === last && <a class="go" href="/#plan">Plan your pool</a>}
-            </li>
-          ))}
-        </ol>
+<section class="story" aria-labelledby="story-h">
+  <h2 id="story-h" class="vh">Biscuit goes in</h2>
+  <a class="leave" href="#build">Skip the story</a>
+  <div class="track">
+    <div class="stage">
+      <div class="view">
+        {poster && <Picture src={poster} formats={['avif', 'webp']} fallbackFormat="webp" widths={W} sizes="100vw" alt="" class="poster wide" loading="lazy" decoding="async" />}
+        {posterTall && <Picture src={posterTall} formats={['avif', 'webp']} fallbackFormat="webp" widths={[480, 720]} sizes="100vw" alt="" class="poster tall" loading="lazy" decoding="async" />}
+        <canvas aria-hidden="true"></canvas>
       </div>
-    </div>
-    <ol class="stills">
-      {scenes.map((s, i) => {
-        const img = still(s.id), t = tall[s.id];
-        return (
-          <li>
-            <figure>
-              {t ? (
-                <picture>
-                  <source media="(max-width: 700px)" type="image/avif" srcset={t.tall.avif} sizes="100vw" width={t.tall.width} height={t.tall.height} />
-                  <source media="(max-width: 700px)" type="image/webp" srcset={t.tall.webp} sizes="100vw" width={t.tall.width} height={t.tall.height} />
-                  <source type="image/avif" srcset={t.wide.avif} sizes={GRID} />
-                  <source type="image/webp" srcset={t.wide.webp} sizes={GRID} />
-                  <img src={t.wide.src} srcset={t.wide.webp} sizes={GRID} width={t.wide.width} height={t.wide.height} alt={s.alt} loading="lazy" decoding="async" />
-                </picture>
-              ) : img && <Picture src={img} formats={['avif', 'webp']} fallbackFormat="webp" widths={W} sizes={GRID} alt={s.alt} loading="lazy" decoding="async" />}
-              <figcaption>{s.cap}{i === last && <a class="go" href="/#plan">Plan your pool</a>}</figcaption>
-            </figure>
+      <ol class="caps">
+        {scenes.map((s, i) => (
+          <li class="cap" data-cap>
+            <span class="vh">{s.alt} </span>{s.cap}
+            {i === last && <a class="go" href="/#plan">Plan your pool</a>}
           </li>
-        );
-      })}
-    </ol>
-  </section>
-)}
+        ))}
+      </ol>
+    </div>
+  </div>
+  <ol class="stills">
+    {scenes.map((s, i) => {
+      const img = still(s.id), t = tall[s.id];
+      return (
+        <li>
+          <figure>
+            {t ? (
+              <picture>
+                <source media="(max-width: 700px)" type="image/avif" srcset={t.tall.avif} sizes="100vw" width={t.tall.width} height={t.tall.height} />
+                <source media="(max-width: 700px)" type="image/webp" srcset={t.tall.webp} sizes="100vw" width={t.tall.width} height={t.tall.height} />
+                <source type="image/avif" srcset={t.wide.avif} sizes={GRID} />
+                <source type="image/webp" srcset={t.wide.webp} sizes={GRID} />
+                <img src={t.wide.src} srcset={t.wide.webp} sizes={GRID} width={t.wide.width} height={t.wide.height} alt={s.alt} loading="lazy" decoding="async" />
+              </picture>
+            ) : img && <Picture src={img} formats={['avif', 'webp']} fallbackFormat="webp" widths={W} sizes={GRID} alt={s.alt} loading="lazy" decoding="async" />}
+            <figcaption>{s.cap}{i === last && <a class="go" href="/#plan">Plan your pool</a>}</figcaption>
+          </figure>
+        </li>
+      );
+    })}
+  </ol>
+</section>
 <style>
   /* Daylight on stone in both modes, with clean edges, so it reads as a picture set into the page. */
   .story { --stone: #f2eada; --frame: clamp(10px, 1.4vw, 24px); position: relative; background: var(--stone); color: var(--navy); }

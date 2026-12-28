@@ -9,7 +9,7 @@ import Steps from '../components/Steps.astro';
 import Questions from '../components/Questions.astro';
 import YardForm from '../components/YardForm.astro';
 import Footer from '../components/Footer.astro';
-import { site } from '../site';
+import { site, story } from '../site';
 const description = 'La Petite designs and builds custom small pools and plunge pools for backyards that were told they were too little. See three sizes drawn to scale, then tell us about your yard.';
 // Facts from src/site.ts only. No address and no area served: the site names no place.
 const jsonLd = { '@context': 'https://schema.org', '@type': 'HomeAndConstructionBusiness', name: site.name, url: site.url, logo: `${site.url}/logo.svg`, description };
@@ -19,7 +19,7 @@ const jsonLd = { '@context': 'https://schema.org', '@type': 'HomeAndConstruction
   <Hero />
   <Sizes />
   <Spread />
-  <Biscuit />
+  {story.on && <Biscuit />}
   <Steps />
   <Questions />
   <YardForm />
