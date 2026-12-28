@@ -1,0 +1,18 @@
+---
+// The speed band: how fast, and how few. The words are in src/site.ts.
+import { pace } from '../site';
+---
+<section class="pace" aria-labelledby="pace-h">
+  <h2 id="pace-h">{pace.water}</h2>
+  <p>{pace.slots}</p>
+</section>
+<style>
+  /* One navy band across the page, cream by night, like the form's panel. */
+  .pace { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 10px clamp(32px, 5vw, 96px); padding: clamp(36px, 4vw, 72px) var(--edge); background: var(--navy); color: var(--cream); transition: background-color 1.2s, color 1.2s; }
+  :global(.night) .pace { background: var(--cream); color: var(--navy); }
+  h2 { font-size: clamp(42px, 4.6vw, 92px); }
+  p { font-weight: 600; font-size: clamp(17px, 0.5vw + 13px, 22px); }
+  @media (max-width: 700px) { .pace { display: block; } p { margin-top: 16px; } }
+  /* Not laid out until it comes near the screen. The estimate is the content height, fitted to measurements; once seen, the real height is kept. */
+  .pace { content-visibility: auto; contain-intrinsic-block-size: auto 160px; }
+</style>

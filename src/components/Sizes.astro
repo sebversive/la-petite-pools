@@ -1,7 +1,8 @@
 ---
-// The size picker, drawn as a site plan. Everything below is in feet; one foot on the page is --ft, worked out from the viewport.
+// The menu: three sizes with their prices, and a site plan with the chosen one drawn to scale. Everything below is
+// in feet; one foot on the page is --ft, worked out from the viewport. Sizes are the water, not the outside walls.
 import { getImage } from 'astro:assets';
-import { sizes } from '../site';
+import { sizes, DEPTH, priceNote, addOns, financing, pastWork, placeholderHref } from '../site';
 import dayWater from '../assets/art/plan-water-day.webp';
 import nightWater from '../assets/art/plan-water-night.webp';
 
@@ -12,7 +13,11 @@ const [daySet, nightSet] = await Promise.all([set(dayWater), set(nightWater)]);
 const water = await getImage({ src: dayWater, width: 600, format: 'webp', quality: 80 });
 const feet = (n: number) => `${Math.floor(n)}′ ${Math.round((n % 1) * 12)}″`;
 const start = sizes[1];
-const say = (s: (typeof sizes)[number]) => `${s.name}, ${s.h} by ${s.w} feet, drawn to scale. ${s.seats} people, about ${s.gallons} gallons.`;
+// A price nobody has given us yet shows as a placeholder, and is read out as one.
+const price = (s: (typeof sizes)[number]) => (s.from === null ? 'From $XX,XXX' : `From ${s.from.toLocaleString('en-US')}`);
+const said = (s: (typeof sizes)[number]) => (s.from === null ? 'price to be confirmed' : price(s));
+const say = (s: (typeof sizes)[number]) => `${s.name}, ${s.h} by ${s.w} feet of water, drawn to scale. ${said(s)}. ${DEPTH} inches deep, about ${s.gallons} gallons, ${s.seats.toLowerCase()} people.`;
+const extras = addOns.map((a, i) => (i ? a.name.toLowerCase() : a.name)).join(', ') + '.';
 // One rule per size: the pool's dimensions, and which words show.
 const rules = sizes.map((s) => `.sizes:has(#size-${s.id}:checked){--w:${s.w};--h:${s.h}}.sizes:has(#size-${s.id}:checked) [data-s="${s.id}"]{display:revert}`).join('');
 
@@ -48,18 +53,22 @@ const plan = [
 <style is:inline set:html={rules}></style>
 <section class="sizes" id="sizes" aria-labelledby="sizes-h">
   <div class="pick">
-    <h2 id="sizes-h">Try one on for size</h2>
-    <p class="intro">Drawn to scale beside a full-size crew cab pickup, which is 19 feet 4 inches long and which you already have room for.</p>
+    <h2 id="sizes-h">The menu</h2>
+    <p class="intro">Three sizes, drawn to scale beside a full-size crew cab pickup, which is 19 feet 4 inches long and which you already have room for.</p>
+    <p class="measure">Measured where you swim, not to the outside walls.</p>
     <fieldset>
       <legend class="vh">Pool size</legend>
       {sizes.map((s) => (
-        <label><input type="radio" name="size" id={`size-${s.id}`} value={s.id} checked={s === start} data-say={say(s)} /><span class="nm">{s.name}</span><span class="ft">{s.h} × {s.w} ft</span></label>
+        <label><input type="radio" name="size" id={`size-${s.id}`} value={s.id} checked={s === start} data-say={say(s)} /><span class="nm">{s.name}</span><span class="ft">{s.h} × {s.w} ft</span><span class="pr" data-placeholder={s.from === null ? '' : undefined}>{price(s)}</span></label>
       ))}
     </fieldset>
+    <p class="note">{priceNote}</p>
     {sizes.map((s) => (
-      <div class="info" data-s={s.id}><p>{s.line}</p><p class="facts">{s.seats} people. About {s.gallons} gallons.</p></div>
+      <div class="info" data-s={s.id}><p>{s.line}</p><p class="facts">{DEPTH} inches deep. About {s.gallons} gallons. {s.seats} people.</p></div>
     ))}
     <p class="vh say" aria-live="polite"></p>
+    <p class="extras"><b>Add-ons</b> {extras}</p>
+    <p class="money">Financing through our lender, with a soft credit check. <a class="pay" href={financing.url ?? placeholderHref('financing')}>See your monthly payment</a></p>
   </div>
   <div class="yard" role="img" aria-label="Site plan of a backyard, drawn to scale: the house along the top, the chosen pool in the middle, a full-size pickup in the drive below it and two live oaks to the side.">
     <div class="lot" aria-hidden="true">
@@ -84,6 +93,7 @@ const plan = [
         <span class="dim y">{sizes.map((s) => <b data-s={s.id}>{feet(s.h)}</b>)}</span>
       </div>
     </div>
+    <p class="trust"><a href={pastWork.url ?? placeholderHref('past-work')}>We used to build really big pools.</a> We went on a diet.</p>
   </div>
 </section>
 <script>
@@ -107,9 +117,12 @@ const plan = [
   .sizes { --w: 16; --h: 10; --gap: clamp(40px, 5vw, 110px); --row: calc(100vw - 2 * var(--edge) - var(--gap)); --ft: calc(min(var(--row) * 7 / 11, var(--row) - 300px) / 46);
     display: grid; grid-template-columns: minmax(0, 1fr) calc(46 * var(--ft)); gap: 40px var(--gap); align-items: center; padding: clamp(80px, 9vw, 180px) var(--edge) clamp(56px, 6vw, 120px); scroll-margin-top: 20px; }
   h2 { font-size: clamp(60px, 6.4vw, 124px); margin-left: -0.03em; }
-  .intro { margin: 26px 0 34px; max-width: 26em; }
+  .intro { margin-top: 26px; max-width: 26em; }
+  .measure { margin: 10px 0 30px; max-width: 26em; font-weight: 650; text-wrap: balance; }
   fieldset { border: 0; padding: 0; margin: 0; }
-  label { position: relative; display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 10px 0 8px; border-top: 1px solid color-mix(in srgb, var(--ink) 30%, transparent); cursor: pointer; }
+  /* A menu row: the name on the left, the water size over the price on the right. */
+  label { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 16px; padding: 10px 0 8px; border-top: 1px solid color-mix(in srgb, var(--ink) 30%, transparent); cursor: pointer; }
+  label .nm { grid-row: 1 / 3; }
   label:last-of-type { border-bottom: 1px solid color-mix(in srgb, var(--ink) 30%, transparent); }
   label input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
   .nm { font: 400 clamp(34px, 2.8vw, 50px)/1.15 var(--script); }
@@ -117,8 +130,19 @@ const plan = [
   label:has(:checked) .nm::before { background: currentColor; }
   label:hover .nm { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; }
   label:has(:focus-visible) { outline: 3px solid var(--ink); outline-offset: 4px; }
-  .ft { font-family: 'Montserrat', 'Montserrat figures fallback'; font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .info { display: none; margin-top: 24px; min-height: 7.5em; max-width: 30em; }
+  .ft, .pr { font-family: 'Montserrat', 'Montserrat figures fallback'; font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }
+  .ft { font-weight: 650; }
+  .pr { font-size: 0.86em; }
+  .note { margin-top: 12px; font-size: 0.86em; font-style: italic; }
+  .info { display: none; margin-top: 22px; min-height: 7.5em; max-width: 30em; }
+  .extras { margin-top: 18px; max-width: 30em; }
+  .extras b { font-weight: 650; margin-right: 0.3em; }
+  .money { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; margin-top: 26px; max-width: 34em; }
+  /* Not the lemon: that is for the main button. A plain outlined one, square like the rest. */
+  .pay { display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; border: 1.5px solid currentColor; font-weight: 650; text-decoration: none; white-space: nowrap; transition: background-color 0.2s, color 0.2s; }
+  .pay:hover { background: var(--ink); color: var(--paper); }
+  .trust { margin-top: clamp(16px, 1.6vw, 28px); font-style: italic; }
+  .trust a { text-underline-offset: 4px; }
   .facts { margin-top: 10px; font-style: italic; }
   .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
@@ -150,6 +174,8 @@ const plan = [
   @media (max-width: 900px) {
     .sizes { --ft: calc((100vw - 2 * var(--edge)) / 30.4); grid-template-columns: minmax(0, 1fr); }
     .info { min-height: 0; }
+    /* Small enough that the longest name stays on one line beside its price. */
+    .nm { font-size: min(34px, 7.4vw); }
     /* Phones see the part of the lot that matters: house, pool, truck. --ft above shows 30.4 of its 46 feet. */
   }
   /* Not laid out until it comes near the screen. The estimate is the content height, fitted to measurements; once seen, the real height is kept. */
