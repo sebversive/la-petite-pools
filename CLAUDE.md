@@ -68,7 +68,7 @@ A scroll-driven three.js sequence after the spread: Biscuit goes in, in seven sc
 - Seb asked for dark outlines on Biscuit, and only on Biscuit. Nothing else in the story gets one.
 - Unlit paint with light and shadows baked in, one sun matching `sun(h)`, daylight even on the night page. Under 150 draw calls (it uses at most 66, in the last scene), pixel ratio 1, stops offscreen, pauses the hero water (`lp:hush`) while it draws.
 - three.js arrives as one bundle by address, only as the section comes near, so it stays outside the 15 KB budget. The loader in the page is about 350 bytes.
-- Reduced motion, save-data or no WebGL get a still of each scene with its caption. The stills are rendered from the 3D scene: run `node scripts/stills.mjs <dev or preview url>` after any change to the story.
+- Reduced motion, save-data or no WebGL get a still of each scene with its caption. The stills are rendered from the 3D scene: run `node scripts/stills.mjs <dev or preview url>` after any change to the story. A scene marked `tall` in `plan.ts` (the last one) is framed differently for a phone held upright, so it also gets a tall still that screens under 700 px show instead.
 - `?story-p=0.3` holds a moment; `window.__story` is for the test scripts.
 
 ## Size picker

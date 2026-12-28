@@ -3,7 +3,7 @@
 // The section pins while the scroll plays the story forward and back. It is daylight even on the night page,
 // framed on stone. Without JavaScript, with reduced motion or save-data, or without WebGL, it is a finished still
 // of each scene with its caption. three.js and the scene load only as the section comes near.
-import { Picture } from 'astro:assets';
+import { Picture, getImage } from 'astro:assets';
 import { story } from '../site';
 import { scenes } from '../scripts/biscuit/plan';
 const files = import.meta.glob<{ default: ImageMetadata }>('../assets/story/*.webp', { eager: true });
@@ -12,6 +12,14 @@ const still = (id: string) => files[`../assets/story/${id}.webp`]?.default;
 const poster = still('poster'), posterTall = still('poster-tall');
 const W = [640, 960, 1280, 1600];
 const last = scenes.length - 1;
+const GRID = '(max-width: 700px) 100vw, 46vw';
+// A scene framed differently for a phone held upright has a tall still too; small screens get that one.
+const sets = async (img: ImageMetadata, widths: number[]) => {
+  const [avif, webp] = await Promise.all((['avif', 'webp'] as const).map((format) => getImage({ src: img, format, widths })));
+  return { avif: avif.srcSet.attribute, webp: webp.srcSet.attribute, src: webp.src, width: img.width, height: img.height };
+};
+const tall = Object.fromEntries(await Promise.all(scenes.filter((s) => s.tall && still(s.id) && still(`${s.id}-tall`))
+  .map(async (s) => [s.id, { wide: await sets(still(s.id)!, W), tall: await sets(still(`${s.id}-tall`)!, [480, 720, 1080]) }])));
 ---
 {story.on && (
   <section class="story" aria-labelledby="story-h">
@@ -36,11 +44,19 @@ const last = scenes.length - 1;
     </div>
     <ol class="stills">
       {scenes.map((s, i) => {
-        const img = still(s.id);
+        const img = still(s.id), t = tall[s.id];
         return (
           <li>
             <figure>
-              {img && <Picture src={img} formats={['avif', 'webp']} fallbackFormat="webp" widths={W} sizes="(max-width: 700px) 100vw, 46vw" alt={s.alt} loading="lazy" decoding="async" />}
+              {t ? (
+                <picture>
+                  <source media="(max-width: 700px)" type="image/avif" srcset={t.tall.avif} sizes="100vw" width={t.tall.width} height={t.tall.height} />
+                  <source media="(max-width: 700px)" type="image/webp" srcset={t.tall.webp} sizes="100vw" width={t.tall.width} height={t.tall.height} />
+                  <source type="image/avif" srcset={t.wide.avif} sizes={GRID} />
+                  <source type="image/webp" srcset={t.wide.webp} sizes={GRID} />
+                  <img src={t.wide.src} srcset={t.wide.webp} sizes={GRID} width={t.wide.width} height={t.wide.height} alt={s.alt} loading="lazy" decoding="async" />
+                </picture>
+              ) : img && <Picture src={img} formats={['avif', 'webp']} fallbackFormat="webp" widths={W} sizes={GRID} alt={s.alt} loading="lazy" decoding="async" />}
               <figcaption>{s.cap}{i === last && <a class="go" href="/#plan">Plan your pool</a>}</figcaption>
             </figure>
           </li>

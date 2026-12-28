@@ -2,6 +2,8 @@
 // Renders the Biscuit story's fallback pictures from the real 3D scene, so the stills and the moving version
 // can never drift apart. Run it against `npm run dev` or `npm run preview` after any change to the story.
 //   src/assets/story/<id>.webp     each scene at its still moment, 1600 by 1000, for the fallback grid
+//   src/assets/story/<id>-tall.webp   the same moment as a phone held upright frames it, 1080 by 1350,
+//                                  for small screens, for each scene marked tall in plan.ts
 //   src/assets/story/poster.webp   the opening frame, shown in the stage while three.js loads
 //   src/assets/story/poster-tall.webp   the same frame as a phone held upright sees it
 // With ids, only those scenes are rendered (and the posters only if the first scene is among them).
@@ -43,6 +45,8 @@ const wide = want.map((s) => [s.still, `${s.id}.webp`]);
 const first = want.some((s) => s.id === scenes[0].id);
 if (first) wide.push([0, 'poster.webp']);
 await shoot(1600, 1000, wide);
+const tall = want.filter((s) => s.tall).map((s) => [s.still, `${s.id}-tall.webp`]);
+if (tall.length) await shoot(1080, 1350, tall);
 if (first) await shoot(720, 1560, [[0, 'poster-tall.webp']]);
 await browser.close();
 for (const [name, png] of taken) await sharp(png).webp({ quality: 90 }).toFile(new URL(name, out).pathname.replace(/^\/(\w:)/, '$1'));

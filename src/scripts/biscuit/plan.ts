@@ -1,5 +1,6 @@
 // The Biscuit story: seven scenes on one pinned scroll. from and to are shares of that scroll, 0 to 1.
 // still is the moment each fallback picture is taken from. alt describes the scene for anyone not seeing it.
+// tall: the scene is framed differently for a phone held upright, so it has a tall still for small screens too.
 export const scenes = [
   { id: 'attend', from: 0, to: 0.12, still: 0.07, cap: 'Biscuit, attending.',
     alt: 'Biscuit the dachshund sits at the edge of a small pool while a woman in a straw hat drifts past on a striped air bed.' },
@@ -13,8 +14,8 @@ export const scenes = [
     alt: 'On the deck by the parasol Biscuit shakes himself off in a spray of droplets.' },
   { id: 'fans', from: 0.71, to: 0.86, still: 0.81, cap: 'Word gets around.',
     alt: 'Two children in sun hats, in from the lawn through a gap in the wall, crouch either side of Biscuit to hug him.' },
-  { id: 'seat', from: 0.86, to: 1, still: 0.95, cap: 'She stays in. Best seat there is.',
-    alt: 'The woman rests at the edge of the pool, still in the water, hands folded under her chin, smiling at the children and Biscuit.' },
+  { id: 'seat', from: 0.86, to: 1, still: 0.95, tall: true, cap: 'She stays in. Best seat there is.',
+    alt: 'Still in the water, the woman rests her arms on the near edge of the pool with her chin on her hands, smiling, while across the pool behind her two children hug Biscuit.' },
 ];
 // The moment he meets the water; the camera follows him through the surface just after.
 export const ENTRY = 0.255;
