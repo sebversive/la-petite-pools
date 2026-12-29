@@ -14,7 +14,7 @@ No city, state or region names anywhere.
 - `shrunk`: Honey, we shrunk the pool
 - `party`: We shrank the pool. Kept the party.
 - `summer`: Less pool. Same summer.
-**Under it:** Proper small pools and plunge pools for backyards that were told they were too little.
+**Under it:** Small pools and plunge pools for backyards that were told they were too little.
 **Action:** Plan your pool
 
 **Statement:** A full-size pool takes the yard. A small one leaves room for the table, the oak, the dog and the rest of your Saturday.
