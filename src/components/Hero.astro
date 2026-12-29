@@ -19,12 +19,15 @@ const place = (k: 'wide' | 'tall') => {
   return `--w:${w};--h:${h};--px:${pc(x / w)};--py:${pc(y / h)};--pw:${pc(pw / w)};--ph:${pc(ph / h)};--fx:${pc((x + fx) / w)};--fy:${pc((y + fy) / h)};--fs:${pc((420 * fs) / w)};--ft:${ft}deg;--fk:${(1 / tilt).toFixed(4)};--pt:${(y / w).toFixed(5)}`;
 };
 // The headline from src/site.ts, broken in two on wide screens where the painting leaves room for two lines.
-const h1 = {
-  afternoons: ['Small pools for', 'long afternoons'],
-  shrunk: ['Honey, we shrunk', 'the pool'],
-  party: ['We shrank the pool.', 'Kept the party.'],
-  summer: ['Less pool.', 'Same summer.'],
-}[headline];
+// fit: set smaller, so the longest line stays on the dark water kept behind the lettering at night (words in spec.js).
+// phone: keep the break on phones too, so each sentence starts its own line.
+const heads: Record<keyof typeof headlines, { lines: [string, string]; fit?: number; phone?: boolean }> = {
+  afternoons: { lines: ['Small pools for', 'long afternoons'] },
+  shrunk: { lines: ['Honey, we shrunk', 'the pool'] },
+  party: { lines: ['We shrank the pool.', 'Kept the party.'], fit: 0.86, phone: true },
+  summer: { lines: ['Less pool.', 'Same summer.'] },
+};
+const { lines: h1, fit, phone } = heads[headline];
 if (h1.join(' ') !== headlines[headline]) throw new Error('Hero line breaks do not match the headline in src/site.ts');
 const rules = `.stage{${place('wide')}}@media(max-width:700px){.stage{${place('tall')}}}`;
 ---
@@ -37,7 +40,7 @@ const rules = `.stage{${place('wide')}}@media(max-width:700px){.stage{${place('t
     <div class="water" aria-hidden="true"></div>
     <div class="float" aria-hidden="true"><div><img src={fd} srcset={`${fd2} 320w, ${fd} 640w`} sizes="(max-width: 700px) 37vw, 17vw" alt="" width="420" height="420" /><template data-night><img class="after" src={fn} srcset={`${fn2} 320w, ${fn} 640w`} sizes="(max-width: 700px) 37vw, 17vw" alt="" width="420" height="420" /></template></div></div>
     <div class="copy">
-      <h1>{h1[0]} <br class="wide" />{h1[1]}</h1>
+      <h1 style={fit && `--fit:${fit}`}>{h1[0]} <br class={phone ? undefined : "wide"} />{h1[1]}</h1>
       <p>Custom small pools and plunge pools for backyards that were told they were too little.</p>
       <a class="go" href="/#plan">Plan your pool</a>
     </div>
@@ -66,7 +69,7 @@ const rules = `.stage{${place('wide')}}@media(max-width:700px){.stage{${place('t
      384.4 is the stack in units (padding 58, two lines of 140 at 0.93, gaps 38 and 28); 120px is the line, the button
      and a margin. --pt is where the pool starts, as a share of the painting's width. */
   .copy { --uw: calc(max(100vw, 1180px) / 2000); --u: clamp(calc(0.66 * var(--uw)), calc((100vh - var(--pt) * max(100vw, 1180px) - 120px) / 384.4), var(--uw)); position: absolute; left: var(--px); top: var(--py); width: var(--pw); height: var(--ph); padding: calc(58 * var(--u)) calc(52 * var(--u)) 0; color: var(--ink); transition: color 1.2s; }
-  h1 { font-family: 'Yellowtail Hero', 'Yellowtail', 'Yellowtail Hero fallback'; font-size: calc(140 * var(--u)); line-height: 0.93; margin-left: -0.03em; }
+  h1 { font-family: 'Yellowtail Hero', 'Yellowtail', 'Yellowtail Hero fallback'; font-size: calc(140 * var(--u) * var(--fit, 1)); line-height: 0.93; margin-left: -0.03em; }
   .copy p { max-width: 27em; margin: calc(38 * var(--u)) 0 calc(28 * var(--u)); font-weight: 600; line-height: 1.4; text-wrap: pretty; }
 
   .foot { position: absolute; left: calc(var(--px) - 0.2%); bottom: 0; height: calc(100% - var(--py) - var(--ph) - 2.7%); display: flex; align-items: center; gap: clamp(14px, 1.6vw, 32px); color: var(--ink); transition: color 1.2s; }
@@ -87,7 +90,7 @@ const rules = `.stage{${place('wide')}}@media(max-width:700px){.stage{${place('t
     .stage { width: 100%; }
     .wide { display: none; }
     .copy { --u: calc(100vw / 780); padding: calc(56 * var(--u)) calc(40 * var(--u)) 0; }
-    h1 { font-size: calc(138 * var(--u)); line-height: 0.9; }
+    h1 { font-size: calc(138 * var(--u) * var(--fit, 1)); line-height: 0.9; }
     .copy p { margin: 22px 0 20px; font-size: 16.5px; }
     .foot { display: block; left: 0; right: 0; top: 0; bottom: 0; height: auto; pointer-events: none; }
     .foot button { pointer-events: auto; }

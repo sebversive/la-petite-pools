@@ -11,7 +11,7 @@ Read `docs/COPY.md` and look at `docs/reference/brand-board.jpg` before designin
 ## No locations
 
 No city, state or region names anywhere on the site: headline, copy, alt text, titles, descriptions, page addresses, file names or structured data.
-- The headline is one of four in `src/site.ts` (`headline`): "Small pools for long afternoons" (the default), "Honey, we shrunk the pool", "We shrank the pool. Kept the party." or "Less pool. Same summer." Each has its two-line break in `Hero.astro`.
+- The headline is one of four in `src/site.ts` (`headline`): "Small pools for long afternoons" (the default), "Honey, we shrunk the pool", "We shrank the pool. Kept the party." or "Less pool. Same summer." Each has its two-line break in `Hero.astro` (`heads`), where a long one can also be set smaller (`fit`) to stay on the dark water behind the lettering at night, or keep its break on phones (`phone`). Check a new one against the night painting.
 - The pages are `/plunge-pools/` and `/small-pool-cost/`.
 - `city` and `region` in `src/site.ts` stay empty, and so does each builder's `serviceArea` until Seb confirms it.
 - JSON-LD has no `address` and no `areaServed`.
