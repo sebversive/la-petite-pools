@@ -8,7 +8,7 @@ import { buildWorld } from './world';
 import { makeDog } from './dog';
 import { makeBed, makeHat, makeWoman, BED } from './swimmer';
 import { makeSplash, makeBubbles, makeDrips, makeShake } from './fx';
-import { makeChild } from './child';
+import { makeChild, TALL } from './child';
 import { cameraAt, dogAt, bedAt, womanAt, hatAt, kidsAt, E, RELEASE, smooth, lin } from './story';
 
 export function run(root: HTMLElement) {
@@ -129,7 +129,7 @@ export function run(root: HTMLElement) {
       k.pose(c.pose);
       s.position.set(c.pos.x - 0.12, c.pos.y + 0.006, c.pos.z + 0.04);
       s.rotation.y = c.yaw;
-      s.scale.set(1.05, 1, 0.75);
+      s.scale.set(1.05 * TALL[i ? 'dress' : 'stripes'], 1, 0.75 * TALL[i ? 'dress' : 'stripes']);
     });
 
     // shadows of the moving things: the bed's on the pool floor, Biscuit's on the coping, the deck or the water
@@ -142,7 +142,7 @@ export function run(root: HTMLElement) {
     const overWater = sx > POOL.x0 && sx < POOL.x0 + POOL.w && sz > POOL.z0 && sz < POOL.z0 + POOL.d;
     const inAir = p < ENTRY;
     dogShade.visible = (inAir || out) && !overWater;
-    const onCoping = Math.abs(sx) < 9.1 && Math.abs(sz) < 6.1;
+    const onCoping = Math.abs(sx) < 9 && Math.abs(sz) < 6; // the pool and its 12 in coping
     dogShade.position.set(sx, (onCoping ? 0.5 : 0.45) + 0.006, sz);
     dogShade.rotation.y = d.yaw;
     dogShade.scale.set(p < 0.2 ? 1.9 : out ? 1.7 : 1.6, 1, p < 0.2 ? 0.95 : 0.7);

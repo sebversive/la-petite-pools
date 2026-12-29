@@ -7,7 +7,9 @@ import { taper, limb2, reach, bendAt, P, type Limb } from './rig';
 
 const sphere = (r: number, w = 16, h = 12) => new THREE.SphereGeometry(r, w, h);
 
-// Body measures, in feet: a small child, about two foot nine to the top of the hat, with a big head.
+// Body measures, in model feet: a child two and a half feet to the top of the head, with a big head. Each is drawn
+// larger, to its real height: the one in stripes 3 ft 9 in, the one in the coral dress 4 ft 4 in.
+export const TALL: Record<Kid, number> = { stripes: 3.75 / 2.5, dress: 4.33 / 2.5 };
 export const KID = { hip: 1.2, shoulder: 0.7, shoulderW: 0.22, hipW: 0.11, thigh: 0.58, shin: 0.56, upper: 0.36, fore: 0.33, neck: 0.8, head: 0.26 };
 
 export interface ChildPose {
@@ -25,6 +27,7 @@ export type Kid = 'stripes' | 'dress';
 export function makeChild(paint: THREE.Material, kind: Kid) {
   const skin: Look = { a: kind === 'stripes' ? 'skinB' : 'skinA', tint: 1 };
   const root = new THREE.Group();
+  root.scale.setScalar(TALL[kind]);
   const hips = new THREE.Group();
   root.add(hips);
   const upper = new THREE.Group();
@@ -136,9 +139,9 @@ export function running(phase: number, amount = 1): ChildPose {
 // Standing, arms down, for blending into and out of.
 export const standing = (): ChildPose => running(0, 0);
 
-// Crouched on its heels, knees up and apart, leaning in a little. hands: where the hands go, in the upper
+// Crouched low on its heels, knees up and apart, leaning in over a dog 9 in at the shoulder. hands: where the hands go, in the upper
 // body's space; the elbows bow out and up, over and round whatever they hold.
-export const CROUCH = { hipY: 0.5, lean: 0.15 };
+export const CROUCH = { hipY: 0.26, lean: 0.25 };
 export function crouched(hands: [THREE.Vector3, THREE.Vector3]): ChildPose {
   const { hipY, lean } = CROUCH;
   const legs = [-1, 1].map((s) => leg(s, P(0.04, -hipY + 0.06, s * 0.2), P(0.55, 0.8, s * 0.9)));

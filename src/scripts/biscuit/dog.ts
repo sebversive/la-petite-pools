@@ -26,8 +26,12 @@ export interface DogPose {
   shake?: number;       // 0 still, 1 shaking himself dry
 }
 
+// He is modeled 2 ft 3.7 in nose to tail tip and 8.5 in at the shoulder, and drawn 1.08 times that: about 2 ft 6 in and 9 in.
+export const SIZE = 1.08;
+
 export function makeDog(paint: THREE.Material, ink: THREE.Material) {
   const root = new THREE.Group();
+  root.scale.setScalar(SIZE);
   const hip = new THREE.Group();
   root.add(hip);
   const meshes: THREE.Mesh[] = [];

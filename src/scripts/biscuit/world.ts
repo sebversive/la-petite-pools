@@ -10,11 +10,11 @@ const { x0, z0, w: PW, d: PD, deep: DEEP } = POOL;
 const X1 = x0 + PW, Z1 = z0 + PD;
 export const DECK = 0.45;      // the sun deck, level with the foot of the coping; the water sits just under half a foot below
 export const LAWN = -1.05;     // the lawn: the coping stands a seat's height, about 18 inches, above it
-const COP = 1.1;               // coping width
+const COP = 1;                 // coping width: 12 in
 export const PARASOL = new THREE.Vector3(11.6, DECK, 1.2);
 export const WALL_Z = -13;     // the fence, north
 export const GAP = [10.5, 13]; // the gate the children come through
-const YARD = { w: -17, e: 17.5, s: 20, top: 5.2 }; // inside of the fence, west, east and south; the height of its top
+const YARD = { w: -17, e: 17.5, s: 20, top: 4.95 }; // inside of the fence, west, east and south; the height of its top, 6 ft above the lawn
 const EAST = X1 + COP, DECK_S = 14; // the deck runs from the coping to the east fence, and south to here
 
 const flat = (w: number, d: number, sx = 1, sz = 1) => new THREE.PlaneGeometry(w, d, sx, sz).rotateX(-Math.PI / 2);
@@ -229,11 +229,11 @@ function lounger(): THREE.BufferGeometry[] {
   const x = 13.4, z = 4.4, y = DECK;
   const cushion = { a: 'white', b: 'parasol', kind: 1, stripe: (p: THREE.Vector3) => p.z / 0.42 } as Look;
   const steel = { a: 'navy' } as Look;
-  out.push(piece(new Rounded(4.2, 0.28, 2, 2, 0.1), cushion, x - 0.7, y + 1.05, z));
+  out.push(piece(new Rounded(4.4, 0.28, 2, 2, 0.1), cushion, x - 0.8, y + 1.05, z)); // with the back, 6 ft 6 in end to end
   out.push(piece(new Rounded(2.1, 0.28, 2, 2, 0.1), cushion, x + 2.05, y + 1.65, z, 0, 0, 0.75));
-  for (const [lx, lz] of [[-2.6, -0.85], [-2.6, 0.85], [1.4, -0.85], [1.4, 0.85]]) out.push(piece(new THREE.CylinderGeometry(0.05, 0.05, 0.95, 6), steel, x + lx, y + 0.47, z + lz));
-  out.push(piece(new THREE.BoxGeometry(4.4, 0.08, 0.08), steel, x - 0.6, y + 0.9, z - 0.95));
-  out.push(piece(new THREE.BoxGeometry(4.4, 0.08, 0.08), steel, x - 0.6, y + 0.9, z + 0.95));
+  for (const [lx, lz] of [[-2.8, -0.85], [-2.8, 0.85], [1.4, -0.85], [1.4, 0.85]]) out.push(piece(new THREE.CylinderGeometry(0.05, 0.05, 0.95, 6), steel, x + lx, y + 0.47, z + lz));
+  out.push(piece(new THREE.BoxGeometry(4.6, 0.08, 0.08), steel, x - 0.7, y + 0.9, z - 0.95));
+  out.push(piece(new THREE.BoxGeometry(4.6, 0.08, 0.08), steel, x - 0.7, y + 0.9, z + 0.95));
   // a small table with the lemonade
   const tx = 15.6, tz = 6.6;
   out.push(piece(new THREE.CylinderGeometry(0.6, 0.7, 0.1, 18), steel, tx, y + 0.05, tz));

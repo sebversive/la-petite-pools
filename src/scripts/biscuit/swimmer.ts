@@ -7,7 +7,10 @@ import { taper, limb2, reach, P, type Limb } from './rig';
 const skin: Look = { a: 'skinC', tint: 1 };
 const sphere = (r: number, w = 18, h = 12) => new THREE.SphereGeometry(r, w, h);
 const capsule = (r: number, len: number) => new THREE.CapsuleGeometry(r, len, 6, 12);
-export const BED = { w: 2.1, l: 6, top: 0.19 };
+export const BED = { w: 2.5, l: 6, top: 0.19 };   // about 6 ft by 2 ft 6 in
+// She is modeled 4 ft 10.5 in crown to sole and drawn 1.11 times that: 5 ft 5 in. Her own space (NECK, HAT_ON,
+// her shoulders and arm lengths in the story) is in model feet; the story multiplies by SIZE where it meets the world.
+export const SIZE = 1.11;
 
 export function makeBed(paint: THREE.Material) {
   const s = new THREE.Shape();
@@ -50,6 +53,7 @@ export interface WomanPose {
 
 export function makeWoman(paint: THREE.Material) {
   const root = new THREE.Group();
+  root.scale.setScalar(SIZE);
   // torso turned on a lathe along her length: hips, waist, chest, shoulders; the suit up to the neckline
   const prof = (pts: [number, number][]) => {
     const g = new THREE.LatheGeometry(pts.map(([x, r]) => new THREE.Vector2(r, x)), 24);
