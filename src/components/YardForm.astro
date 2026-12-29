@@ -10,7 +10,7 @@ import { sizes, addOns } from '../site';
     <div class="fields">
       <p><label for="f-name">Name</label><input id="f-name" name="name" autocomplete="name" required /></p>
       <p><label for="f-email">Email</label><input id="f-email" name="email" type="email" autocomplete="email" required /></p>
-      <p><label for="f-phone">Phone</label><input id="f-phone" name="phone" type="tel" autocomplete="tel" /></p>
+      <p><label for="f-phone">Phone number</label><input id="f-phone" name="phone" type="tel" autocomplete="tel" pattern="(\+?1[ .\-]?)?\(?[0-9]{3}\)?[ .\-]?[0-9]{3}[ .\-]?[0-9]{4}" title="Ten digits, area code first" required /><span class="err">Please enter a phone number with area code. We call to book the site visit.</span></p>
       <p><label for="f-zip">ZIP</label><input id="f-zip" name="zip" inputmode="numeric" autocomplete="postal-code" pattern="[0-9]{5}(-[0-9]{4})?" title="Five digits" required /></p>
       <p><label for="f-size">Size</label>
         <select id="f-size" name="size">
@@ -53,6 +53,11 @@ import { sizes, addOns } from '../site';
   option { background: var(--panel); color: var(--text); }
   textarea { resize: vertical; line-height: 1.5; }
   ::placeholder { color: inherit; opacity: 0.62; }
+  /* A field left wrong, once the visitor has been at it or pressed send: a heavier underline (a shadow, so nothing moves)
+     and, for the phone, a plain message under it. The browser's own message still names the problem on send. */
+  .fields input:user-invalid { box-shadow: 0 1px 0 currentColor; }
+  .err { display: none; margin-top: 8px; font-size: clamp(14px, 0.3vw + 11.6px, 17px); font-style: italic; font-weight: 600; line-height: 1.35; }
+  input:user-invalid + .err { display: block; }
   form :focus-visible { outline-color: var(--lemon); }
   :global(.night) form :focus-visible { outline-color: var(--navy); }
   .go:hover { background: var(--text); color: var(--panel); }
