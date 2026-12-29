@@ -7,14 +7,14 @@ No city, state or region names anywhere.
 ## Home
 
 **Title tag:** Small Pools and Plunge Pools | La Petite Pools
-**Description:** La Petite builds custom small pools, plunge pools and cocktail pools for backyards that were told they were too little. See three sizes drawn to scale.
+**Description:** La Petite builds small pools, plunge pools and cocktail pools for backyards that were told they were too little. See three sizes drawn to scale.
 
 **H1:** one of four, chosen by `headline` in `src/site.ts`. Run `npm run fonts` after changing any of them.
 - `afternoons` (the default): Small pools for long afternoons
 - `shrunk`: Honey, we shrunk the pool
 - `party`: We shrank the pool. Kept the party.
 - `summer`: Less pool. Same summer.
-**Under it:** Custom small pools and plunge pools for backyards that were told they were too little.
+**Under it:** Proper small pools and plunge pools for backyards that were told they were too little.
 **Action:** Plan your pool
 
 **Statement:** A full-size pool takes the yard. A small one leaves room for the table, the oak, the dog and the rest of your Saturday.
