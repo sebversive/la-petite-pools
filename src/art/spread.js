@@ -22,7 +22,7 @@ const hat = (c) => ell(0, 0, 74, 24, c.straw) + `<path d="M-74 0A74 24 0 0 0 74 
 const plate = (c) => ell(0, 0, 27, 8, c.creamShade) + ell(0, -1.5, 27, 8, c.white) + ell(0, -1.5, 18, 5, c.aqua);
 
 // Dachshund from straight above, walking, nose along +x. About 150 long at scale 1.
-const dachshund = (c) => [
+export const dachshund = (c) => [
   // paws mid-stride: near front forward, far front back, and the hind pair the other way round
   limb([[26, -10, 8], [38, -20, 7]], c.dogShade), limb([[22, 10, 8], [14, 21, 7]], c.dogShade),
   limb([[-28, -10, 8], [-36, -20, 7]], c.dogShade), limb([[-24, 10, 8], [-16, 21, 7]], c.dogShade),
