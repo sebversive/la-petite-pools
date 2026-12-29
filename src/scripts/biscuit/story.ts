@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { ENTRY, SURFACE } from './plan';
 import type { DogPose } from './dog';
-import { NECK, HAT_ON, SIZE as WS, type WomanPose } from './swimmer';
+import { NECK, HAT_ON, HAT_FACE, BRIM, SIZE as WS, type WomanPose } from './swimmer';
 import { bendAt } from './rig';
 import { running, crouched, blendChild, CROUCH, TALL, type ChildPose } from './child';
 import { groundAt } from './world';
@@ -106,7 +106,8 @@ export const cameraAt = (p: number, aspect = 16 / 9) => onTrack(track, p, aspect
 export const B0 = V(-2.2, 0.5, 5.62);         // where he sits, on the south coping
 export const E = V(-1.9, 0, 3.35);            // where he goes in
 const NORTH = Math.PI / 2;
-const sit: DogPose = { x: 0, y: 0, z: 0, yaw: NORTH, pitch: 0.34, hipY: 0.2, front: -0.34, rear: 0.95, paddle: 0, head: -0.4, ears: 0, tail: -0.25, wag: 0.45, eyes: 0, crouch: 0 };
+// sitting: fitted so his rump and all four paws rest on what he sits on
+const sit: DogPose = { x: 0, y: 0, z: 0, yaw: NORTH, pitch: 0.321, hipY: 0.177, front: -0.545, rear: 1.196, paddle: 0, head: -0.4, ears: 0, tail: -0.25, wag: 0.45, eyes: 0, crouch: 0 };
 const crouch: DogPose = { ...sit, pitch: -0.14, hipY: 0.5, front: 0.3, rear: -0.15, head: 0.22, ears: 0.1, tail: 0.55, wag: 0.25, crouch: 1 };
 const blend = (a: DogPose, b: DogPose, u: number): DogPose => {
   const o = { ...a };
@@ -238,7 +239,7 @@ const KIDS = [
     hands: [V(12.22, 0.98, -10.2), V(12.08, 1.12, -10.5)], look: 0.6 },
   // in the coral dress: on his west side, an arm over his shoulders, a hand on his chest
   { size: TALL.dress, route: [V(13.2, 0, -30), V(11.15, 0, -14.8), V(11.2, 0, -13.2), V(10.89, 0, -10.59)], face: -0.27, go: 0.712, at: 0.794,
-    hands: [V(11.78, 1.16, -10.45), V(11.62, 0.98, -10.12)], look: -0.85 },
+    hands: [V(11.78, 1.16, -10.45), V(11.62, 0.98, -10.12)], look: -0.85, hipY: 0.345 },
 ];
 const STRIDE = (Math.PI * 2) / 2.3;            // radians of stride per foot covered, for a child of model size; a taller one's stride is longer
 export function kidsAt(p: number, t: number): Child[] {
@@ -251,7 +252,8 @@ export function kidsAt(p: number, t: number): Child[] {
     const run = running((a.dist * STRIDE) / k.size, 1 - smooth(k.at - 0.016, k.at - 0.002, p));
     if (p < k.at - 0.004) return { on: p > 0.7, pos, yaw, pose: run };
     // down on their heels, arms round him; hands are worked out in each child's own upper-body space
-    const hug = crouched([0, 1].map((j) => toKid(pos, k.face, k.size, k.hands[j].clone().add(V(0, 0.025 * Math.sin(t * 1.6 + i * 2), 0)))) as [THREE.Vector3, THREE.Vector3]);
+    const hipY = k.hipY ?? CROUCH.hipY;
+    const hug = crouched([0, 1].map((j) => toKid(pos, k.face, k.size, k.hands[j].clone().add(V(0, 0.025 * Math.sin(t * 1.6 + i * 2), 0)), hipY)) as [THREE.Vector3, THREE.Vector3], hipY);
     hug.look = k.look + 0.08 * Math.sin(t * 0.9 + i);
     hug.tilt = 0.14 * (i ? 1 : -1);
     hug.mouth = 0.75 + 0.2 * Math.sin(t * 7 + i * 3);
@@ -259,9 +261,9 @@ export function kidsAt(p: number, t: number): Child[] {
   });
 }
 // A world point in a crouched child's upper-body space: standing at pos, facing yaw, drawn size times the model, hips down, leaning in.
-function toKid(pos: THREE.Vector3, yaw: number, size: number, world: THREE.Vector3) {
+function toKid(pos: THREE.Vector3, yaw: number, size: number, world: THREE.Vector3, hipY = CROUCH.hipY) {
   const m = new THREE.Matrix4().compose(pos, new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), yaw), V(size, size, size))
-    .multiply(new THREE.Matrix4().makeTranslation(0, CROUCH.hipY, 0)).multiply(new THREE.Matrix4().makeRotationZ(-CROUCH.lean));
+    .multiply(new THREE.Matrix4().makeTranslation(0, hipY, 0)).multiply(new THREE.Matrix4().makeRotationZ(-CROUCH.lean));
   return world.clone().applyMatrix4(m.invert());
 }
 
@@ -271,9 +273,9 @@ export function bedAt(p: number, t: number, idle = true) {
   const drift = lin(0, 0.33, p);
   const pos = V(mix(3.4, -1.2, drift), 0.04, mix(0.9, 1.6, drift));
   pos.z += 0.25 * smooth(RELEASE, 0.4, p);
-  // once she is off, the empty bed drifts away to the north-west corner
-  const away = smooth(0.4, 0.5, p);
-  pos.x += -2.2 * away; pos.z += -4.2 * away;
+  // once she is off, the empty bed drifts away to the north-west corner: west first, so it passes neither the hat on
+  // the water nor her as she comes up, then north
+  pos.x += -3.6 * smooth(0.38, 0.44, p); pos.z += -4.2 * smooth(0.42, 0.5, p);
   const yaw = mix(0.26, 0.1, drift);
   let roll = -0.55 * smooth(0.3, 0.345, p);
   roll = mix(roll, 0.12, smooth(RELEASE, 0.385, p));
@@ -284,11 +286,13 @@ export function bedAt(p: number, t: number, idle = true) {
 export const bedMatrix = (b: ReturnType<typeof bedAt>, m = new THREE.Matrix4()) =>
   m.compose(b.pos, new THREE.Quaternion().setFromEuler(new THREE.Euler(b.roll, b.yaw, b.pitch, 'YXZ')), V(1, 1, 1));
 
-// Where she lies on the bed, and how far she has slid: 0 on it, 1 off the north side at the waterline.
+// Where she lies on the bed, and how far she has slid: 0 on it, 1 off the north side at the waterline. She slides
+// across the top, rolls as she comes to the edge (lifted as she turns, so her lower side never sinks into the bed),
+// and drops only once she is past the edge: nothing of her passes through it.
 function onBed(slide: number) {
-  const u = slide * slide;
-  const m = new THREE.Matrix4().makeTranslation(0.4, 0.19 - Math.max(0, (slide - 0.55) / 0.45) * 0.55, -1.6 * u);
-  return m.multiply(new THREE.Matrix4().makeRotationX(-1.25 * u)).multiply(new THREE.Matrix4().makeRotationZ(0.1));
+  const across = smooth(0, 0.75, slide), roll = smooth(0.35, 1, slide), drop = smooth(0.75, 1, slide);
+  const m = new THREE.Matrix4().makeTranslation(0.4, 0.19 + 0.3 * Math.sin(1.25 * roll) * (1 - drop) - 0.55 * drop, -1.6 * across);
+  return m.multiply(new THREE.Matrix4().makeRotationX(-1.25 * roll)).multiply(new THREE.Matrix4().makeRotationZ(0.1));
 }
 const upright = (face: THREE.Vector3) => {
   const y = new THREE.Vector3(0, 1, 0), f = face.clone().normalize();
@@ -299,21 +303,38 @@ export interface Woman extends WomanPose { pos: THREE.Vector3; q: THREE.Quaterni
 // Her arms, in her own space when upright (x up, y the way she faces, z her left): shoulders, and treading water.
 // Her space is in model feet: WS times larger in the world.
 const SHOULDER_L = V(1.05, 0.22, 0.33), SHOULDER_R = V(1.05, 0.22, -0.33);
-const arm = (sh: THREE.Vector3, hand: THREE.Vector3, bend: THREE.Vector3): [THREE.Vector3, THREE.Vector3] => [bendAt(sh, hand, 0.78, 0.7, bend), hand];
-const treading = (t: number): [THREE.Vector3, THREE.Vector3][] => [
-  arm(SHOULDER_L, V(0.8, 0.62 + 0.12 * Math.sin(t * 3), 0.62), V(-0.4, -0.2, 1)),
-  arm(SHOULDER_R, V(0.8, 0.62 + 0.12 * Math.sin(t * 3 + 1.4), -0.62), V(-0.4, -0.2, -1)),
+const arm = (sh: THREE.Vector3, hand: THREE.Vector3, bend: THREE.Vector3): [THREE.Vector3, THREE.Vector3] => [bendAt(sh, hand, 0.78, 0.7, bend), hand.clone()];
+// low: 1 keeps the hands a little deeper, under the brim of a hat floating in front of her.
+const treading = (t: number, low = 0): [THREE.Vector3, THREE.Vector3][] => [
+  arm(SHOULDER_L, V(0.8 - 0.2 * low, 0.62 + 0.12 * Math.sin(t * 3), 0.62), V(-0.4, -0.2, 1)),
+  arm(SHOULDER_R, V(0.8 - 0.2 * low, 0.62 + 0.12 * Math.sin(t * 3 + 1.4), -0.62), V(-0.4, -0.2, -1)),
 ];
 const toLocal = (w: { pos: THREE.Vector3; q: THREE.Quaternion }, world: THREE.Vector3) => world.clone().sub(w.pos).applyQuaternion(w.q.clone().invert()).divideScalar(WS);
 
+// Asleep on the bed (her own space): her left hand tucked behind her head on the pillow, elbow out; her right arm
+// along the bed and over its side, fingers trailing in the water. Wrist targets; the elbows fall where the arm's
+// lengths put them, bowed toward the given side.
+export const FLOAT_ARMS: [THREE.Vector3, THREE.Vector3, THREE.Vector3][] = [
+  [SHOULDER_L, V(1.66, 0.1, 0.3), V(0.1, 0.35, 1)],
+  [SHOULDER_R, V(0.95, -0.35, -1.75), V(0, 1, 0.3)],
+];
+// The pose an arm has from its two angles, elbow straight, as elbow and wrist points: so a reach can blend into it.
+const fromAngles = (sh: THREE.Vector3, a: [number, number]): [THREE.Vector3, THREE.Vector3] => {
+  const d = V(-1, 0, 0).applyEuler(new THREE.Euler(0, a[1], a[0]));
+  return [sh.clone().addScaledVector(d, 0.78), sh.clone().addScaledVector(d, 1.48)];
+};
 export function womanAt(p: number, t: number): Woman {
   const slide = smooth(0.33, RELEASE, p);
-  const out: Woman = { pos: new THREE.Vector3(), q: new THREE.Quaternion(), arms: [[2.7, 0.35], [0.35, -0.95]], legs: [[0, 0.06], [-0.12, -0.04]], mouth: 0.15, under: 0 };
+  const out: Woman = { pos: new THREE.Vector3(), q: new THREE.Quaternion(), arms: [[3.4, 0.5], [1.6, -0.6]], legs: [[-0.03, 0.06], [-0.12, -0.04]], mouth: 0.15, under: 0 };
   if (p < RELEASE) {
     const m = bedMatrix(bedAt(p, t)).multiply(onBed(slide));
     m.decompose(out.pos, out.q, new THREE.Vector3());
-    // reaching out as she goes
-    out.arms = [[mix(2.7, 2.2, slide), mix(0.35, 0.9, slide)], [mix(0.35, 1.6, slide), mix(-0.95, -0.6, slide)]];
+    // reaching out as she goes: from the sleeping arms to the ones she flings out, once she is mostly off the bed
+    const fling = smooth(0.72, 1, slide);
+    out.reach = FLOAT_ARMS.map(([sh, wrist, bow], i) => {
+      const [e0, h0] = arm(sh, wrist, bow), [e1, h1] = fromAngles(sh, out.arms[i]);
+      return [e0.lerp(e1, fling), h0.lerp(h1, fling)];
+    });
     out.mouth = mix(0.15, 0.5, slide);
     return out;
   }
@@ -330,7 +351,7 @@ export function womanAt(p: number, t: number): Woman {
   const qm = q0.clone().slerp(qu, 0.75);
   out.q.copy(q0).slerp(qm, down).slerp(qu, rise);
   const flail = (1 - rise) * down, wob = Math.sin(t * 4) * 0.22 * flail, wob2 = Math.sin(t * 4 + 2) * 0.22 * flail;
-  const slid: [number, number][] = [[2.2, 0.9], [1.6, -0.6]], whoa: [number, number][] = [[0.35 + wob, 2.0 + wob], [0.35 + wob2, -2.0 + wob2]];
+  const slid: [number, number][] = [[3.4, 0.5], [1.6, -0.6]], whoa: [number, number][] = [[0.35 + wob, 2.0 + wob], [0.35 + wob2, -2.0 + wob2]];
   const tread: [number, number][] = [[1.4, 0.9], [1.4, -0.9]];
   out.arms = slid.map((a, i) => [mix(mix(a[0], whoa[i][0], down), tread[i][0], rise), mix(mix(a[1], whoa[i][1], down), tread[i][1], rise)]) as [number, number][];
   out.legs = [[-1.0 * down + Math.sin(t * 5) * 0.22 * flail, 0.18], [-0.8 * down + Math.sin(t * 5 + 2) * 0.22 * flail, -0.18]];
@@ -340,18 +361,31 @@ export function womanAt(p: number, t: number): Woman {
 
   // Scene 4: she comes up behind him, laughing, swims to her hat, puts it back on and turns to us.
   const hat0 = hatFloat(GRAB, 0);
-  const T0 = V(-0.35, -0.95, 0.05), T1 = V(hat0.x + 0.85, -0.95, hat0.z - 0.15); // standing on the floor, in to her chest
+  // standing on the floor, in to her chest; at the hat she stops an arm's length off, so the brim clears her
+  const T0 = V(-0.35, -0.95, 0.05), T1 = V(hat0.x + 1.32, -0.95, hat0.z - 0.15);
   const up = smooth(SURFACE, 0.465, p), go = smooth(0.465, GRAB, p);
   out.pos.copy(top).lerp(T0, up).lerp(T1, go);
+  out.pos.x += 0.3 * Math.sin(Math.PI * go);    // round the hat's brim, not through it
   out.pos.y += Math.sin(t * 1.7) * 0.05 * (1 - up) + Math.sin(t * 2.3) * 0.035 * up;
   const toHat = hat0.clone().sub(out.pos).setY(0).normalize();
   out.q.copy(qu).slerp(upright(toHat), up).slerp(upright(LENS), smooth(GRAB + 0.006, ON + 0.004, p));
-  out.reach = treading(t);
+  out.reach = treading(t, smooth(0.455, 0.475, p) * (1 - smooth(ON, ON + 0.01, p)));
   if (p > GRAB - 0.012 && p < ON + 0.008) {
-    // the right hand goes out to the hat and carries it up to her head
-    const h = hatAt(p, t, out).pos;
-    const hand = toLocal(out, h.add(V(0, -0.06, 0)));
-    const r = arm(SHOULDER_R, hand, V(-0.6, 0, -1));
+    // the right hand goes out to the hat, slips its fingers under the near edge of the brim and carries it up to her
+    // head. The hand runs on along the forearm, so the wrist is set where the fingertips come to rest under the brim.
+    const h = hatAt(p, t, out), hq = h.q.clone().invert(), bow = V(-0.6, 0, -1);
+    const inHer = (v: THREE.Vector3) => toLocal(out, v.clone().applyQuaternion(h.q).add(h.pos));
+    // the grip slides round the brim as the hat goes up, to her right side by the time it is on
+    const right = V(0, 0.45, -0.9).applyQuaternion(out.q).applyQuaternion(hq).setY(0).normalize();
+    const grip = RIM.clone().normalize().lerp(right, smooth(0.2, 0.9, smooth(GRAB, ON, p))).setY(0).normalize().multiplyScalar(0.9);
+    // aim the fingertips just under the brim, inside its edge, and move the wrist until the rig puts them there
+    const want = grip.clone().multiplyScalar(0.8 / 0.9).setY(-BRIM - TIP), w = grip.clone().setY(-0.15);
+    const inHat = (v: THREE.Vector3) => v.clone().multiplyScalar(WS).applyQuaternion(out.q).add(out.pos).sub(h.pos).applyQuaternion(hq);
+    let r = arm(SHOULDER_R, inHer(w), bow);
+    for (let k = 0; k < 6; k++) {
+      w.add(want.clone().sub(inHat(fingertip(SHOULDER_R, r[0], r[1]))));
+      r = arm(SHOULDER_R, inHer(w), bow);
+    }
     const u = smooth(GRAB - 0.012, GRAB - 0.002, p) * (1 - smooth(ON, ON + 0.008, p));
     out.reach[1] = [out.reach[1][0].lerp(r[0], u), out.reach[1][1].lerp(r[1], u)];
   }
@@ -376,7 +410,7 @@ export function womanAt(p: number, t: number): Woman {
   out.q.copy(upright(SOUTH)).multiply(new THREE.Quaternion().setFromAxisAngle(V(0, 0, 1), 0.36 * r));
   // elbows forward on the coping, an upper arm's length in front of each shoulder; forearms up and in to meet
   // under her chin, so seen from in front they make a V
-  const chin = V(1.39, 0.35, 0).multiplyScalar(WS).applyQuaternion(out.q).add(out.pos).add(V(0, -0.06, 0.07));
+  const chin = V(1.39, 0.35, 0).multiplyScalar(WS).applyQuaternion(out.q).add(out.pos).add(V(0, -0.075, 0.07));
   const rest = [SHOULDER_L, SHOULDER_R].map((sh): [THREE.Vector3, THREE.Vector3] => {
     const s = sh.clone().multiplyScalar(WS).applyQuaternion(out.q).add(out.pos), side = Math.sign(s.x - out.pos.x), up = 0.78 * WS;
     const dy = 0.57 - s.y, dz = Math.sqrt(Math.max(0, up * up - 0.03 * 0.03 - dy * dy));
@@ -398,14 +432,59 @@ const LOOK7 = -0.35;                           // her head turned a little to he
 
 // Scene 4 timing for the hat: she reaches it at GRAB and has it back on her head by ON.
 const GRAB = 0.49, ON = 0.515;
+// Where her hand holds the hat, in the hat's own space: the wrist just past the brim's edge on her side, the hand
+// reaching in under it. Her side: the way she stands from it at GRAB (T1 in womanAt).
+const RIM = (() => {
+  const toHer = V(1.32, 0, -0.15).normalize().applyQuaternion(new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0.4 + GRAB, 0)).invert());
+  return toHer.multiplyScalar(0.9);
+})();
+const TIP = 0.013;                             // her fingertip's thickness, in feet
+// Where the rig puts her fingertips for an arm posed by reach() from shoulder sh to elbow e and wrist h (her space):
+// the same turns reach() makes, then the hand's end in the forearm's own space (swimmer.ts).
+const ALONG = V(-1, 0, 0), TIP_AT = V(-0.87, 0.075, 0);
+function fingertip(sh: THREE.Vector3, e: THREE.Vector3, h: THREE.Vector3) {
+  const q1 = new THREE.Quaternion().setFromUnitVectors(ALONG, e.clone().sub(sh).normalize());
+  const q2 = new THREE.Quaternion().setFromUnitVectors(ALONG, h.clone().sub(e).applyQuaternion(q1.clone().invert()).normalize());
+  return TIP_AT.clone().applyQuaternion(q1.multiply(q2)).add(e);
+}
 const LENS = V(-0.15, 0, 1).normalize();       // the way she faces once the hat is back on: toward us
-// The hat on the water: it stays where it fell and drifts toward us until she takes it.
+// The hat on the water: it rides on her face as she slides off the bed, comes off as her face reaches the water, and
+// stays on the surface where she goes in, lying flat, then drifts toward us until she takes it.
+// hatOff(): her face meets the water; hatOff(1): her face is a hand's depth under it and the hat is left behind.
+const offs: number[] = [];
+function hatOff(n = 0) {
+  if (offs[n]) return offs[n];
+  let a = 0.33, b = RELEASE;
+  for (let i = 0; i < 24; i++) { const m = (a + b) / 2; if (hatOnFace(womanAt(m, 0)).pos.y > (n ? -0.3 : 0.06)) a = m; else b = m; }
+  return (offs[n] = a);
+}
+// It waits by the place she went in, north of the bed, while the bed drifts west out of the way, then floats round
+// the bed's old place and south of her as she comes up, to where she takes it (TAKE, the spot of the approved
+// scene 4), and waits there for her.
+const TAKE = V(-1.03, 0, 1.35);
 function hatFloat(p: number, t: number) {
-  const w0 = womanAt(0.33, 0);
-  const f0 = new THREE.Matrix4().compose(w0.pos, w0.q, V(WS, WS, WS)).multiply(new THREE.Matrix4().makeTranslation(1.62, 0.6, 0));
-  const p0 = new THREE.Vector3().setFromMatrixPosition(f0);
-  const d = lin(0.33, GRAB, p);
-  return V(p0.x - 1.9 * d, -0.004 + 0.015 * Math.sin(t * 1.5), p0.z + 0.35 * d);
+  const o = hatOff(1), a = hatOffFace(womanAt(o, 0), 1).pos.setY(0), w = smooth(o, 0.41, p), u = smooth(0.41, 0.47, p);
+  a.add(V(0.3 * w, 0, -0.2 * w));
+  const c = V(1.4, 0, 2.8), v = a.multiplyScalar((1 - u) * (1 - u)).addScaledVector(c, 2 * u * (1 - u)).addScaledVector(TAKE, u * u);
+  return v.setY(-0.004 + 0.015 * Math.sin(t * 1.5));
+}
+// The hat over her face while she sleeps: fixed to her head (HAT_FACE in swimmer.ts), so it rises and falls with
+// her and the bed and always touches her face.
+function hatOnFace(w: Woman) {
+  const m = new THREE.Matrix4().compose(w.pos, w.q, V(WS, WS, WS))
+    .multiply(new THREE.Matrix4().makeTranslation(NECK.x, NECK.y, NECK.z))
+    .multiply(new THREE.Matrix4().makeRotationX(w.look ?? 0))
+    .multiply(new THREE.Matrix4().compose(HAT_FACE.pos, HAT_FACE.q, V(1, 1, 1)));
+  const pos = new THREE.Vector3(), q = new THREE.Quaternion();
+  m.decompose(pos, q, new THREE.Vector3());
+  return { pos, q };
+}
+// The hat as it comes off her face, laid a share of the way flat (0 to 1): pushed off the way it faces, away from her,
+// as it lies down, so the crown never swings back over her.
+function hatOffFace(w: Woman, lay: number) {
+  const h = hatOnFace(w), n = V(0, 1, 0).applyQuaternion(h.q).setY(0).normalize();
+  h.pos.addScaledVector(n, 0.75 * lay);
+  return h;
 }
 // The hat on her head, from her pose: on her neck, the head turned, then the hat's own seat and tilt.
 function hatOnHead(w: Woman) {
@@ -419,26 +498,30 @@ function hatOnHead(w: Woman) {
   return { pos, q };
 }
 
+// How much the hat shades her: all of it while it lies over her face, none once it is off on the water.
+export const hatShade = (p: number) => (p < GRAB ? 1 - smooth(hatOff(), hatOff(1), p) : 0);
 export function hatAt(p: number, t: number, woman: Woman) {
   if (p > GRAB) {
-    // lifted out of the water in an arc and set back on her head
+    // lifted up off the water in front of her, carried level over her head, just clear of it, and set down on it,
+    // so it never passes through her and stays in her hand's reach
     const on = hatOnHead(woman);
     if (p >= ON) return on;
-    const u = smooth(GRAB, ON, p);
-    const from = hatFloat(GRAB, t);
-    const pos = from.clone().lerp(on.pos, u);
-    pos.y += 0.35 * Math.sin(Math.PI * u);
-    const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0.4 + GRAB, 0)).slerp(on.q, u);
+    const u = smooth(GRAB, ON, p), from = hatFloat(GRAB, t), high = on.pos.y + 0.3;
+    const over = smooth(0.22, 0.62, u), y = mix(mix(from.y, high, smooth(0, 0.25, u)), on.pos.y, smooth(0.62, 0.92, u));
+    const pos = V(mix(from.x, on.pos.x, over), y, mix(from.z, on.pos.z, over));
+    const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0.4 + GRAB, 0)).slerp(on.q, smooth(0.6, 0.95, u));
     return { pos, q };
   }
-  const face = new THREE.Matrix4().compose(woman.pos, woman.q, V(WS, WS, WS)).multiply(new THREE.Matrix4().makeTranslation(1.62, 0.6, 0)).multiply(new THREE.Matrix4().makeRotationZ(-0.12));
-  const pos = new THREE.Vector3(), q = new THREE.Quaternion();
-  face.decompose(pos, q, new THREE.Vector3());
-  // From the moment she starts to go, the hat stays on the water where it was, and drifts.
-  const lift = smooth(0.33, 0.35, p);
-  if (lift > 0) {
-    pos.lerp(hatFloat(p, t), lift);
-    q.slerp(new THREE.Quaternion().setFromEuler(new THREE.Euler(0.03 * Math.sin(t * 1.2), 0.4 + p, 0.03 * Math.cos(t * 1.4))), lift);
+  // On her face until it meets the water. Then it stays on the surface and her face goes on down under it: carried
+  // along over her face, laying itself flat, until she is a hand's depth down, then left where she went in.
+  const o = hatOff(), o1 = hatOff(1), lay = smooth(o, o1, p);
+  const { pos, q } = hatOffFace(p < o1 ? woman : womanAt(o1, t), lay);
+  const flat = new THREE.Quaternion().setFromEuler(new THREE.Euler(0.03 * Math.sin(t * 1.2), 0.4 + p, 0.03 * Math.cos(t * 1.4)));
+  if (p > o) {
+    const y = -0.004 + 0.015 * Math.sin(t * 1.5);
+    pos.y = Math.max(pos.y, mix(pos.y, y, lay), y);
+    q.slerp(flat, lay);
+    pos.lerp(hatFloat(p, t), smooth(o1, o1 + 0.01, p));
   }
   return { pos, q };
 }

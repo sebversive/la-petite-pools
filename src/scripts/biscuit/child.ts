@@ -87,7 +87,8 @@ export function makeChild(paint: THREE.Material, kind: Kid) {
   const arms: Limb[] = [], legs: Limb[] = [];
   const sleeve: Look = kind === 'stripes' ? { a: 'white', b: 'parasol', kind: 1, stripe: (p) => p.x / 0.11 } : skin;
   for (const s of [-1, 1]) {
-    const hand = piece(sphere(0.05, 10, 8), skin, -KID.fore - 0.02, 0, 0, 0, 0, 0, 1.3, 0.8, 0.9);
+    // a simple tapered hand, wrist to fingertips, never a ball
+    const hand = taper(P(-KID.fore, 0), P(-KID.fore - 0.11, 0), 0.032, 0.01, skin);
     const a = limb2(paint, merge([taper(P(0, 0), P(-0.14, 0), 0.062, 0.055, sleeve), taper(P(-0.14, 0), P(-KID.upper, 0), 0.05, 0.044, skin)]),
       merge([taper(P(0, 0), P(-KID.fore, 0), 0.042, 0.034, skin), hand]), KID.upper, KID.fore);
     a.root.position.set(0, KID.shoulder - 0.06, s * KID.shoulderW);
@@ -142,8 +143,9 @@ export const standing = (): ChildPose => running(0, 0);
 // Crouched low on its heels, knees up and apart, leaning in over a dog 9 in at the shoulder. hands: where the hands go, in the upper
 // body's space; the elbows bow out and up, over and round whatever they hold.
 export const CROUCH = { hipY: 0.26, lean: 0.25 };
-export function crouched(hands: [THREE.Vector3, THREE.Vector3]): ChildPose {
-  const { hipY, lean } = CROUCH;
+// hipY: how high the hips sit; a child in a dress crouches a little higher, so the hem rests on the ground
+export function crouched(hands: [THREE.Vector3, THREE.Vector3], hipY = CROUCH.hipY): ChildPose {
+  const { lean } = CROUCH;
   const legs = [-1, 1].map((s) => leg(s, P(0.04, -hipY + 0.06, s * 0.2), P(0.55, 0.8, s * 0.9)));
   const arms = [-1, 1].map((s, i) => arm(s, hands[i], P(0, 0.6, s)));
   return { hipY, lean, legs, arms };

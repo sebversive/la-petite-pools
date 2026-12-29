@@ -25,6 +25,8 @@ export const shared = {
   uPool: { value: new THREE.Vector4(POOL.x0, POOL.z0, POOL.w, POOL.d) },
   uCam: { value: new THREE.Vector3() },
   uNear: { value: 0.25 },
+  uHat: { value: new THREE.Vector4() },     // the hat over her face: its brim's centre, and how much it shades (0 off)
+  uHatN: { value: new THREE.Vector3(0, 1, 0) }, // the way its crown points
 };
 
 const HASH = 'float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}';
@@ -65,6 +67,15 @@ ${HASH}
 ${CAUS}
 ${SHADOW}
 float h31(vec3 p){return h21(p.xy+p.z*17.13);}
+// The brim's soft shadow: follow the sun ray from this point up to the brim's plane; inside the brim, it is shaded.
+uniform vec4 uHat;uniform vec3 uHatN;uniform vec3 uSun;
+float hatShade(vec3 w){
+  float dn=dot(uSun,uHatN);
+  if(uHat.w<=0.||dn<.05)return 0.;
+  float t=dot(uHat.xyz-w,uHatN)/dn;
+  if(t<.01)return 0.;
+  return (1.-smoothstep(.7,.92,length(w+uSun*t-uHat.xyz)))*uHat.w;
+}
 vec3 tintOf(float i){return i<.5?vec3(.78,.85,.93):i<1.5?vec3(.80,.69,.64):i<2.5?vec3(.66,.74,.80):vec3(1.);}
 float square(float s){float w=max(fwidth(s),1e-4);return clamp((abs(fract(s)-.5)*2.-.5)/(w*2.)+.5,0.,1.);}
 void main(){
@@ -84,6 +95,7 @@ void main(){
   float edge=max(fwidth(lit)*1.2,.004);
   float L=clamp((lit+.2)/edge+.5,0.,1.); // faces turned a little from the sun still read lit, as in the paintings
   if(uRecv>.5&&kind<4.5)L*=1.-shadowAt(vW+vN*.06)*step(.05,lit); // faces turned from the sun are not shadowed by themselves
+  L*=1.-hatShade(vW+vN*.01);
   vec3 c=mix(base*tint,base,L);
   if(kind>1.5&&kind<2.5){ // leaves: sunlit speckle on the lit side only
     vec3 q=vW*1.7;vec3 i=floor(q);vec3 f=fract(q)-.5;float r=h31(i);

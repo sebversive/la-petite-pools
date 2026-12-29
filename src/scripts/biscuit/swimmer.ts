@@ -43,6 +43,29 @@ export function makeHat(paint: THREE.Material) {
 export const NECK = P(1.42, 0.2);
 export const HAT_ON = { pos: P(0.42, -0.05), tilt: -0.42 };   // pushed back, so her face shows under the brim
 
+// Her head in its own space, face up (+y): face, navy hair and bun, two dark eyes.
+const headParts = () => merge([
+  piece(sphere(0.235, 20, 14), skin, 0.2, 0.04, 0, 0, 0, 0, 1.05, 1, 0.9),
+  piece(sphere(0.25, 20, 14), { a: 'navy' }, 0.28, -0.05, 0, 0, 0, 0, 1, 0.92, 0.98),
+  piece(sphere(0.14, 14, 10), { a: 'navy' }, 0.51, -0.12, 0),
+  piece(sphere(1, 10, 6), { a: 'navy' }, 0.26, 0.272, 0.085, 0, 0, 0, 0.045, 0.012, 0.03),
+  piece(sphere(1, 10, 6), { a: 'navy' }, 0.26, 0.272, -0.085, 0, 0, 0, 0.045, 0.012, 0.03),
+]);
+// Asleep on the bed, the hat lies over her face: tipped a little toward her right shoulder and her chin, its brim
+// resting on the highest point of her face. The seat is worked out from the head's own geometry, so the brim touches
+// it and never cuts in, whatever the tilt. Head space, in model feet; the hat itself is drawn in world feet (BRIM is
+// half its brim's thickness). The story moves it with her head, so it rises and falls with her and the bed.
+export const BRIM = 0.02;
+export const HAT_FACE = (() => {
+  const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.12, 0, -0.07));
+  const n = new THREE.Vector3(0, 1, 0).applyQuaternion(q), v = new THREE.Vector3();
+  const pts = headParts().getAttribute('position');
+  let top = -Infinity;
+  for (let i = 0; i < pts.count; i++) top = Math.max(top, v.fromBufferAttribute(pts, i).dot(n));
+  const over = P(0.2, 0, 0); // over the middle of her face
+  return { pos: over.addScaledVector(n, top + BRIM / SIZE - over.dot(n)), q };
+})();
+
 export interface WomanPose {
   arms: [number, number][];                 // [z swing, y spread] for each arm, elbows straight
   legs: [number, number][];
@@ -63,7 +86,8 @@ export function makeWoman(paint: THREE.Material) {
   };
   const suitLook: Look = { a: '#2B3D50' };
   const body = merge([
-    tag(prof([[-0.32, 0.0], [-0.28, 0.2], [-0.1, 0.33], [0.15, 0.3], [0.45, 0.235], [0.75, 0.29], [0.98, 0.3], [1.0, 0.0]]), suitLook),
+    // slim: narrower at the hips than at the shoulders, the long line of a 1960s fashion drawing
+    tag(prof([[-0.3, 0.0], [-0.27, 0.17], [-0.1, 0.25], [0.15, 0.245], [0.45, 0.22], [0.75, 0.27], [0.98, 0.29], [1.0, 0.0]]), suitLook),
     tag(prof([[0.98, 0.3], [1.08, 0.31], [1.16, 0.22], [1.22, 0.1], [1.4, 0.085], [1.42, 0.0]]), skin),
   ]);
   body.translate(0, 0.2, 0);
@@ -73,31 +97,26 @@ export function makeWoman(paint: THREE.Material) {
   const head = new THREE.Group();
   head.position.copy(NECK);
   core.add(head);
-  head.add(new THREE.Mesh(merge([
-    piece(sphere(0.235, 20, 14), skin, 0.2, 0.04, 0, 0, 0, 0, 1.05, 1, 0.9),
-    piece(sphere(0.25, 20, 14), { a: 'navy' }, 0.28, -0.05, 0, 0, 0, 0, 1, 0.92, 0.98),
-    piece(sphere(0.14, 14, 10), { a: 'navy' }, 0.51, -0.12, 0),
-    piece(sphere(1, 10, 6), { a: 'navy' }, 0.26, 0.272, 0.085, 0, 0, 0, 0.045, 0.012, 0.03),
-    piece(sphere(1, 10, 6), { a: 'navy' }, 0.26, 0.272, -0.085, 0, 0, 0, 0.045, 0.012, 0.03),
-  ]), paint));
+  head.add(new THREE.Mesh(headParts(), paint));
   const mouth = new THREE.Mesh(tag(sphere(1, 12, 8), { a: 'lip' }), paint);
   mouth.position.set(0.1, 0.252, 0);
   mouth.scale.set(0.04, 0.018, 0.07);
   head.add(mouth);
   const arms: Limb[] = [], legs: THREE.Group[] = [];
   for (const s of [1, -1]) {
-    const hand = piece(sphere(0.06, 10, 8), skin, -0.78, 0.07, 0, 0, 0, 0, 1.4, 0.6, 1);
-    const a = limb2(paint, taper(P(0, 0), P(-0.78, 0), 0.075, 0.055, skin), merge([taper(P(0, 0), P(-0.7, 0.06), 0.052, 0.038, skin), hand]), 0.78, 0.7);
+    // a simple tapered hand, wrist to fingertips, never a ball
+    const hand = taper(P(-0.7, 0.06), P(-0.87, 0.075), 0.034, 0.011, skin);
+    const a = limb2(paint, taper(P(0, 0), P(-0.78, 0), 0.075, 0.055, skin), merge([taper(P(0, 0), P(-0.7, 0.06), 0.052, 0.036, skin), hand]), 0.78, 0.7);
     a.root.position.set(1.05, 0.22, s * 0.33);
     core.add(a.root);
     arms.push(a);
     const l = new THREE.Group();
-    l.position.set(-0.12, 0.2, s * 0.15);
+    l.position.set(-0.12, 0.2, s * 0.12);
     core.add(l);
     // one knee up, one leg long, as she lies in the hero
     const knee = s > 0 ? P(-1.2, 0.42) : P(-1.3, 0);
     const ankle = s > 0 ? P(-2.15, 0.02) : P(-2.5, 0);
-    l.add(new THREE.Mesh(merge([taper(P(0, 0), knee, 0.15, 0.085, skin), taper(knee, ankle, 0.08, 0.045, skin), piece(sphere(0.07, 10, 8), skin, ankle.x - 0.08, ankle.y + 0.03, 0, 0, 0, 0.4, 1.7, 0.7, 1)]), paint));
+    l.add(new THREE.Mesh(merge([taper(P(0, 0), knee, 0.12, 0.075, skin), taper(knee, ankle, 0.08, 0.045, skin), piece(sphere(0.07, 10, 8), skin, ankle.x - 0.08, ankle.y + 0.03, 0, 0, 0, 0.4, 1.7, 0.7, 1)]), paint));
     legs.push(l);
   }
   const pose = (o: WomanPose) => {

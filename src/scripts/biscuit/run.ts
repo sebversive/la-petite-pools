@@ -9,7 +9,7 @@ import { makeDog } from './dog';
 import { makeBed, makeHat, makeWoman, BED } from './swimmer';
 import { makeSplash, makeBubbles, makeDrips, makeShake } from './fx';
 import { makeChild, TALL } from './child';
-import { cameraAt, dogAt, bedAt, womanAt, hatAt, kidsAt, E, RELEASE, smooth, lin } from './story';
+import { cameraAt, dogAt, bedAt, womanAt, hatAt, hatShade, kidsAt, E, RELEASE, smooth, lin } from './story';
 
 export function run(root: HTMLElement) {
   const q = new URLSearchParams(location.search);
@@ -98,10 +98,11 @@ export function run(root: HTMLElement) {
 
   // ---------- one moment of the story ----------
   let splashAt = -9, splash2At = -9, lastP = -1;
+  let view: { pos: THREE.Vector3; tgt: THREE.Vector3; fov: number } | null = null; // a test script's own camera, if any
   const tmp = new THREE.Vector3();
   const pose = (p: number, t: number) => {
     const still = forcedP !== null;
-    const c = cameraAt(p, W / H);
+    const c = view ?? cameraAt(p, W / H);
     camera.position.copy(c.pos);
     camera.lookAt(c.tgt);
     frame(c.fov);
@@ -119,6 +120,8 @@ export function run(root: HTMLElement) {
     const h = hatAt(p, t, w);
     hat.position.copy(h.pos);
     hat.quaternion.copy(h.q);
+    shared.uHat.value.set(h.pos.x, h.pos.y, h.pos.z, hatShade(p));
+    shared.uHatN.value.set(0, 1, 0).applyQuaternion(h.q);
 
     kidsAt(p, t).forEach((c, i) => {
       const k = kids[i], s = kidShades[i];
@@ -202,6 +205,8 @@ export function run(root: HTMLElement) {
   (window as unknown as { __story: unknown }).__story = {
     stats, renderer,
     hold: (p: number | null, time: number | null = p === null ? null : 2.4) => { forcedP = p; forcedT = time; if (time !== null) t = time; lastP = -1; },
+    // a close look from anywhere: pos and tgt as [x, y, z] in feet, fov in degrees; null goes back to the story's camera
+    view: (v: { pos: number[]; tgt: number[]; fov: number } | null) => { view = v && { pos: new THREE.Vector3(...v.pos), tgt: new THREE.Vector3(...v.tgt), fov: v.fov }; },
   };
   const draw = (now: number) => {
     raf = requestAnimationFrame(draw);
