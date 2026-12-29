@@ -17,24 +17,33 @@ const mix = (a: number, b: number, u: number) => a + (b - a) * u;
 // ---------- the camera ----------
 // One track of keys, no cuts: the camera follows him down through the surface and back up. Between keys it
 // follows a smooth curve; it comes to rest only at keys marked stop. fov is the vertical angle on a 16:9 screen.
-// tall, where given, is the same moment framed for a phone held upright: [pos, tgt, vertical fov].
-interface Key { t: number; pos: THREE.Vector3; tgt: THREE.Vector3; fov: number; stop?: boolean; tall?: { pos: THREE.Vector3; tgt: THREE.Vector3; fov: number } }
+// tall, where given, is the same moment framed for a phone held upright: [pos, tgt, vertical fov]. A key marked
+// phone is one only a phone held upright uses: a wide screen never sees it, so its camera path is left exactly as it was.
+interface Key { t: number; pos: THREE.Vector3; tgt: THREE.Vector3; fov: number; stop?: boolean; phone?: boolean; tall?: { pos: THREE.Vector3; tgt: THREE.Vector3; fov: number } }
 const k = (t: number, pos: number[], tgt: number[], fov: number, stop = false, tall?: [number[], number[], number]): Key => ({
   t, pos: V(pos[0], pos[1], pos[2]), tgt: V(tgt[0], tgt[1], tgt[2]), fov, stop,
   tall: tall && { pos: V(tall[0][0], tall[0][1], tall[0][2]), tgt: V(tall[1][0], tall[1][1], tall[1][2]), fov: tall[2] },
 });
 
-const WIDE0 = k(0, [-10.5, 5.4, 17.5], [1.2, 1.5, -4], 38, true, [[-3.0, 9.6, 15.0], [0.1, 0.4, 0.4], 60]);
-const WIDE1 = k(0.12, [-8.2, 4.3, 14.6], [-0.2, 1.2, -1.5], 38, false, [[-2.8, 7.6, 12.8], [-0.7, 0.4, 1.2], 60]);
+// The float. A phone held upright sees it from higher and further round to the west, over Biscuit's shoulder, so its
+// narrow frame holds him, the whole bed and her face under the hat at 360 to 430 wide; it stays put while she drifts.
+const FLOAT_TALL: [number[], number[], number] = [[-6.82, 7.36, 8.42], [-0.75, 0.5, 2.95], 64];
+const WIDE0 = k(0, [-10.5, 5.4, 17.5], [1.2, 1.5, -4], 38, true, FLOAT_TALL);
+const WIDE1 = k(0.12, [-8.2, 4.3, 14.6], [-0.2, 1.2, -1.5], 38, false, FLOAT_TALL);
 const SHOULDER = k(0.19, [0.9, 1.5, 7.6], [-2.1, 0.35, 3.0], 44, false, [[-2.5, 2.5, 8.6], [-1.3, 0.25, 1.9], 58]);
 const UNDER1 = k(0, [-4.2, -1.9, 4.72], [-1.4, -0.95, 1.95], 55, false, [[-3.6, -2.05, 4.72], [-1.5, -0.7, 2.1], 66]);
 const UNDER2 = k(0, [-4.4, -1.95, 4.72], [-1.15, -0.95, 1.55], 55, false, [[-3.8, -2.1, 4.72], [-1.3, -0.72, 1.8], 66]);
 const SHAKE = k(0, [8.7, 1.15, 6.4], [10.0, 0.75, 2.9], 40, true, [[8.9, 1.2, 6.2], [10.05, 1.0, 2.9], 58]);
 const HUG = k(0, [10.15, 1.9, -4.0], [11.95, 1.45, -10.3], 38, true, [[10.0, 2.0, -3.9], [11.95, 1.3, -10.3], 54]);
 const at = (key: Key, t: number, stop = key.stop): Key => ({ ...key, t, stop });
+const phone = (t: number, pos: number[], tgt: number[], fov: number): Key => ({ ...k(t, pos, tgt, fov, false, [pos, tgt, fov]), phone: true });
 
 export const track: Key[] = [
-  at(WIDE0, 0), WIDE1, SHOULDER,
+  at(WIDE0, 0), WIDE1,
+  // a phone holds the float until he gets up, as a wide screen does, then comes round behind him no faster than
+  // the wide screen's own move here
+  phone(0.158, [-5.82, 6.3, 8.34], [-0.33, 0.5, 2.64], 68),
+  SHOULDER,
   // a phone held upright stays behind him as he gathers and goes, so he never slips off the left edge
   k(0.205, [0.6, 1.5, 7.3], [-2.0, 0.7, 4.4], 44, false, [[-1.2, 2.2, 8.4], [-2.0, 0.55, 4.2], 62]),
   k(0.232, [0.5, 1.75, 7.0], [-1.95, 0.75, 3.9], 46),
@@ -78,7 +87,7 @@ const widen = (fov: number, aspect: number) => aspect >= 16 / 9 ? fov
   : THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(fov) / 2) * Math.pow(16 / 9 / aspect, 0.52)));
 function onTrack(list: Key[], p: number, aspect: number) {
   const tall = aspect < 0.9;
-  const keys = list.map((x) => (tall && x.tall ? { ...x, ...x.tall } : { ...x, fov: widen(x.fov, aspect) }));
+  const keys = list.filter((x) => tall || !x.phone).map((x) => (tall && x.tall ? { ...x, ...x.tall } : { ...x, fov: widen(x.fov, aspect) }));
   let i = 0;
   while (i < keys.length - 2 && p > keys[i + 1].t) i++;
   const a = keys[i], b = keys[i + 1];

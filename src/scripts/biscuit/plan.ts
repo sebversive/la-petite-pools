@@ -2,7 +2,7 @@
 // still is the moment each fallback picture is taken from. alt describes the scene for anyone not seeing it.
 // tall: the scene is framed differently for a phone held upright, so it has a tall still for small screens too.
 export const scenes = [
-  { id: 'attend', from: 0, to: 0.12, still: 0.07, cap: 'Biscuit, attending.',
+  { id: 'attend', from: 0, to: 0.12, still: 0.07, tall: true, cap: 'Biscuit, attending.',
     alt: 'Biscuit the dachshund sits on the raised edge of a small back yard pool while a woman in a straw hat drifts past on a striped air bed.' },
   { id: 'jump', from: 0.12, to: 0.26, still: 0.235, cap: 'At ten past four, policy changes.',
     alt: 'Biscuit springs off the edge and sails out over the water toward the air bed, ears streaming.' },
