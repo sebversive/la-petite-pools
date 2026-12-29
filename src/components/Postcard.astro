@@ -1,42 +1,55 @@
 ---
-// A picture that opens larger in a native dialog, with no script: the button opens it (commandfor and command,
-// in every current browser), and the dialog closes on Escape, on its Close button and on a tap anywhere outside the
-// picture (a full-screen button behind it), keeping focus inside while it is open. Focus goes back to the picture after.
+// A picture that opens larger in a native dialog. The picture is a plain link to its largest image file; where dialogs
+// work, the script below opens the dialog instead (Seb's choice: a no-script button cannot fall back to a link, as
+// Chromium refuses a commandfor button inside a form). With no script, or a browser without dialogs, the link opens the
+// file. The dialog closes on Escape, on its Close button and on a tap anywhere outside the picture (a full-screen button
+// behind it), keeping focus inside while it is open. Focus goes back to the picture after.
 // card: framed as a vintage postcard. Otherwise a plain photograph. The thumbnail is cropped to 3:2; the dialog shows the
 // whole picture, and loads it only when opened.
+// href: the picture is a plain link there instead, with no dialog (the past-work row on the home page).
 import { getImage } from 'astro:assets';
-interface Props { src: ImageMetadata; alt: string; name: string; dims: string; id: string; sizes: string; card?: boolean }
-const { src, alt, name, dims, id, sizes, card = true } = Astro.props;
+interface Props { src: ImageMetadata; alt: string; name: string; dims: string; id: string; sizes: string; card?: boolean; href?: string }
+const { src, alt, name, dims, id, sizes, card = true, href } = Astro.props;
 const crop = (w: number) => Math.round((w * 2) / 3);
-const T = [320, 480, 640, 960, 1280].filter((w) => w <= src.width), B = [800, 1200, 1600, 2000].filter((w) => w <= src.width);
+const upTo = (ws: number[]) => { const fit = ws.filter((w) => w <= src.width); return fit.length ? fit : [src.width]; };
+const T = upTo([320, 480, 640, 960, 1280]), B = upTo([800, 1200, 1600, 2000]);
 const thumbs = async (format: 'avif' | 'webp', quality: number) => (await Promise.all(T.map(async (w) => `${(await getImage({ src, width: w, height: crop(w), fit: 'cover', format, quality })).src} ${w}w`))).join(', ');
 const larges = async (format: 'avif' | 'webp', quality: number) => (await Promise.all(B.map(async (w) => `${(await getImage({ src, width: w, format, quality })).src} ${w}w`))).join(', ');
-const [ta, tw, la, lw, thumb, large] = await Promise.all([
-  thumbs('avif', 60), thumbs('webp', 78), larges('avif', 62), larges('webp', 80),
-  getImage({ src, width: 640, height: crop(640), fit: 'cover', format: 'webp', quality: 78 }),
-  getImage({ src, width: Math.min(1200, src.width), format: 'webp', quality: 80 }),
-]);
-const H = Math.round((src.height * Math.min(1200, src.width)) / src.width);
+const t = Math.min(640, src.width);
+const [ta, tw, thumb] = await Promise.all([thumbs('avif', 60), thumbs('webp', 78), getImage({ src, width: t, height: crop(t), fit: 'cover', format: 'webp', quality: 78 })]);
+// The dialog's pictures, and the largest WebP file (the same file as the last in its srcset) for older browsers.
+const L = Math.min(1200, src.width), H = Math.round((src.height * L) / src.width);
+const big = href ? null : await Promise.all([larges('avif', 62), larges('webp', 80), getImage({ src, width: L, format: 'webp', quality: 80 }), getImage({ src, width: B.at(-1)!, format: 'webp', quality: 80 })])
+  .then(([la, lw, large, file]) => ({ la, lw, large: large.src, file: file.src }));
 ---
 <figure class:list={['pic', { card }]}>
-  <button type="button" class="open" commandfor={id} command="show-modal" aria-haspopup="dialog">
-    <picture><source type="image/avif" srcset={ta} sizes={sizes} /><source type="image/webp" srcset={tw} sizes={sizes} /><img src={thumb.src} alt={alt} width="640" height={crop(640)} loading="lazy" decoding="async" /></picture>
-  </button>
+  <a class="open" href={big ? big.file : href} data-big={big && id} aria-haspopup={big && 'dialog'}>
+    <picture><source type="image/avif" srcset={ta} sizes={sizes} /><source type="image/webp" srcset={tw} sizes={sizes} /><img src={thumb.src} alt={alt} width={t} height={crop(t)} loading="lazy" decoding="async" /></picture>
+  </a>
   <figcaption><b>{name}</b> {dims}</figcaption>
 </figure>
-<dialog id={id} class="big" aria-labelledby={`${id}-c`}>
+{big && <dialog id={id} class="big" aria-labelledby={`${id}-c`}>
   <form method="dialog">
     <button class="out" tabindex="-1" aria-hidden="true"></button>
     <figure class:list={[{ card }]}>
-      <picture><source type="image/avif" srcset={la} sizes="min(92vw, 1400px)" /><source type="image/webp" srcset={lw} sizes="min(92vw, 1400px)" /><img src={large.src} alt={alt} width={Math.min(1200, src.width)} height={H} loading="lazy" decoding="async" /></picture>
+      <picture><source type="image/avif" srcset={big.la} sizes="min(92vw, 1400px)" /><source type="image/webp" srcset={big.lw} sizes="min(92vw, 1400px)" /><img src={big.large} alt={alt} width={L} height={H} loading="lazy" decoding="async" /></picture>
       <figcaption id={`${id}-c`}><b>{name}</b> {dims}</figcaption>
     </figure>
     <button class="shut" autofocus>Close</button>
   </form>
-</dialog>
+</dialog>}
+<script>
+  // Where dialogs work, a click on a picture opens its larger view instead of following the link to the file.
+  // A click with Ctrl, Cmd or Shift still follows it, to open the file in a new tab or window.
+  for (const a of document.querySelectorAll<HTMLAnchorElement>('a[data-big]')) {
+    const d = document.getElementById(a.dataset.big!) as HTMLDialogElement;
+    if (d.showModal) a.onclick = (e) => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); d.showModal(); };
+  }
+</script>
 <style>
   .pic { margin: 0; }
-  .open { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
+  .open { display: block; }
+  [data-big] { cursor: zoom-in; }
   .open img { width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; }
   figcaption { font-style: italic; font-size: clamp(14px, 0.2vw + 11.4px, 16px); line-height: 1.3; }
   figcaption b { display: block; font-weight: 650; }

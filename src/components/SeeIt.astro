@@ -1,6 +1,7 @@
 ---
 // See it in your yard: the three sizes and two add-ons as postcards, then a few of the builders' past larger pools.
 // Concept renders and past-work photographs come from src/gallery.ts (drawn placeholders until the files arrive).
+// Each render opens larger in a dialog; the past-work photographs here link to /past-work/, where they open larger.
 // Wide screens: an even row of five. Phones: a row that scrolls and snaps card to card, with Previous and Next.
 // Nothing here touches the hero: every picture is lazy, and the section is not laid out until it comes near.
 import Postcard from './Postcard.astro';
@@ -18,7 +19,7 @@ import { pastWork, placeholderHref } from '../site';
   <p class="note">Concept renders, drawn to scale. No La Petite pools are built yet.</p>
   <div class="past">
     <ul class="shots" aria-label="Past work">
-      {past.slice(0, 4).map((p) => <li><Postcard src={p.src} alt={p.alt} name={p.name} dims={p.dims} id={p.id} card={false} sizes="(max-width: 700px) 44vw, 20vw" /></li>)}
+      {past.slice(0, 4).map((p) => <li><Postcard src={p.src} alt={p.alt} name={p.name} dims={p.dims} id={p.id} card={false} href={pastWork.url ?? placeholderHref('past-work')} sizes="(max-width: 700px) 44vw, 20vw" /></li>)}
     </ul>
     <p class="trust">We used to build really big pools. We went on a diet. <a href={pastWork.url ?? placeholderHref('past-work')}>See our past work</a></p>
   </div>
