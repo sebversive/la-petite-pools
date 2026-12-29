@@ -1,4 +1,5 @@
 import { limb, shape, line, rng } from './brush.js';
+import { real } from './scale.js';
 
 const blob = (x, y, rx, ry, r, k = 9) => {
   const p = Array.from({ length: k }, (_, i) => { const a = (i / k) * 6.283, s = 0.8 + r() * 0.36; return [x + Math.cos(a) * rx * s, y + Math.sin(a) * ry * s]; });
@@ -102,11 +103,15 @@ export const jug = (c) => [
   `<circle cx="-15" cy="-86" r="7.5" fill="${c.white}"/><circle cx="-15" cy="-86" r="5.5" fill="${c.lemon}"/><circle cx="-7" cy="-77" r="5.5" fill="${c.white}"/><circle cx="-7" cy="-77" r="4" fill="${c.lemon}"/>`,
 ].join('');
 export const tumbler = (c) => shape('M-8-28H8L6 0H-6Z', c.aqua) + shape('M-7.3-18H7.3L6 0H-6Z', c.lemon, 'opacity=".7"') + `<circle cx="6" cy="-27" r="4" fill="${c.lemon}"/>`;
-// Side table: a jug of lemonade, and one glass too few.
-export const table = (c) => [
-  line('M0-62V0M-20 0H20', c.navy, 4), `<ellipse cy="-64" rx="46" ry="10" fill="${c.wallShade}"/><ellipse cy="-67" rx="46" ry="10" fill="${c.white}"/>`,
-  jug(c), `<g transform="translate(24 -68)">${tumbler(c)}</g>`,
-].join('');
+// Side table at its real size in a painting of k units to the foot: a jug of lemonade, and one glass too few.
+// The jug is drawn 50 tall standing at y = -66, the tumbler 28 tall at 0.
+export const sideTable = (c, k) => {
+  const H = real.side[0] * k, r = (real.side[1] * k) / 2, ry = r * 0.24, j = (real.jug * k) / 50, g = (0.4 * k) / 28;
+  return [
+    line(`M0-${H}V0M${-r * 0.42} 0H${r * 0.42}`, c.navy, k / 18), `<ellipse cy="${-H + 3}" rx="${r}" ry="${ry}" fill="${c.wallShade}"/><ellipse cy="${-H}" rx="${r}" ry="${ry}" fill="${c.white}"/>`,
+    `<g transform="translate(${-r * 0.08} ${-H}) scale(${j}) translate(13 66)">${jug(c)}</g>`, `<g transform="translate(${r * 0.55} ${-H - ry * 0.2}) scale(${g})">${tumbler(c)}</g>`,
+  ].join('');
+};
 
 // Lawn, mown in broad bands that deepen toward us, flecked with blades. flat: from straight above, every band the same.
 export const lawn = (c, x, y, w, h, seed = 3, band = 64, flat = false) => {

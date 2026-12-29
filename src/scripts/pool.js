@@ -51,7 +51,7 @@ void main(){
   float wall=steps<1.5?1.-smoothstep(20.,34.,size.x-f.x+10.*sin(f.y*.02+t*.2)):0.;
   float top=1.-smoothstep(38.,62.,f.y);
   float cs=cos(bed.z),sn=sin(bed.z);vec2 b=f-bed.xy-vec2(-34.,40.)*(1.-dark);b.y*=tilt;b=vec2(b.x*cs+b.y*sn,-b.x*sn+b.y*cs)/bed.w; // flat on the floor, so it tips with the pool; after dark it sits right under the bed
-  vec2 bb=abs(b)-vec2(30.,158.);float bs=1.-smoothstep(16.,52.,length(max(bb,0.))+min(max(bb.x,bb.y),0.));
+  vec2 bb=abs(b)-vec2(39.,161.);float bs=1.-smoothstep(16.,52.,length(max(bb,0.))+min(max(bb.x,bb.y),0.));
   float shade=max(max(sh*.92,wall*.75),max(top*.62,bs*.9));
   vec3 cool=mix(vec3(.290,.608,.706),vec3(.345,.655,.737),patch_);
   col=mix(col,cool,shade*.86);

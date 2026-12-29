@@ -2,17 +2,18 @@ import { limb, shape, line, clip } from './brush.js';
 
 // Tall woman in a striped caftan, perched on the pool's raised wall, facing us. Seen from the front her lap is foreshortened to almost
 // nothing, so her knees sit just under her waist at the wall's edge and her shins hang the whole height of the wall.
-// One hand flat on the coping, a lemonade on her knee. 0,0 is the wall's front edge under her; feet about 164 below.
+// One hand flat on the coping, a lemonade on her knee. 0,0 is the wall's front edge under her, level with her hips;
+// her sandals are about 98 below, on the lawn at the foot of an 18 inch wall when she is drawn 5 ft 5 in (scale.js).
 export const sitter = (c) => {
   const gown = 'M-25-110C-30-88-27-62-21-40C-33-34-42-22-44-6C-46 6-43 14-36 19C-26 23-12 21-1 26C7 21 19 23 29 19C36 12 38 2 36-8C34-22 28-32 21-40C27-62 30-88 25-110C12-103-12-103-25-110Z';
   const stripes = [-34, -22, -10, 2, 14, 26].map((x, i) => limb([[-19 + i * 7.6, -114, 3.4], [-15 + i * 6, -40, 3.4], [x * 1.06, -4, 5.5], [x * 1.1, 24, 6]], c.parasol)).join('');
   return [
     // shins down the face of the wall, slanting together, sandals on the lawn
-    limb([[-18, 22, 15.5], [-24, 74, 12], [-31, 140, 8.5], [-33, 148, 8]], c.skinAs),
-    limb([[14, 22, 15.5], [7, 76, 12], [-8, 142, 8.5], [-10, 150, 8]], c.skinA),
-    limb([[-12, 30, 10], [-16, 50, 7]], c.shadow, `opacity="${c.shadowO * 0.8}"`), limb([[18, 30, 10], [14, 50, 7]], c.shadow, `opacity="${c.shadowO * 0.6}"`),
-    shape('M-44 146C-42 140-30 140-28 146L-27 154C-33 158-42 158-45 153Z', c.skinAs), shape('M-22 148C-20 142-6 142-4 148L-3 156C-9 160-19 160-23 155Z', c.skinA),
-    line('M-43 147L-29 146.500M-21 149L-5 148.500', c.navy, 2.6),
+    limb([[-18, 22, 15.5], [-21, 48, 12], [-25, 82, 8.5], [-26, 86, 8]], c.skinAs),
+    limb([[14, 22, 15.5], [10, 49, 12], [3, 83, 8.5], [2, 87, 8]], c.skinA),
+    limb([[-12, 30, 10], [-15, 44, 7]], c.shadow, `opacity="${c.shadowO * 0.8}"`), limb([[18, 30, 10], [15, 44, 7]], c.shadow, `opacity="${c.shadowO * 0.6}"`),
+    shape('M-34 86C-32 80-20 80-18 86L-17 94C-23 98-32 98-35 93Z', c.skinAs), shape('M-7 88C-5 82 9 82 11 88L12 96C6 100-4 100-8 95Z', c.skinA),
+    line('M-33 87L-19 86.500M-6 89L10 88.500', c.navy, 2.6),
     // knees, just showing under the hem
     shape('M-35 12C-35 25-27 31-17 31C-8 31-2 25-2 18V12ZM0 12V18C0 25 6 31 15 31C25 31 31 25 31 12Z', c.skinA), shape('M-35 12C-35 25-27 31-17 31C-25 27-29 20-29 12Z', c.skinAs),
     // the arm straight down to the coping beside her, hand flat on it
@@ -94,12 +95,13 @@ export const recliner = (c, s = 'B') => {
   ].join('');
 };
 
-// Seen from above on an air bed, hat over her face. Head at the top.
+// Seen from above on an air bed, hat over her face. Head at the top. She is 350 from crown to heel; the bed under her
+// is 388 by 160, so with her at 5 ft 5 in it comes out 6 ft by 2 ft 6 in (scale.js).
 export const floater = (c) => {
-  const bed = 'M-62-170C-62-186-48-190-30-190H30C48-190 62-186 62-170V168C62 186 50 192 30 192H-30C-50 192-62 186-62 168Z';
-  const bars = [-45, -15, 15, 45].map((x) => shape(`M${x - 7.5}-200H${x + 7.5}V200H${x - 7.5}Z`, c.parasol)).join('');
+  const bed = 'M-80-171C-80-189-64-193-44-193H44C64-193 80-189 80-171V173C80 189 66 195 44 195H-44C-66 195-80 189-80 173Z';
+  const bars = [-58, -19, 19, 58].map((x) => shape(`M${x - 9.7}-200H${x + 9.7}V200H${x - 9.7}Z`, c.parasol)).join('');
   return [
-    shape(bed, c.white), clip(bed, bars + shape('M-62-200H-50V200H-62ZM-62-128H62V-122H-62Z', c.parasolShade, 'opacity=".4"')),
+    shape(bed, c.white), clip(bed, bars + shape('M-80-200H-65V200H-80ZM-80-128H80V-122H-80Z', c.parasolShade, 'opacity=".4"')),
     // trailing arm, then the one behind her head
     limb([[-26, -84, 16], [-62, -58, 12], [-88, -26, 10], [-100, 6, 7], [-102, 22, 4]], c.skinCs),
     limb([[26, -86, 16], [60, -112, 12], [64, -122, 11], [40, -150, 9], [26, -156, 6]], c.skinC),
