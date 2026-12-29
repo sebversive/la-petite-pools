@@ -18,7 +18,9 @@ No city, state or region names anywhere on the site: headline, copy, alt text, t
 
 The drawings may show the setting (live oaks, agave, stone). The words may not name it.
 
-One exception, Seb's choice: the middle size is called The Riviera. It names a pool, not where we work.
+Two exceptions, Seb's choices:
+- The middle size is called The Riviera. It names a pool, not where we work.
+- The past-work page's intro says the crew built full-size pools "across Texas". Only there: not in its title, description or alt text, and nowhere else on the site.
 
 ## No alcohol
 
@@ -47,7 +49,7 @@ A 1960s resort poster that happens to sell pools, with real light moving in the 
 
 **Pattern.** Cabana stripes and the scalloped awning are on the brand board, so both are allowed.
 
-**Photographs.** Only small square insets of pool details: waterline tile, a corner of coping, rippling light. Never a whole pool, never anything that could pass for a La Petite project. Free-license sources, credited in `docs/CREDITS.md`.
+**Photographs.** Only small square insets of pool details: waterline tile, a corner of coping, rippling light. Never a whole pool, never anything that could pass for a La Petite project. Free-license sources, credited in `docs/CREDITS.md`. The one exception is the builders' own photographs of their past larger pools, in see it in your yard and on `/past-work/`, always labeled as past work from before La Petite.
 
 ## How the art works
 
@@ -78,20 +80,29 @@ A scroll-driven three.js sequence after the spread: Biscuit goes in, in seven sc
 
 ## The menu
 
-The size picker. A plan of the yard with the chosen pool drawn to true scale beside a full-size pickup (19 ft 4 in by 6 ft 8 in), in the same style as the hero. Three sizes from `src/site.ts`, measured as water, not to the outside walls. Each shows its "from" price, with the service area note under them; the chosen one shows its depth (48 inches), gallons and how many people. Then the add-ons, the financing line with its "See your monthly payment" button (outlined, not lemon), and under the plan the trust line linking to past work. Must work from the keyboard and announce the change, price included.
+The size picker. A plan of the yard with the chosen pool drawn to true scale beside a full-size pickup (19 ft 4 in by 6 ft 8 in), in the same style as the hero. Three sizes from `src/site.ts`, measured as water, not to the outside walls. Each shows its "from" price, with the service area note under them; the chosen one shows its depth (48 inches), gallons and how many people. Then the add-ons and the financing line with its "See your monthly payment" button (outlined, not lemon). Must work from the keyboard and announce the change, price included.
+
+## See it in your yard
+
+Directly under the menu (`SeeIt.astro`). Five postcards in this order: The Trempette, The Riviera, The Grande Petite, the sun deck, the bench seating. Each names its size; one line under the row says they are concept renders drawn to scale and that no La Petite pools are built yet. Then up to four photographs of the builders' past larger pools, the trust line ("We used to build really big pools. We went on a diet.") and the link to `/past-work/`. The trust line appears only here.
+- Files: `src/assets/renders/` holds `trempette`, `riviera`, `grande-petite`, `sun-deck` and `bench` (jpg, png, webp or avif); `src/assets/past-work/` holds the photographs, shown in name order. `src/gallery.ts` picks each file up, or its PLACEHOLDER drawing from `src/assets/placeholders/` until it arrives. The placeholders are top-down drawings at true scale, from `src/art/placeholders.js`, painted by `node scripts/paint.mjs stand`.
+- Alt text is in `gallery.ts`. When a real render arrives, check its alt says what the render shows and that it is a concept. When the photographs arrive, write one honest line for each in `pastAlt`, without naming a place or the builders' earlier company.
+- `Postcard.astro` is one picture: a button that opens a native `<dialog>` with the whole picture and its caption, through `commandfor` and `command="show-modal"`, with no script. Escape, the Close button and a tap outside close it; focus stays inside and returns after. A browser older than the end of 2025 shows the thumbnail but cannot open it. The large picture loads only when opened. `card` frames it as a postcard (the renders); past work is unframed.
+- Wide screens: an even row of five. At 900 px and under, a row that scrolls and snaps one postcard at a time, with Previous and Next (a 177-byte script) and arrow keys.
 
 ## Placeholders
 
-Facts from the call that nobody has confirmed yet stay visible as placeholders, all set in `src/site.ts`: prices (`from: null` shows From $XX,XXX), add-ons (`addOnsConfirmed`), the financing link and the past-work link (`null` links to `#placeholder-...`). The build throws if `site.live` is true while any is left. Builder name, phone and service area live in `builders`, so a second builder can be added later; build only the first.
+Facts from the call that nobody has confirmed yet stay visible as placeholders, all set in `src/site.ts`: prices (`from: null` shows From $XX,XXX), add-ons (`addOnsConfirmed`) and the financing link (`null` links to `#placeholder-...`). The pictures count too: any of the five renders missing from `src/assets/renders/`, or fewer than three photographs in `src/assets/past-work/`. The build throws if `site.live` is true while any is left, and names each one. Builder name, phone and service area live in `builders`, so a second builder can be added later; build only the first.
 
 ## Pages
 
 - `/` home
 - `/plunge-pools/`
 - `/small-pool-cost/`
+- `/past-work/`: every photograph in `src/assets/past-work/`, two across while there are four or fewer
 - `/thanks/` and `404`
 
-Home order: hero, the menu, the speed band, the spread of paintings with captions, the Biscuit story, how it works (four steps), questions, form.
+Home order: hero, the menu, see it in your yard, the speed band, the spread of paintings with captions, the Biscuit story, how it works (four steps), questions, form.
 
 Below 700 px the header nav becomes a panel behind a menu button: a real button with `aria-expanded`, focus kept inside while open, closed by Escape, a link tap or a tap outside.
 
@@ -110,7 +121,7 @@ Below 700 px the header nav becomes a panel behind a menu button: a real button 
 
 - Lighthouse mobile: 95 or higher for performance, 100 for the other categories. SEO will read lower while `live` is `false`; test once with it on, then turn it back off.
 - Hero image under 200 KB on mobile. AVIF and WebP through `astro:assets`, explicit dimensions, `fetchpriority="high"` on the hero only.
-- Under 15 KB of JavaScript in total. No React, no animation library. The home page is at about 14 KB, so new script has to replace old script.
+- Under 15 KB of JavaScript in total. No React, no animation library. The home page is at 14,975 bytes (counting the water and its worker), so new script has to replace old script.
 - LCP under 2.5 s, TBT under 200 ms, CLS exactly 0. Measure with three Lighthouse mobile runs on the production build and report the median; this machine is noisy, so one run proves nothing.
 
 ## Speed, as built
