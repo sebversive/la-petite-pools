@@ -16,10 +16,15 @@ const [fd, fn, fd2, fn2] = await Promise.all([webp(floatDay, 640), webp(floatNig
 // Where things sit, as shares of the drawing, so the page and the painting can never drift apart.
 const place = (k: 'wide' | 'tall') => {
   const { w, h, tilt, pool: [x, y, pw, ph], float: [fx, fy, fs, ft] } = scenes[k], pc = (n: number) => `${(n * 100).toFixed(4)}%`;
-  return `--w:${w};--h:${h};--px:${pc(x / w)};--py:${pc(y / h)};--pw:${pc(pw / w)};--ph:${pc(ph / h)};--fx:${pc((x + fx) / w)};--fy:${pc((y + fy) / h)};--fs:${pc((420 * fs) / w)};--ft:${ft}deg;--fk:${(1 / tilt).toFixed(4)}`;
+  return `--w:${w};--h:${h};--px:${pc(x / w)};--py:${pc(y / h)};--pw:${pc(pw / w)};--ph:${pc(ph / h)};--fx:${pc((x + fx) / w)};--fy:${pc((y + fy) / h)};--fs:${pc((420 * fs) / w)};--ft:${ft}deg;--fk:${(1 / tilt).toFixed(4)};--pt:${(y / w).toFixed(5)}`;
 };
 // The headline from src/site.ts, broken in two on wide screens where the painting leaves room for two lines.
-const h1 = { shrunk: ['Honey, we shrunk', 'the pool'], afternoons: ['Small pools for', 'long afternoons'] }[headline];
+const h1 = {
+  afternoons: ['Small pools for', 'long afternoons'],
+  shrunk: ['Honey, we shrunk', 'the pool'],
+  party: ['We shrank the pool.', 'Kept the party.'],
+  summer: ['Less pool.', 'Same summer.'],
+}[headline];
 if (h1.join(' ') !== headlines[headline]) throw new Error('Hero line breaks do not match the headline in src/site.ts');
 const rules = `.stage{${place('wide')}}@media(max-width:700px){.stage{${place('tall')}}}`;
 ---
@@ -56,7 +61,11 @@ const rules = `.stage{${place('wide')}}@media(max-width:700px){.stage{${place('t
   .float div { position: relative; }
   .float :global(img) { width: 100%; }
 
-  .copy { --u: calc(max(100vw, 1180px) / 2000); position: absolute; left: var(--px); top: var(--py); width: var(--pw); height: var(--ph); padding: calc(58 * var(--u)) calc(52 * var(--u)) 0; color: var(--ink); transition: color 1.2s; }
+  /* The lettering's scale. In a window short for its width (most laptops, once the browser's own bars are counted) it
+     shrinks, by a third at most, so the headline, the line under it and the button all show without scrolling.
+     384.4 is the stack in units (padding 58, two lines of 140 at 0.93, gaps 38 and 28); 120px is the line, the button
+     and a margin. --pt is where the pool starts, as a share of the painting's width. */
+  .copy { --uw: calc(max(100vw, 1180px) / 2000); --u: clamp(calc(0.66 * var(--uw)), calc((100vh - var(--pt) * max(100vw, 1180px) - 120px) / 384.4), var(--uw)); position: absolute; left: var(--px); top: var(--py); width: var(--pw); height: var(--ph); padding: calc(58 * var(--u)) calc(52 * var(--u)) 0; color: var(--ink); transition: color 1.2s; }
   h1 { font-family: 'Yellowtail Hero', 'Yellowtail', 'Yellowtail Hero fallback'; font-size: calc(140 * var(--u)); line-height: 0.93; margin-left: -0.03em; }
   .copy p { max-width: 27em; margin: calc(38 * var(--u)) 0 calc(28 * var(--u)); font-weight: 600; line-height: 1.4; text-wrap: pretty; }
 

@@ -13,9 +13,15 @@ export const site = {
   live: false,
 };
 
-// The hero headline. Both are cut into the hero font (npm run fonts), so switching needs no other change.
-export const headlines = { shrunk: 'Honey, we shrunk the pool', afternoons: 'Small pools for long afternoons' } as const;
-export const headline: keyof typeof headlines = 'shrunk';
+// The hero headline: pick one by its key. All four are cut into the hero font (npm run fonts), and each has its
+// two-line break in Hero.astro, so switching needs no other change.
+export const headlines = {
+  afternoons: 'Small pools for long afternoons',
+  shrunk: 'Honey, we shrunk the pool',
+  party: 'We shrank the pool. Kept the party.',
+  summer: 'Less pool. Same summer.',
+} as const;
+export const headline: keyof typeof headlines = 'afternoons';
 
 // The builder behind the site. One for now, shaped so a second builder with its own name, phone and service
 // area could be added later as another entry. Not built yet.

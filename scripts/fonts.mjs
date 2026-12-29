@@ -1,5 +1,5 @@
 // npm run fonts: cuts Yellowtail down to the letters of the hero headlines, so the first screen needs only a few kilobytes of font.
-// Both headlines in src/site.ts are cut, so switching between them needs no new font. Run it again whenever either changes.
+// Every headline in src/site.ts is cut, so switching between them needs no new font. Run it again whenever one changes.
 import { readFileSync, writeFileSync } from 'node:fs';
 import subsetFont from 'subset-font';
 
@@ -14,7 +14,7 @@ writeFileSync('src/assets/fonts/yellowtail-hero.woff2', cut);
 // The face claims only these letters, so anything else goes straight to the full Yellowtail.
 // block, not swap: the file rides inside the page's CSS, so there is no wait, and the headline never flashes in a fallback and moves.
 const range = chars.map((c) => 'U+' + c.codePointAt(0).toString(16).toUpperCase()).join(', ');
-writeFileSync('src/assets/fonts/yellowtail-hero.css', `/* Made by npm run fonts from the hero headlines: ${lines.map((l) => `"${l}"`).join(' and ')}. Do not edit by hand. */
+writeFileSync('src/assets/fonts/yellowtail-hero.css', `/* Made by npm run fonts from the hero headlines: ${lines.map((l) => `"${l}"`).join(', ')}. Do not edit by hand. */
 @font-face {
   font-family: 'Yellowtail Hero'; font-style: normal; font-weight: 400; font-display: block;
   src: url('./yellowtail-hero.woff2') format('woff2');
