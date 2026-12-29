@@ -6,7 +6,7 @@ const qs = [
   { q: 'Will it fit under impervious cover rules?', a: 'Often, yes, and it is a big reason to go small. Coping and solid decking count toward your lot’s limit. We work out your number on the first visit, before you fall in love with a drawing.' },
   { q: 'Can we use it in winter?', a: 'Less water takes less energy to heat, so a small pool is a reasonable thing to keep warm in January. Add a chiller and it earns its keep in August too.' },
   { q: 'Is it deep enough to swim in?', a: `Every pool we build is ${DEPTH} inches deep: enough to stand, float, and keep your hat dry. If you want laps, a swim jet gives you a current to swim against.` },
-  { id: 'plunge', q: 'Plunge pool or small pool?', a: `Here, two names for the same pool. Every one is ${DEPTH} inches deep and stands partly above the lawn, with a wall wide enough to sit on. What changes is the length, and what you put around it.` },
+  { id: 'plunge', q: 'Plunge pool, cocktail pool or small pool?', a: `Here, three names for the same pool. Every one is ${DEPTH} inches deep and stands partly above the lawn, with a wall wide enough to sit on. What changes is the length, and what you put around it.` },
   { id: 'cost', q: 'What does it cost?', a: 'It depends on access, rock, equipment and decking more than on size. Half the pool is not half the price. We give you one written number after we have seen the yard.' },
 ];
 ---
@@ -42,5 +42,5 @@ const qs = [
   @media (max-width: 860px) { .faq { grid-template-columns: minmax(0, 1fr); } }
   /* Not laid out until it comes near the screen. The estimate is the content height, fitted to measurements; once seen, the real height is kept. */
   .faq { content-visibility: auto; contain-intrinsic-block-size: auto calc(360px + 3.6vw); }
-  @media (max-width: 860px) { .faq { contain-intrinsic-block-size: auto max(524px, calc(1010px - 115vw)); } }
+  @media (max-width: 860px) { .faq { contain-intrinsic-block-size: auto clamp(524px, calc(863px - 67vw), 621px); } }
 </style>

@@ -66,7 +66,7 @@ All of these live in `src/site.ts`. Anything not yet confirmed shows on the page
 - Will it fit with the city's impervious cover rules? Often, yes, and it is a big reason to go small. We work out your number before you fall in love with a drawing.
 - Can we use it in winter? Less water takes less energy to heat, so a small pool is a reasonable thing to keep warm in January. A chiller earns its keep in August.
 - Is it deep enough to swim in? Every pool we build is 48 inches deep: enough to stand, float, and keep your hat dry. If you want laps, a swim jet gives you a current to swim against.
-- Plunge pool or small pool? Here, two names for the same pool. Every one is 48 inches deep and stands partly above the lawn, with a wall wide enough to sit on. What changes is the length, and what you put around it.
+- Plunge pool, cocktail pool or small pool? Here, three names for the same pool. Every one is 48 inches deep and stands partly above the lawn, with a wall wide enough to sit on. What changes is the length, and what you put around it.
 - What does it cost? It depends on access, rock, equipment and decking more than on size. Link to the cost page.
 
 **Form heading:** Tell us about the yard
@@ -80,9 +80,11 @@ All of these live in `src/site.ts`. Anything not yet confirmed shows on the page
 
 **Title tag:** Plunge Pools | La Petite Pools
 **H1:** Plunge pools
-**Lead:** A plunge pool is a small pool, 48 inches deep and standing partly above ground, built for sitting, standing and cooling off. In a city with small lots and long summers, it is usually the right amount of pool.
+**Lead:** A plunge pool, or cocktail pool, is a small pool, 48 inches deep and standing partly above ground, built for sitting, standing and cooling off. In a city with small lots and long summers, it is usually the right amount of pool.
 
-Sections: what size works, impervious cover in plain words, tight gates and protected trees, warm in January and cold in August, plunge pool or small pool.
+Sections: what size works, impervious cover in plain words, tight gates and protected trees, warm in January and cold in August, plunge pool, cocktail pool or small pool.
+
+"Cocktail pool" names the pool, never a drink: no wine, cocktails or drink jokes around it.
 
 ## /small-pool-cost/
 

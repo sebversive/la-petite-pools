@@ -24,7 +24,9 @@ Two exceptions, Seb's choices:
 
 ## No alcohol
 
-No wine, cocktails, bottles, stemmed glasses or drink jokes, in words or drawings. People drink lemonade. Do not use the term cocktail pool.
+No wine, cocktails, bottles, stemmed glasses or drink jokes, in words or drawings. Drinks are lemonade.
+
+One exception, Seb's choice: "cocktail pool" may be used as the name of a type of pool, never as a reference to a drink. Use it where it helps search, alongside "small pool" and "plunge pool": the Questions (the plunge pool answer) and the `/plunge-pools/` page when it is built.
 
 ## The idea
 
@@ -32,7 +34,7 @@ A 1960s resort poster that happens to sell pools, with real light moving in the 
 
 ## Hard no
 
-- Cartoon. No outlines around shapes, hard offset shadows or pill-shaped sticker buttons. The first illustrated draft had all three.
+- Cartoon. No outlines around shapes, hard offset shadows or pill-shaped sticker buttons. The first illustrated draft had all three. The no-outlines rule does not apply to the plan in the menu, which is a line drawing (see The menu).
 - Recreating a real photograph or artwork.
 - Wave dividers, water-drop icons, icon grids, identical rounded cards.
 - Fade-up-on-scroll. Gradient text. Glass panels.
@@ -83,7 +85,7 @@ A scroll-driven three.js sequence after the spread: Biscuit goes in, in seven sc
 
 ## The menu
 
-The size picker. A plan of the yard with the chosen pool drawn to true scale beside a full-size pickup (19 ft 4 in by 6 ft 8 in), in the same style as the hero. Three sizes from `src/site.ts`, measured as water, not to the outside walls. Each shows its "from" price, with the service area note under them; the chosen one shows its depth (48 inches), gallons and how many people. Then the add-ons and the financing line with its "See your monthly payment" button (outlined, not lemon). Must work from the keyboard and announce the change, price included.
+The size picker. A top-down plan of the yard, drawn in fine navy line on cream like an architect's site plan, with dimension lines: the chosen pool to true scale, filled with the same moving water, beside a full-size pickup in outline (19 ft 4 in by 6 ft 8 in). No people in the drawing. Three sizes from `src/site.ts`, measured as water, not to the outside walls. Each shows its "from" price, with the service area note under them; the chosen one shows its depth (48 inches), gallons and how many people. Then the add-ons and the financing line with its "See your monthly payment" button (outlined, not lemon). Must work from the keyboard and announce the change, price included.
 
 ## See it in your yard
 
@@ -148,7 +150,7 @@ Netlify Forms: `data-netlify="true"`, hidden `form-name`, honeypot, posts to `/t
 
 ## Brand rules
 
-- Never write "Tiny Pool" or "Tiny Pools" anywhere, including alt text and meta tags. A competitor owns the trademark. Say small pool or plunge pool.
+- Never write "Tiny Pool" or "Tiny Pools" anywhere, including alt text and meta tags. A competitor owns the trademark. Say small pool, plunge pool or cocktail pool (the pool, never the drink: see No alcohol).
 - Never mention Slim Aarons on the site and never use his photographs. He is a reference only.
 - Past work: the page may show the builders' past larger pools as proof of experience. Never name ICF Pools and never link icf-pools.com, on that page or anywhere.
 - Every pool is 48 inches deep (`DEPTH`) and stands partly above ground. Never call one in-ground, and never promise a deeper end.
