@@ -1,0 +1,61 @@
+---
+// A picture that opens larger in a native dialog, with no script: the button opens it (commandfor and command,
+// in every current browser), and the dialog closes on Escape, on its Close button and on a tap anywhere outside the
+// picture (a full-screen button behind it), keeping focus inside while it is open. Focus goes back to the picture after.
+// card: framed as a vintage postcard. Otherwise a plain photograph. The thumbnail is cropped to 3:2; the dialog shows the
+// whole picture, and loads it only when opened.
+import { getImage } from 'astro:assets';
+interface Props { src: ImageMetadata; alt: string; name: string; dims: string; id: string; sizes: string; card?: boolean }
+const { src, alt, name, dims, id, sizes, card = true } = Astro.props;
+const crop = (w: number) => Math.round((w * 2) / 3);
+const T = [320, 480, 640, 960, 1280].filter((w) => w <= src.width), B = [800, 1200, 1600, 2000].filter((w) => w <= src.width);
+const thumbs = async (format: 'avif' | 'webp', quality: number) => (await Promise.all(T.map(async (w) => `${(await getImage({ src, width: w, height: crop(w), fit: 'cover', format, quality })).src} ${w}w`))).join(', ');
+const larges = async (format: 'avif' | 'webp', quality: number) => (await Promise.all(B.map(async (w) => `${(await getImage({ src, width: w, format, quality })).src} ${w}w`))).join(', ');
+const [ta, tw, la, lw, thumb, large] = await Promise.all([
+  thumbs('avif', 60), thumbs('webp', 78), larges('avif', 62), larges('webp', 80),
+  getImage({ src, width: 640, height: crop(640), fit: 'cover', format: 'webp', quality: 78 }),
+  getImage({ src, width: Math.min(1200, src.width), format: 'webp', quality: 80 }),
+]);
+const H = Math.round((src.height * Math.min(1200, src.width)) / src.width);
+---
+<figure class:list={['pic', { card }]}>
+  <button type="button" class="open" commandfor={id} command="show-modal" aria-haspopup="dialog">
+    <picture><source type="image/avif" srcset={ta} sizes={sizes} /><source type="image/webp" srcset={tw} sizes={sizes} /><img src={thumb.src} alt={alt} width="640" height={crop(640)} loading="lazy" decoding="async" /></picture>
+  </button>
+  <figcaption><b>{name}</b> {dims}</figcaption>
+</figure>
+<dialog id={id} class="big" aria-labelledby={`${id}-c`}>
+  <form method="dialog">
+    <button class="out" tabindex="-1" aria-hidden="true"></button>
+    <figure class:list={[{ card }]}>
+      <picture><source type="image/avif" srcset={la} sizes="min(92vw, 1400px)" /><source type="image/webp" srcset={lw} sizes="min(92vw, 1400px)" /><img src={large.src} alt={alt} width={Math.min(1200, src.width)} height={H} loading="lazy" decoding="async" /></picture>
+      <figcaption id={`${id}-c`}><b>{name}</b> {dims}</figcaption>
+    </figure>
+    <button class="shut" autofocus>Close</button>
+  </form>
+</dialog>
+<style>
+  .pic { margin: 0; }
+  .open { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
+  .open img { width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; }
+  figcaption { font-style: italic; font-size: clamp(14px, 0.2vw + 11.4px, 16px); line-height: 1.3; }
+  figcaption b { display: block; font-weight: 650; }
+  .pic figcaption { margin-top: 10px; }
+  /* The postcard: a cream border, square corners, a soft shadow; the caption printed in the border under the picture. */
+  .card { padding: clamp(8px, 0.7vw, 14px) clamp(8px, 0.7vw, 14px) clamp(10px, 0.8vw, 16px); background: #fffbf1; color: var(--navy); box-shadow: 0 1px 2px rgb(29 42 56 / 0.14), 0 10px 22px -10px rgb(29 42 56 / 0.4); }
+  .card figcaption { margin-top: clamp(8px, 0.7vw, 12px); }
+  :global(.night) .card { background: var(--cream); }
+
+  /* The dialog fills the screen; the picture sits in the middle, the button behind it closes on a tap outside. */
+  .big { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: none; color: var(--navy); overflow: hidden; }
+  .big::backdrop { background: rgb(29 42 56 / 0.88); }
+  :global(html:has(.big[open])) { overflow: hidden; }
+  .big form { position: relative; display: grid; place-items: center; width: 100%; height: 100%; padding: 72px 4vw 28px; }
+  .out { position: absolute; inset: 0; border: 0; background: none; cursor: zoom-out; }
+  .big figure { position: relative; margin: 0; max-width: min(92vw, 1400px); }
+  .big figure:not(.card) { color: var(--cream); }
+  .big figure:not(.card) figcaption { margin-top: 12px; }
+  .big img { width: auto; max-width: 100%; max-height: calc(100dvh - 190px); }
+  .shut { position: absolute; top: 14px; right: 4vw; min-height: 44px; padding: 0 20px; border: 0; background: var(--cream); color: var(--navy); font: inherit; font-weight: 650; cursor: pointer; }
+  .shut:focus-visible { outline-color: var(--cream); }
+</style>

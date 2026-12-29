@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import Hero from '../components/Hero.astro';
 import HeroPreload from '../components/HeroPreload.astro';
 import Sizes from '../components/Sizes.astro';
+import SeeIt from '../components/SeeIt.astro';
 import Pace from '../components/Pace.astro';
 import Spread from '../components/Spread.astro';
 import Biscuit from '../components/Biscuit.astro';
@@ -19,6 +20,7 @@ const jsonLd = { '@context': 'https://schema.org', '@type': 'HomeAndConstruction
   <HeroPreload slot="head" />
   <Hero />
   <Sizes />
+  <SeeIt />
   <Pace />
   <Spread />
   {story.on && <Biscuit />}

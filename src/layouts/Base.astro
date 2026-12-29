@@ -101,7 +101,7 @@ const og = new URL((await getImage({ src: scene, width: 1200, height: 630, fit: 
   // Closes on Escape, on a tap on a link, on a tap outside, and when the screen grows past the phone layout.
   const header = document.querySelector('header')!, button = header.querySelector<HTMLButtonElement>('.menu')!, nav = header.querySelector('nav')!;
   const phone = matchMedia('(max-width: 700px)');
-  const isOpen = () => button.getAttribute('aria-expanded') === 'true';
+  const isOpen = () => header.classList.contains('open');
   const set = (open: boolean, focusButton = false) => {
     header.classList.toggle('open', open);
     button.setAttribute('aria-expanded', String(open));
@@ -115,9 +115,9 @@ const og = new URL((await getImage({ src: scene, width: 1200, height: 630, fit: 
     if (!isOpen()) return;
     if (e.key === 'Escape') { e.preventDefault(); set(false, true); return; }
     if (e.key !== 'Tab') return;
-    const ring = [button, ...nav.querySelectorAll<HTMLAnchorElement>('a')], first = ring[0], last = ring[ring.length - 1];
-    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    // At the last stop Tab goes round to the first; at the first, Shift+Tab goes round to the last.
+    const ring = [button, ...nav.querySelectorAll<HTMLAnchorElement>('a')], end = e.shiftKey ? 0 : -1;
+    if (document.activeElement === ring.at(end)) { e.preventDefault(); ring.at(-1 - end)!.focus(); }
   });
   // Focus that lands outside (a click elsewhere, the browser's own controls) closes the menu rather than leaving it open behind.
   document.addEventListener('focusin', (e) => { if (isOpen() && !header.contains(e.target as Node)) set(false); });

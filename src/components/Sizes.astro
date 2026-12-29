@@ -2,7 +2,7 @@
 // The menu: three sizes with their prices, and a site plan with the chosen one drawn to scale. Everything below is
 // in feet; one foot on the page is --ft, worked out from the viewport. Sizes are the water, not the outside walls.
 import { getImage } from 'astro:assets';
-import { sizes, DEPTH, priceNote, addOns, financing, pastWork, placeholderHref } from '../site';
+import { sizes, DEPTH, priceNote, addOns, financing, placeholderHref } from '../site';
 import dayWater from '../assets/art/plan-water-day.webp';
 import nightWater from '../assets/art/plan-water-night.webp';
 
@@ -93,7 +93,6 @@ const plan = [
         <span class="dim y">{sizes.map((s) => <b data-s={s.id}>{feet(s.h)}</b>)}</span>
       </div>
     </div>
-    <p class="trust"><a href={pastWork.url ?? placeholderHref('past-work')}>We used to build really big pools.</a> We went on a diet.</p>
   </div>
 </section>
 <script>
@@ -141,8 +140,6 @@ const plan = [
   /* Not the lemon: that is for the main button. A plain outlined one, square like the rest. */
   .pay { display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; border: 1.5px solid currentColor; font-weight: 650; text-decoration: none; white-space: nowrap; transition: background-color 0.2s, color 0.2s; }
   .pay:hover { background: var(--ink); color: var(--paper); }
-  .trust { margin-top: clamp(16px, 1.6vw, 28px); font-style: italic; }
-  .trust a { text-underline-offset: 4px; }
   .facts { margin-top: 10px; font-style: italic; }
   .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
@@ -180,6 +177,6 @@ const plan = [
   }
   /* Not laid out until it comes near the screen. The estimate is the content height, fitted to measurements; once seen, the real height is kept. */
   .sizes { content-visibility: auto; contain-intrinsic-block-size: auto max(870px, calc(780px + 7.5vw)); }
-  @media (max-width: 900px) { .sizes { contain-intrinsic-block-size: auto calc(810px + 97.7vw); } }
-  @media (max-width: 700px) { .sizes { contain-intrinsic-block-size: auto calc(1130px + 50vw); } }
+  @media (max-width: 900px) { .sizes { contain-intrinsic-block-size: auto calc(768px + 97.7vw); } }
+  @media (max-width: 700px) { .sizes { contain-intrinsic-block-size: auto calc(1080px + 50vw); } }
 </style>

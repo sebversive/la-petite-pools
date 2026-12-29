@@ -1,3 +1,5 @@
+import { readdirSync } from 'node:fs';
+
 // One place for every fact that changes after the first call.
 // Anything the client has not confirmed is null (or listed under CONFIRM) and shows on the page plainly as a
 // placeholder. The build refuses to go live while any placeholder is left (see the end of this file).
@@ -66,8 +68,14 @@ export const pace = { water: 'Water in about ten working days.', slots: 'We buil
 
 // Financing through a lender with soft credit checks. PLACEHOLDER link until the lender gives one.
 export const financing = { url: null as string | null };
-// The past-work page the trust line links to. PLACEHOLDER until it exists.
-export const pastWork = { url: null as string | null };
+// The past-work page the trust line links to.
+export const pastWork = { url: '/past-work/' as string | null };
+// The concept renders, by file name in src/assets/renders/, in the order they show. The past-work photographs are
+// whatever is in src/assets/past-work/. Until they arrive, drawn PLACEHOLDERS stand in (see src/gallery.ts).
+export const renderFiles = ['trempette', 'riviera', 'grande-petite', 'sun-deck', 'bench'] as const;
+const PHOTO = /\.(jpe?g|png|webp|avif)$/i;
+// Read from the project folder, which is where every build runs. A folder it cannot read counts as empty.
+const dropped = (dir: string) => { try { return readdirSync(`src/assets/${dir}`).filter((f) => PHOTO.test(f)).map((f) => f.replace(PHOTO, '')); } catch { return []; } };
 // Where a placeholder link points meanwhile: nowhere real, and obviously so.
 export const placeholderHref = (what: string) => `#placeholder-${what}`;
 
@@ -80,5 +88,7 @@ const open = [
   ...(addOnsConfirmed ? [] : ['add-ons']),
   ...(financing.url ? [] : ['financing link']),
   ...(pastWork.url ? [] : ['past-work link']),
+  ...renderFiles.filter((f) => !dropped('renders').includes(f)).map((f) => `${f} render`),
+  ...(dropped('past-work').length >= 3 ? [] : ['past-work photos (at least three)']),
 ];
 if (site.live && open.length) throw new Error(`site.live is true, but these are still placeholders: ${open.join(', ')}.`);
