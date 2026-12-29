@@ -9,9 +9,11 @@ No city, state or region names anywhere.
 **Title tag:** Small Pools and Plunge Pools | La Petite Pools
 **Description:** La Petite designs and builds custom small pools and plunge pools for backyards that were told they were too little.
 
-**H1:** one of two, chosen by `headline` in `src/site.ts`. Run `npm run fonts` after changing either.
-- `shrunk` (the default): Honey, we shrunk the pool
-- `afternoons`: Small pools for long afternoons
+**H1:** one of four, chosen by `headline` in `src/site.ts`. Run `npm run fonts` after changing any of them.
+- `afternoons` (the default): Small pools for long afternoons
+- `shrunk`: Honey, we shrunk the pool
+- `party`: We shrank the pool. Kept the party.
+- `summer`: Less pool. Same summer.
 **Under it:** Custom small pools and plunge pools for backyards that were told they were too little.
 **Action:** Plan your pool
 
@@ -63,12 +65,13 @@ All of these live in `src/site.ts`. Anything not yet confirmed shows on the page
 - How small is small? Around 8 by 12 feet up to about 12 by 20. Below that you want a hot tub. Above that you want a different company.
 - Will it fit with the city's impervious cover rules? Often, yes, and it is a big reason to go small. We work out your number before you fall in love with a drawing.
 - Can we use it in winter? Less water takes less energy to heat, so a small pool is a reasonable thing to keep warm in January. A chiller earns its keep in August.
-- Can we swim in it? Stand, float, and keep your hat dry. If you want laps, add a swim jet.
+- Is it deep enough to swim in? Every pool we build is 48 inches deep: enough to stand, float, and keep your hat dry. If you want laps, a swim jet gives you a current to swim against.
+- Plunge pool or small pool? Here, two names for the same pool. Every one is 48 inches deep and stands partly above the lawn, with a wall wide enough to sit on. What changes is the length, and what you put around it.
 - What does it cost? It depends on access, rock, equipment and decking more than on size. Link to the cost page.
 
 **Form heading:** Tell us about the yard
 **Under it:** A few quick things. We reply with whether it fits and what happens next.
-**Fields:** name, email, phone (optional), ZIP, size, interested in financing (yes or no), add-ons you are curious about.
+**Fields:** name, email, phone number (required; if it is missing or short: "Please enter a phone number with area code. We call to book the site visit."), ZIP, size, interested in financing (yes or no), add-ons you are curious about.
 **Button:** Send my yard
 **Thanks page:** Got it. Go sit in the shade.
 **404:** Someone drained this page.
@@ -77,8 +80,7 @@ All of these live in `src/site.ts`. Anything not yet confirmed shows on the page
 
 **Title tag:** Plunge Pools | La Petite Pools
 **H1:** Plunge pools
-Note since the call: our pools stand partly above grade, so reword "in-ground" before this page is built.
-**Lead:** A plunge pool is a small in-ground pool built for sitting, standing and cooling off. In a city with small lots and long summers, it is usually the right amount of pool.
+**Lead:** A plunge pool is a small pool, 48 inches deep and standing partly above ground, built for sitting, standing and cooling off. In a city with small lots and long summers, it is usually the right amount of pool.
 
 Sections: what size works, impervious cover in plain words, tight gates and protected trees, warm in January and cold in August, plunge pool or small pool.
 

@@ -11,7 +11,7 @@ Read `docs/COPY.md` and look at `docs/reference/brand-board.jpg` before designin
 ## No locations
 
 No city, state or region names anywhere on the site: headline, copy, alt text, titles, descriptions, page addresses, file names or structured data.
-- The headline is one of two in `src/site.ts` (`headline`): "Honey, we shrunk the pool" (the default) or "Small pools for long afternoons".
+- The headline is one of four in `src/site.ts` (`headline`): "Small pools for long afternoons" (the default), "Honey, we shrunk the pool", "We shrank the pool. Kept the party." or "Less pool. Same summer." Each has its two-line break in `Hero.astro`.
 - The pages are `/plunge-pools/` and `/small-pool-cost/`.
 - `city` and `region` in `src/site.ts` stay empty, and so does each builder's `serviceArea` until Seb confirms it.
 - JSON-LD has no `address` and no `areaServed`.
@@ -116,7 +116,8 @@ Below 700 px the header nav becomes a panel behind a menu button: a real button 
 - Nothing reads layout in JavaScript at load. The hero lettering and the plan are sized in viewport units, not container queries.
 - Sections below the hero use `content-visibility: auto`, each with its own size estimate at the end of its component. The estimate is the content height without padding. If a section's layout changes, re-measure and refit it.
 - In-page links glide through `src/scripts/glide.ts`, which re-aims every frame because sections settle their heights on the way.
-- The hero headline's letters are cut from Yellowtail by `npm run fonts` into `src/assets/fonts/` and ride inside the CSS. It cuts the letters of both headlines in `src/site.ts`, so switching needs nothing else; run it again whenever either changes.
+- The hero headline's letters are cut from Yellowtail by `npm run fonts` into `src/assets/fonts/` and ride inside the CSS. It cuts the letters of every headline in `src/site.ts`, so switching needs nothing else; run it again whenever one changes.
+- The hero lettering is sized from the window's width, and shrinks (by a third at most) in a window short for its width, so the headline, the line under it and the button show without scrolling on a laptop. Check 1366 by 768 and 1440 by 900 screens with the browser's own bars counted: windows of about 1366 by 610 to 660 and 1440 by 720 to 790.
 - Every other font swaps in over Arial stretched to its width (fallback faces at the top of `src/styles.css`). Anything right-aligned or centered that holds text above the fold needs a fixed width, or it moves at the swap.
 
 ## Accessibility
@@ -125,13 +126,14 @@ WCAG AA contrast, checked against the brightest part of the picture behind any t
 
 ## Form
 
-Netlify Forms: `data-netlify="true"`, hidden `form-name`, honeypot, posts to `/thanks/`. Fields: name, email, phone (optional), ZIP, size, financing interest (yes or no), add-ons of interest (`addons[]`).
+Netlify Forms: `data-netlify="true"`, hidden `form-name`, honeypot, posts to `/thanks/`. Fields: name, email, phone (required, ten digits; a message under it when it is missing or wrong, shown by `:user-invalid` with no script), ZIP, size, financing interest (yes or no), add-ons of interest (`addons[]`).
 
 ## Brand rules
 
 - Never write "Tiny Pool" or "Tiny Pools" anywhere, including alt text and meta tags. A competitor owns the trademark. Say small pool or plunge pool.
 - Never mention Slim Aarons on the site and never use his photographs. He is a reference only.
-- Never mention or link ICF Pools. Separate brand, separate site.
+- Past work: the page may show the builders' past larger pools as proof of experience. Never name ICF Pools and never link icf-pools.com, on that page or anywhere.
+- Every pool is 48 inches deep (`DEPTH`) and stands partly above ground. Never call one in-ground, and never promise a deeper end.
 - Never caption a stock photograph or an illustration as a pool La Petite built.
 
 ## Working here

@@ -14,7 +14,7 @@ Add this to the end of every prompt if you are generating images:
 
 | File | Shape | Prompt |
 |---|---|---|
-| `hero-day` | 3:2 landscape | Wide view across a small rectangular in-ground plunge pool, about 10 by 16 feet, set in pale limestone paving behind a low flat-roofed midcentury house. Blue and white striped parasol and two white loungers on the right. A woman in a wide straw hat and yellow caftan seen from behind at the pool edge. Pool fills the lower half. Calm open sky and wall at upper left with room for a headline. |
+| `hero-day` | 3:2 landscape | Wide view across a small rectangular plunge pool standing partly above ground, about 10 by 16 feet, set in pale limestone paving behind a low flat-roofed midcentury house. Blue and white striped parasol and two white loungers on the right. A woman in a wide straw hat and yellow caftan seen from behind at the pool edge. Pool fills the lower half. Calm open sky and wall at upper left with room for a headline. |
 | `hero-night` | 3:2 landscape | Edit of `hero-day`, same camera and framing, late blue dusk, pool lit from within, warm lamps inside the house, nobody in frame. |
 | `hero-portrait` | 4:5 portrait | Same scene as `hero-day` framed tall for a phone. Pool in the lower half, parasol above right, open sky at the top. |
 | `lunch` | 3:2 landscape | Long lunch beside a small pool, four stylish friends in their fifties and sixties around a white table, half-finished plates, a jug of lemonade, citrus, one person laughing with her head turned away. |
