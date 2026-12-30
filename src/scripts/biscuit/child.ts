@@ -1,5 +1,5 @@
-// The two children who come running: one in a striped top and a straw hat, one in a coral dress and a
-// white hat. No ink line: only Biscuit has one. A child faces +x in its own space, y up, z to its right,
+// The two children who come running: hers, the woman's in the pool, with her skin and her navy hair. One in a
+// striped top and a straw hat, one in a coral dress and a white hat. No ink line: only Biscuit has one. A child faces +x in its own space, y up, z to its right,
 // with its feet at the origin. Arms and legs are two-part limbs, aimed at points.
 import * as THREE from 'three';
 import { piece, merge, tag, type Look } from './geo';
@@ -25,7 +25,7 @@ export interface ChildPose {
 export type Kid = 'stripes' | 'dress';
 
 export function makeChild(paint: THREE.Material, kind: Kid) {
-  const skin: Look = { a: kind === 'stripes' ? 'skinB' : 'skinA', tint: 1 };
+  const skin: Look = { a: 'skinC', tint: 1 };   // their mother's
   const root = new THREE.Group();
   root.scale.setScalar(TALL[kind]);
   const hips = new THREE.Group();

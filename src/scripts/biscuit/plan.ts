@@ -13,7 +13,7 @@ export const scenes = [
   { id: 'shake', from: 0.59, to: 0.71, still: 0.66, cap: 'He shares.',
     alt: 'On the wooden deck by the parasol Biscuit shakes himself off in a spray of droplets.' },
   { id: 'fans', from: 0.71, to: 0.86, still: 0.81, cap: 'Word gets around.',
-    alt: 'Two children in sun hats, in from next door through the gate in the fence, crouch either side of Biscuit to hug him.' },
+    alt: 'The woman\'s two children, in sun hats, run out of her back door and across the lawn, and crouch either side of Biscuit to hug him.' },
   { id: 'seat', from: 0.86, to: 1, still: 0.95, tall: true, cap: 'She stays in. Best seat there is.',
     alt: 'Still in the water, the woman rests her arms on the near edge of the pool with her chin on her hands, smiling, while across the pool behind her two children hug Biscuit.' },
 ];

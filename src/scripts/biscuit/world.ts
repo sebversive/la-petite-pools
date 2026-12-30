@@ -1,7 +1,7 @@
 // The back yard from the paintings, built once and merged into one shape: The Riviera standing partly above the
 // lawn, its white coping a seat's height up, a cedar sun deck along the east side with the parasol and the empty
-// lounger, a cedar privacy fence all round with its gate open at the north-east corner, live oaks, agave, and the
-// neighbors' gable roofs over the fence.
+// lounger, a cedar privacy fence on three sides, her own house across the fourth, the south, with its back door open,
+// live oaks, agave, and the neighbors' gable roofs over the fence.
 import * as THREE from 'three';
 import { piece, tag, at, merge, twoSided, Rounded, type Look } from './geo';
 import { POOL, pal } from './paint';
@@ -13,8 +13,10 @@ export const LAWN = -1.05;     // the lawn: the coping stands a seat's height, a
 const COP = 1;                 // coping width: 12 in
 export const PARASOL = new THREE.Vector3(11.6, DECK, 1.2);
 export const WALL_Z = -13;     // the fence, north
-export const GAP = [10.5, 13]; // the gate the children come through
-const YARD = { w: -17, e: 17.5, s: 20, top: 4.95 }; // inside of the fence, west, east and south; the height of its top, 6 ft above the lawn
+const YARD = { w: -17, e: 17.5, s: 20, top: 4.95 }; // inside of the fence, west and east; the back of her house, south; the fence top, 6 ft above the lawn
+// Her back door, in the back wall of the house, near its west end, with a low step in front: where her children run out.
+export const DOOR = { x: -13, z: YARD.s, w: 3, h: 6.8, step: 0.24 };
+const NW_STEPS = [-11.9, -9.1];  // two steps up onto the deck at its north-west corner, where the children come up off the lawn
 const EAST = X1 + COP, DECK_S = 14; // the deck runs from the coping to the east fence, and south to here
 
 const flat = (w: number, d: number, sx = 1, sz = 1) => new THREE.PlaneGeometry(w, d, sx, sz).rotateX(-Math.PI / 2);
@@ -39,8 +41,9 @@ function deck(): THREE.BufferGeometry[] {
   // two steps down to the lawn on its west side, south of the pool
   slab(EAST - 0.6, EAST, LAWN, DECK - 0.5, 8.6, 11.4);
   slab(EAST - 1.2, EAST - 0.6, LAWN, DECK - 1, 8.6, 11.4);
-  // a landing through the gate, where the children come in from the next yard
-  slab(GAP[0], GAP[1], -0.3, DECK, N - 1.25, N);
+  // and two more at its north-west corner, off the lawn north of the pool
+  slab(EAST - 0.6, EAST, LAWN, DECK - 0.5, NW_STEPS[0], NW_STEPS[1]);
+  slab(EAST - 1.2, EAST - 0.6, LAWN, DECK - 1, NW_STEPS[0], NW_STEPS[1]);
   // coping: a white slab all round, standing proud of the deck, its lip just over the water
   const C: Look = { a: 'coping', occ: 0 };
   const t = 0.13, y = 0.5 - t / 2;
@@ -70,13 +73,13 @@ function pool(): THREE.BufferGeometry[] {
   return out;
 }
 
-// The privacy fence: dog-eared cedar boards on the line of the yard, posts and two rails on our side, and the gate
-// standing open outward into the next yard.
+// The privacy fence: dog-eared cedar boards on the line of the yard, posts and two rails on our side, north, west and
+// east. Her house closes the south side.
 function fence(): THREE.BufferGeometry[] {
   const out: THREE.BufferGeometry[] = [];
   const T = 0.07, BW = 0.5, H = YARD.top - LAWN, N = WALL_Z;
   const board = (h: number) => new THREE.ExtrudeGeometry(new THREE.Shape([0, 0, 0.24, 0, 0.24, h - 0.09, 0.15, h, -0.15, h, -0.24, h - 0.09, -0.24, 0].reduce<THREE.Vector2[]>((a, v, i, l) => (i % 2 ? a : [...a, new THREE.Vector2(v, l[i + 1])]), [])), { depth: T, bevelEnabled: false }).translate(0, 0, -T / 2);
-  const tall = board(H), gate = board(YARD.top - 0.1 - DECK);
+  const tall = board(H);
   const tones = ['wood', 'wood', 'woodB', 'wood', 'woodLight', 'wood', 'woodB', 'wood'];
   const tone = (i: number) => ({ a: tones[(i * 5 + (i >> 2)) % tones.length], tint: 1 } as Look);
   let n = 0;
@@ -87,23 +90,22 @@ function fence(): THREE.BufferGeometry[] {
     for (const ry of [LAWN + 0.9, YARD.top - 0.9]) out.push(piece(new THREE.BoxGeometry(alongX ? len : 0.13, 0.3, alongX ? 0.13 : len), rail, alongX ? mid : c + inward * 0.065, ry, alongX ? c + inward * 0.065 : mid));
     for (let v = a; v <= b + 0.01; v += len / Math.max(1, Math.round(len / 8))) out.push(piece(new THREE.BoxGeometry(0.33, H + 0.12, 0.33), post, alongX ? v : c + inward * 0.17, LAWN + (H + 0.12) / 2, alongX ? c + inward * 0.17 : v));
   };
-  run(YARD.w, GAP[0], N, true, 1);
-  run(GAP[1], YARD.e, N, true, 1);
+  run(YARD.w, YARD.e, N, true, 1);
   run(N, YARD.s, YARD.e, false, -1);
   run(N, YARD.s, YARD.w, false, 1);
-  run(YARD.w, YARD.e, YARD.s, true, -1);
-  // the gate, hung on the east post and swung out into the next yard, clear of the way the children come
-  const th = 0.96, dx = Math.cos(th), dz = -Math.sin(th);
-  for (let i = 0; i < 5; i++) out.push(piece(gate.clone(), tone(i + 3), GAP[1] - 0.1 + dx * (0.25 + i * 0.5), DECK - 0.05, N - 0.1 + dz * (0.25 + i * 0.5), 0, th, 0));
-  for (const ry of [DECK + 0.6, YARD.top - 0.8]) out.push(piece(new THREE.BoxGeometry(2.4, 0.28, 0.1), { a: 'woodB', tint: 1 }, GAP[1] - 0.1 + dx * 1.3 - dz * 0.09, ry, N - 0.1 + dz * 1.3 + dx * 0.09, 0, th, 0));
   return out;
 }
 
 // The lawn: down at LAWN inside the fence (drawn in deck()), and beyond it the next yards, rising a little.
 const rise = (z: number) => 1.6 * THREE.MathUtils.smoothstep(-z, 16, 60);
-// Where the ground is for someone walking in from the next yard (north of z -30): the grass, then a small step up
-// onto the landing through the gate and the deck.
-export const groundAt = (z: number) => THREE.MathUtils.lerp(0.2 + rise(z), DECK, THREE.MathUtils.smoothstep(z, WALL_Z - 1.6, WALL_Z - 1.1));
+// Where the ground is inside the yard, for the children running from her back door: the step at the door, the lawn,
+// and up the north-west steps onto the deck.
+export const groundAt = (x: number, z: number) => {
+  const { smoothstep: ss, lerp } = THREE.MathUtils;
+  const deck = z < DECK_S ? ss(x, EAST - 1.35, EAST) : 0;
+  const step = Math.abs(x - DOOR.x) < DOOR.w / 2 + 0.7 ? DOOR.step * ss(z, YARD.s - 1.25, YARD.s - 1.05) : 0;
+  return Math.max(lerp(LAWN, DECK, deck), LAWN + step);
+};
 function lawn(): THREE.BufferGeometry[] {
   const g = flat(220, 200, 110, 100);
   const p = g.attributes.position as THREE.BufferAttribute;
@@ -118,24 +120,26 @@ function lawn(): THREE.BufferGeometry[] {
   return [tag(g, { a: '#B3CBA3', b: '#BDD3AC', kind: 4, tint: 2 })];
 }
 
+// A gable: the wall triangle, then the two roof slopes overhanging it, the ridge along x (along z when turned).
+function gableRoof(out: THREE.BufferGeometry[], gx: number, gz: number, gy: number, len: number, span: number, rise: number, turned = false, back = 0) {
+  const wall = { a: 'wall' } as Look, shingle = { a: 'roof', b: 'roofShade', kind: 1, stripe: (p: THREE.Vector3) => p.y / 0.42 } as Look;
+  const tri = new THREE.ExtrudeGeometry(new THREE.Shape([new THREE.Vector2(-span / 2, 0), new THREE.Vector2(span / 2, 0), new THREE.Vector2(0, rise)]), { depth: len, bevelEnabled: false }).translate(0, 0, -len / 2 - back / 2);
+  out.push(piece(tri, wall, gx, gy, gz, 0, turned ? 0 : Math.PI / 2, 0));
+  const a = Math.atan2(rise, span / 2), o = 0.7, run = (span / 2 + o) / Math.cos(a);
+  for (const side of [1, -1]) {
+    const slope = new THREE.BoxGeometry(len + 2 * o + back, 0.22, run).translate(0, 0.11, side * run / 2);
+    at(slope, 0, 0, 0, side * a, 0, 0);
+    if (turned) at(slope, 0, 0, 0, 0, Math.PI / 2, 0);
+    out.push(tag(slope.translate(gx, gy + rise + 0.02, gz - (turned ? back / 2 : 0)), shingle));
+  }
+}
+
 // A neighbor's house, the back of it: white walls, a gable roof of grey-blue shingle with its ridge along x,
 // a chimney, and, where wing is given, a gable end turned toward us with a window in it.
 function house(cx: number, cz: number, w: number, d: number, h: number, wing?: { x: number; w: number }): THREE.BufferGeometry[] {
   const out: THREE.BufferGeometry[] = [];
   const y = 0.2 + rise(cz), wall = { a: 'wall' } as Look, glass = { a: 'glassDeep' } as Look;
-  const shingle = { a: 'roof', b: 'roofShade', kind: 1, stripe: (p: THREE.Vector3) => p.y / 0.42 } as Look;
-  // a gable: the wall triangle, then the two roof slopes overhanging it, the ridge along x (along z when turned)
-  const gable = (gx: number, gz: number, gy: number, len: number, span: number, rise: number, turned: boolean, back = 0) => {
-    const tri = new THREE.ExtrudeGeometry(new THREE.Shape([new THREE.Vector2(-span / 2, 0), new THREE.Vector2(span / 2, 0), new THREE.Vector2(0, rise)]), { depth: len, bevelEnabled: false }).translate(0, 0, -len / 2 - back / 2);
-    out.push(piece(tri, wall, gx, gy, gz, 0, turned ? 0 : Math.PI / 2, 0));
-    const a = Math.atan2(rise, span / 2), o = 0.7, run = (span / 2 + o) / Math.cos(a);
-    for (const side of [1, -1]) {
-      const slope = new THREE.BoxGeometry(len + 2 * o + back, 0.22, run).translate(0, 0.11, side * run / 2);
-      at(slope, 0, 0, 0, side * a, 0, 0);
-      if (turned) at(slope, 0, 0, 0, 0, Math.PI / 2, 0);
-      out.push(tag(slope.translate(gx + (turned ? 0 : 0), gy + rise + 0.02, gz - (turned ? back / 2 : 0)), shingle));
-    }
-  };
+  const gable = (gx: number, gz: number, gy: number, len: number, span: number, rise: number, turned: boolean, back = 0) => gableRoof(out, gx, gz, gy, len, span, rise, turned, back);
   out.push(piece(new THREE.BoxGeometry(w, h, d), wall, cx, y + h / 2, cz));
   gable(cx, cz, y + h, w, d, d * 0.42, false);
   out.push(piece(new THREE.BoxGeometry(1.8, 5, 1.8), wall, cx + w * 0.28, y + h + d * 0.3, cz - d * 0.18), piece(new THREE.BoxGeometry(2.2, 0.35, 2.2), { a: 'copingShade' }, cx + w * 0.28, y + h + d * 0.3 + 2.6, cz - d * 0.18));
@@ -147,6 +151,23 @@ function house(cx: number, cz: number, w: number, d: number, h: number, wing?: {
     out.push(piece(new THREE.BoxGeometry(2.4, 3.2, 0.2), glass, cx + wing.x, y + h * 0.48, wz + wd / 2 + 0.02));
     out.push(piece(new THREE.BoxGeometry(1.4, 1.6, 0.2), glass, cx + wing.x, y + h + wing.w * 0.2, wz + wd / 2 + 0.02));
   }
+  return out;
+}
+
+// Her house, the back of it, across the south side of the yard: white walls, a gable roof of grey-blue shingle with its
+// ridge along x, windows, and the back door standing open on a low step. Out of sight behind the lens until scene 6.
+function home(): THREE.BufferGeometry[] {
+  const out: THREE.BufferGeometry[] = [];
+  const w = 44, d = 24, h = 9.5, y = LAWN, z = YARD.s, cz = z + d / 2, wall = { a: 'wall' } as Look, glass = { a: 'glassDeep' } as Look;
+  out.push(piece(new THREE.BoxGeometry(w, h, d), wall, 0, y + h / 2, cz));
+  gableRoof(out, 0, cz, y + h, w, d, 8);
+  [[-3.5, 4.2], [5, 4.2], [13.5, 2.8]].forEach(([x, ww]) => out.push(piece(new THREE.BoxGeometry(ww, 3.6, 0.2), glass, x, y + 5, z - 0.02)));
+  // the doorway, dark inside, in a white frame, the door swung out on its east side, clear of the fence, and the step
+  const { x: dx, w: dw, h: dh, step } = DOOR;
+  out.push(piece(new THREE.BoxGeometry(dw + 0.5, dh + 0.25, 0.12), { a: 'coping' }, dx, y + (dh + 0.25) / 2, z - 0.03));
+  out.push(piece(new THREE.BoxGeometry(dw, dh, 0.14), { a: 'navy' }, dx, y + dh / 2, z - 0.05));
+  out.push(piece(new THREE.BoxGeometry(dw, dh - 0.1, 0.14), { a: 'parasol' }, dx + dw / 2 + 0.25 + dw / 2 * Math.cos(0.35), y + dh / 2, z - 0.1 - dw / 2 * Math.sin(0.35), 0, 0.35, 0));
+  out.push(piece(new THREE.BoxGeometry(dw + 1.4, step, 1.2), { a: 'coping' }, dx, y + step / 2, z - 0.6));
   return out;
 }
 
@@ -247,7 +268,7 @@ function lounger(): THREE.BufferGeometry[] {
 
 // Everything that never moves, as one shape. Also returned: the parts that cast the static shadows.
 export function buildWorld() {
-  const parts = [...deck(), ...pool(), ...fence(), ...lawn(), ...parasol(), ...lounger(),
+  const parts = [...deck(), ...pool(), ...fence(), ...lawn(), ...parasol(), ...lounger(), ...home(),
     ...house(-8, -40, 28, 12, 9, { x: 7, w: 8 }), ...house(27, -57, 20, 11, 8.5), ...house(-50, -66, 22, 11, 8.5),
     ...oak(-44, -50, 1.35, 1), ...oak(-26, -80, 1.2, 2), ...oak(12, -74, 1.4, 3), ...oak(50, -42, 1.3, 4), ...oak(29, -8, 1, 5), ...oak(-30, -4, 0.95, 6), ...oak(-4, -92, 1.2, 7),
     ...oak(-6, 33, 1.15, 8), ...oak(22, 31, 1, 9),
