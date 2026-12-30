@@ -1,5 +1,8 @@
 import { limb, shape, line, clip } from './brush.js';
 
+// Draw body s times its size about the point x, y, which stays where it is.
+const about = (x, y, s, body) => `<g transform="translate(${x} ${y}) scale(${s}) translate(${-x} ${-y})">${body}</g>`;
+
 // Tall woman in a striped caftan, perched on the pool's raised wall, facing us. Seen from the front her lap is foreshortened to almost
 // nothing, so her knees sit just under her waist at the wall's edge and her shins hang the whole height of the wall.
 // One hand flat on the coping, a lemonade on her knee. 0,0 is the wall's front edge under her, level with her hips;
@@ -16,7 +19,8 @@ export const sitter = (c) => {
     // shins down the face of the wall, slanting together, sandals on the lawn
     limb([[-17, 24, 17], [-18.5, 40, 17.5], [-21, 60, 14], [-23.5, 78, 11], [-24.5, 85, 10.5]], c.skinAs),
     limb([[13, 24, 17], [11.5, 40, 17.5], [8, 60, 14], [4.5, 79, 11], [3.5, 86, 10.5]], c.skinA),
-    limb([[-15, 28, 13], [-18, 42, 8]], c.shadow, `opacity="${c.shadowO * 0.8}"`), limb([[14, 28, 13], [11, 42, 8]], c.shadow, `opacity="${c.shadowO * 0.6}"`),
+    // the soft shade under her knees, in a deeper tone of her own skin, never grey
+    limb([[-15, 28, 13], [-18, 42, 8]], c.skinAs, 'opacity=".16" style="mix-blend-mode:multiply"'), limb([[14, 28, 13], [11, 42, 8]], c.skinAs, 'opacity=".4"'),
     shape('M-31 86C-29 81-21 81-19 86L-18 94C-23 97-30 97-32 93Z', c.skinAs), shape('M-5 88C-3 83 8 83 10 88L11 96C6 99-1 99-6 95Z', c.skinA),
     line('M-30 87L-20 86.500M-4 89L9 88.500', c.navy, 2.4),
     // knees, just showing under the hem
@@ -45,11 +49,16 @@ export const sitter = (c) => {
     line('M-4-135.500Q0-133.500 4-135.500', c.lip, 2.6),
     shape('M11-166C24-159 24-141 16-132C15-143 14-154 9-164Z', c.navy),
     shape('M-16-157Q-8-161-1-156 6-161 15-157C15-147 6-144 1-151Q0-153-2-151C-8-144-16-147-16-157Z', c.navy),
+    // her hat, a real wide sun hat: the brim 1.5 times her shoulders, about 20 in across, drawn smaller about the middle of
+    // its lower edge so it still meets the top of her sunglasses; the crown just over her head, set down into the brim so
+    // its band stays hidden under it
     '<g transform="rotate(-5 0 -170)">',
-    shape('M-23-172C-21-195-10-204 4-203C20-201 27-189 26-170Z', c.straw), shape('M-23-172C-21-195-10-204 1-203C-8-194-10-183-8-170Z', c.strawShade),
-    shape('M-24-174Q2-165 26-170L26-179Q2-174-23-183Z', c.navy),
-    shape('M-86-162C-66-182-26-190 6-188C44-187 76-176 90-160C60-167 32-165 4-167C-24-169-58-168-86-162Z', c.straw),
-    shape('M-86-162C-58-168-24-169 4-167C32-165 60-167 90-160C62-159 32-157 4-159C-24-161-58-161-86-162Z', c.strawShade),
+    about(1.5, -142, 0.75,
+      shape('M-23-172C-21-195-10-204 4-203C20-201 27-189 26-170Z', c.straw) + shape('M-23-172C-21-195-10-204 1-203C-8-194-10-183-8-170Z', c.strawShade) +
+      shape('M-24-174Q2-165 26-170L26-179Q2-174-23-183Z', c.navy)),
+    about(4, -159, 0.554,
+      shape('M-86-162C-66-182-26-190 6-188C44-187 76-176 90-160C60-167 32-165 4-167C-24-169-58-168-86-162Z', c.straw) +
+      shape('M-86-162C-58-168-24-169 4-167C32-165 60-167 90-160C62-159 32-157 4-159C-24-161-58-161-86-162Z', c.strawShade)),
     '</g>',
   ].join('');
 };
@@ -118,8 +127,10 @@ export const recliner = (c, s = 'B') => {
     // hat
     shape('M150-228C156-250 172-258 188-250C202-242 204-230 200-216Z', c.straw), shape('M150-228C156-250 172-258 182-253C172-246 166-236 166-225Z', c.strawShade),
     shape('M150-229L201-215 200-224 153-237Z', c.white),
-    shape('M96-206C120-226 152-234 180-226C212-218 240-198 252-176C222-196 196-206 166-212C140-216 118-212 96-206Z', c.straw),
-    shape('M96-206C118-212 140-216 166-212C196-206 222-196 252-176C220-190 192-199 164-205C140-209 118-208 96-206Z', c.strawShade),
+    // the brim about 20 in across, drawn smaller about the point her hand holds, so the hand stays on it
+    about(182, -217, 0.76,
+      shape('M96-206C120-226 152-234 180-226C212-218 240-198 252-176C222-196 196-206 166-212C140-216 118-212 96-206Z', c.straw) +
+      shape('M96-206C118-212 140-216 166-212C196-206 222-196 252-176C220-190 192-199 164-205C140-209 118-208 96-206Z', c.strawShade)),
     '</g>',
     // near arm, resting, with the magazine open on her lap: a full upper arm, a slimmer forearm, a tapered hand
     shape('M-6-70L42-92 60-58 14-40Z', c.white), shape('M42-92L84-84 96-52 60-58Z', c.creamShade), shape('M4-68L36-82 46-64 16-50Z', c.aqua),
