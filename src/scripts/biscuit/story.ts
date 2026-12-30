@@ -19,9 +19,10 @@ const mix = (a: number, b: number, u: number) => a + (b - a) * u;
 // follows a smooth curve; it comes to rest only at keys marked stop. fov is the vertical angle on a 16:9 screen.
 // tall, where given, is the same moment framed for a phone held upright: [pos, tgt, vertical fov]. A key marked
 // phone is one only a phone held upright uses: a wide screen never sees it, so its camera path is left exactly as it was.
+// A key marked wide is the reverse: only screens wider than a phone held upright use it.
 // lead, where given, is the point the curve out of a key is drawn from in place of the key before it, so a move that
 // was approved keeps its exact curve when the way into it changes.
-interface Key { t: number; pos: THREE.Vector3; tgt: THREE.Vector3; fov: number; stop?: boolean; phone?: boolean; tall?: { pos: THREE.Vector3; tgt: THREE.Vector3; fov: number }; lead?: Key }
+interface Key { t: number; pos: THREE.Vector3; tgt: THREE.Vector3; fov: number; stop?: boolean; phone?: boolean; wide?: boolean; tall?: { pos: THREE.Vector3; tgt: THREE.Vector3; fov: number }; lead?: Key }
 const k = (t: number, pos: number[], tgt: number[], fov: number, stop = false, tall?: [number[], number[], number]): Key => ({
   t, pos: V(pos[0], pos[1], pos[2]), tgt: V(tgt[0], tgt[1], tgt[2]), fov, stop,
   tall: tall && { pos: V(tall[0][0], tall[0][1], tall[0][2]), tgt: V(tall[1][0], tall[1][1], tall[1][2]), fov: tall[2] },
@@ -41,6 +42,7 @@ const HUG = k(0, [10.15, 1.9, -4.0], [11.95, 1.45, -10.3], 38, true, [[10.0, 2.0
 const HUG_LEAD = k(0, [9.9, 3.0, 1.2], [6.0, 0.5, -11.5], 46, false, [[9.8, 3.0, -0.8], [-1.0, 0.2, -11.0], 56]);
 const at = (key: Key, t: number, stop = key.stop): Key => ({ ...key, t, stop });
 const phone = (t: number, pos: number[], tgt: number[], fov: number): Key => ({ ...k(t, pos, tgt, fov, false, [pos, tgt, fov]), phone: true });
+const wide = (t: number, pos: number[], tgt: number[], fov: number): Key => ({ ...k(t, pos, tgt, fov), wide: true });
 
 export const track: Key[] = [
   at(WIDE0, 0), WIDE1,
@@ -84,6 +86,8 @@ export const track: Key[] = [
   // a phone, too narrow for both as they spread out, goes with the one in front to him
   phone(0.765, [4.9, 4.1, -4.1], [13.7, 1.5, -7.8], 56),
   k(0.772, [5.6, 3.9, -4.0], [13.0, 2.1, -6.5], 48, false, [[5.6, 4.2, -4.2], [12.6, 1.6, -9.0], 56]),
+  // a wide screen stays up with them, hats and all, until they crouch to him, then comes down with them for the hug
+  wide(0.793, [9.6, 2.5, -3.1], [11.9, 2.6, -10.3], 47),
   { ...at(HUG, 0.8), lead: HUG_LEAD }, k(0.855, [10.35, 1.85, -4.6], [11.95, 1.45, -10.3], 37, true, [[10.15, 1.95, -4.4], [11.95, 1.3, -10.3], 53]),
   // Scene 7: back from the hug over the water and round to the near side of the pool, where she has her
   // arms on the coping and her chin on her hands: her close and low, the children and Biscuit across the pool
@@ -98,7 +102,7 @@ const widen = (fov: number, aspect: number) => aspect >= 16 / 9 ? fov
   : THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(fov) / 2) * Math.pow(16 / 9 / aspect, 0.52)));
 function onTrack(list: Key[], p: number, aspect: number) {
   const tall = aspect < 0.9;
-  const keys = list.filter((x) => tall || !x.phone).map((x) => (tall && x.tall ? { ...x, ...x.tall } : { ...x, fov: widen(x.fov, aspect) }));
+  const keys = list.filter((x) => (tall ? !x.wide : !x.phone)).map((x) => (tall && x.tall ? { ...x, ...x.tall } : { ...x, fov: widen(x.fov, aspect) }));
   let i = 0;
   while (i < keys.length - 2 && p > keys[i + 1].t) i++;
   const a = keys[i], b = keys[i + 1];
