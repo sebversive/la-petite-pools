@@ -19,7 +19,9 @@ const mix = (a: number, b: number, u: number) => a + (b - a) * u;
 // follows a smooth curve; it comes to rest only at keys marked stop. fov is the vertical angle on a 16:9 screen.
 // tall, where given, is the same moment framed for a phone held upright: [pos, tgt, vertical fov]. A key marked
 // phone is one only a phone held upright uses: a wide screen never sees it, so its camera path is left exactly as it was.
-interface Key { t: number; pos: THREE.Vector3; tgt: THREE.Vector3; fov: number; stop?: boolean; phone?: boolean; tall?: { pos: THREE.Vector3; tgt: THREE.Vector3; fov: number } }
+// lead, where given, is the point the curve out of a key is drawn from in place of the key before it, so a move that
+// was approved keeps its exact curve when the way into it changes.
+interface Key { t: number; pos: THREE.Vector3; tgt: THREE.Vector3; fov: number; stop?: boolean; phone?: boolean; tall?: { pos: THREE.Vector3; tgt: THREE.Vector3; fov: number }; lead?: Key }
 const k = (t: number, pos: number[], tgt: number[], fov: number, stop = false, tall?: [number[], number[], number]): Key => ({
   t, pos: V(pos[0], pos[1], pos[2]), tgt: V(tgt[0], tgt[1], tgt[2]), fov, stop,
   tall: tall && { pos: V(tall[0][0], tall[0][1], tall[0][2]), tgt: V(tall[1][0], tall[1][1], tall[1][2]), fov: tall[2] },
@@ -35,6 +37,8 @@ const UNDER1 = k(0, [-4.2, -1.9, 4.72], [-1.4, -0.95, 1.95], 55, false, [[-3.6, 
 const UNDER2 = k(0, [-4.4, -1.95, 4.72], [-1.15, -0.95, 1.55], 55, false, [[-3.8, -2.1, 4.72], [-1.3, -0.72, 1.8], 66]);
 const SHAKE = k(0, [8.7, 1.15, 6.4], [10.0, 0.75, 2.9], 40, true, [[8.9, 1.2, 6.2], [10.05, 1.0, 2.9], 58]);
 const HUG = k(0, [10.15, 1.9, -4.0], [11.95, 1.45, -10.3], 38, true, [[10.0, 2.0, -3.9], [11.95, 1.3, -10.3], 54]);
+// the slow push-in through the hug keeps the curve it was approved with, drawn from the camera that led into it then
+const HUG_LEAD = k(0, [9.9, 3.0, 1.2], [6.0, 0.5, -11.5], 46, false, [[9.8, 3.0, -0.8], [-1.0, 0.2, -11.0], 56]);
 const at = (key: Key, t: number, stop = key.stop): Key => ({ ...key, t, stop });
 const phone = (t: number, pos: number[], tgt: number[], fov: number): Key => ({ ...k(t, pos, tgt, fov, false, [pos, tgt, fov]), phone: true });
 
@@ -68,14 +72,19 @@ export const track: Key[] = [
   // Scene 5: down low in front of him as he plants his feet, close enough to be in range
   k(0.6, [7.5, 1.45, 6.9], [9.8, 0.55, 2.5], 42, false, [[6.9, 2.3, 8.3], [9.8, 0.55, 2.5], 56]),
   at(SHAKE, 0.622), at(SHAKE, 0.69),
-  // Scene 6: he hears the back door, and we turn with him, across the pool to her house, as her children run out of
-  // it; round with them up the west lawn and along the north one, by the fences, well clear of the pool, while he
-  // trots up the deck to meet them; and down to their level for the hug
+  // Scene 6: he hears the back door, and we come round him over the water's edge as he looks to her house at the end
+  // of the deck and her children run out of it; he trots off past us up the deck, they run straight up it toward us,
+  // between the parasol and the lounger, and we turn with them as they pass, to the far corner where he waits; and
+  // down to their level for the hug
   k(0.708, [8.75, 1.3, 6.45], [9.9, 0.85, 3.0], 40, false, [[8.95, 1.35, 6.25], [10.0, 1.0, 2.95], 58]),
-  k(0.722, [9.3, 2.3, 5.3], [-12.5, 1.4, 15.0], 44, false, [[9.5, 3.0, 6.0], [-12.8, 0.6, 16.0], 50]),
-  k(0.742, [9.45, 2.5, 2.6], [-13.5, 0.8, -2.0], 46, false, [[9.6, 3.2, 3.0], [-14.0, 0.4, -2.5], 54]),
-  k(0.765, [9.9, 3.0, 1.2], [6.0, 0.5, -11.5], 46, false, [[9.8, 3.0, -0.8], [-1.0, 0.2, -11.0], 56]),
-  at(HUG, 0.8), k(0.855, [10.35, 1.85, -4.6], [11.95, 1.45, -10.3], 37, true, [[10.15, 1.95, -4.4], [11.95, 1.3, -10.3], 53]),
+  k(0.716, [6.9, 1.9, 3.6], [11.5, 0.9, 2.0], 42, false, [[7.0, 2.3, 3.8], [11.3, 0.8, 2.3], 60]),
+  k(0.728, [7.3, 2.9, -2.0], [12.2, 0.9, 12.5], 48, false, [[7.3, 3.4, -2.2], [12.2, 0.8, 8.8], 58]),
+  k(0.745, [4.0, 3.6, -3.5], [13.6, 1.2, 5.0], 42, false, [[4.0, 4.0, -3.7], [13.6, 1.0, 6.0], 56]),
+  k(0.758, [4.1, 3.6, -3.7], [13.6, 1.3, 0.0], 42, false, [[4.1, 4.0, -3.9], [13.6, 1.0, -0.8], 56]),
+  // a phone, too narrow for both as they spread out, goes with the one in front to him
+  phone(0.765, [4.9, 4.1, -4.1], [13.7, 1.5, -7.8], 56),
+  k(0.772, [5.6, 3.9, -4.0], [13.0, 2.1, -6.5], 48, false, [[5.6, 4.2, -4.2], [12.6, 1.6, -9.0], 56]),
+  { ...at(HUG, 0.8), lead: HUG_LEAD }, k(0.855, [10.35, 1.85, -4.6], [11.95, 1.45, -10.3], 37, true, [[10.15, 1.95, -4.4], [11.95, 1.3, -10.3], 53]),
   // Scene 7: back from the hug over the water and round to the near side of the pool, where she has her
   // arms on the coping and her chin on her hands: her close and low, the children and Biscuit across the pool
   // behind her and higher. On a wide screen she is on the right, clear of the caption, the hug up on the left.
@@ -98,7 +107,8 @@ function onTrack(list: Key[], p: number, aspect: number) {
   if (a.stop && b.stop) u = u * u * (3 - 2 * u);
   else if (a.stop) u = u * u * (2 - u);
   else if (b.stop) u = 1 - (1 - u) * (1 - u) * (1 + u);
-  const pa = keys[Math.max(0, i - 1)], pb = keys[Math.min(keys.length - 1, i + 2)];
+  const lead = a.lead && (tall && a.lead.tall ? { ...a.lead, ...a.lead.tall } : a.lead);
+  const pa = lead ?? keys[Math.max(0, i - 1)], pb = keys[Math.min(keys.length - 1, i + 2)];
   const cr = (q: (x: Key) => THREE.Vector3, out: THREE.Vector3) => {
     const p0 = q(pa), p1 = q(a), p2 = q(b), p3 = q(pb);
     const u2 = u * u, u3 = u2 * u;
@@ -215,18 +225,18 @@ function outAt(p: number, t: number): DogPose {
 export const S5 = V(10.05, 0.45, 2.95), FACE5 = -1.8;
 export const SHAKE0 = 0.622, SHAKE1 = 0.69;
 
-// Scene 6: he hears her back door and turns to the house as her children run out, then trots up the east deck to
-// its far corner, meets them there as they come up off the lawn, spins, and sits facing us while they hug him.
-// The children keep to the lawn and that corner, well clear of the pool.
+// Scene 6: he hears her back door and looks round to the house as her children run out, then trots ahead of them up
+// the east deck to its far corner, where they catch him up as he spins and sits facing us, and they hug him. His trot
+// and spin take about as long as their run, so neither looks hurried.
 const F1 = V(10.2, 0.45, -1.0);
 export const M = V(11.9, 0.45, -10.3);         // where he sits for the hug
 const FACE6 = -2.25;                           // sitting, three-quarters to us, looking up at her
 const HOUSE = Math.atan2(-(DOOR.z - S5.z), DOOR.x - S5.x); // the way to her back door, from where he shook
-const TROT = 0.722, ARRIVE = 0.774, SPUN = 0.788;
+const TROT = 0.718, ARRIVE = 0.774, SPUN = 0.788;
 function fansDog(p: number, t: number): DogPose {
   const after: DogPose = { ...stand, x: S5.x, y: S5.y, z: S5.z, yaw: FACE5, head: 0.22, tail: 0.6, wag: 1 };
   // ears up and head round: he has heard something; and round he turns, to the house
-  const hear = smooth(0.703, 0.712, p), look = turn(FACE5, HOUSE, smooth(0.706, 0.718, p));
+  const hear = smooth(0.703, 0.71, p), look = turn(FACE5, HOUSE, smooth(0.703, 0.711, p));
   if (p < TROT) return { ...after, yaw: look, head: mix(0.22, 0.45, hear), ears: mix(0.15, 0.45, hear), eyes: mix(0.2, 0.6, hear) };
   const route = [S5, F1, M], u = smooth(TROT, ARRIVE, p);
   const a = along(route, u), l1 = S5.distanceTo(F1);
@@ -243,25 +253,25 @@ function fansDog(p: number, t: number): DogPose {
   return blend(spin, seated, smooth(SPUN - 0.004, SPUN + 0.01, p));
 }
 
-// Her children: out of her back door, up the west lawn and along the north one, each keeping by the fence and
-// round the agaves, well clear of the pool all the way, then up the north-west steps onto the deck to where each
-// crouches beside him: one either side of him as the camera sees him, so neither hides him.
+// Her children: out of her back door, from inside the house, and straight up the deck side by side, between the
+// parasol and the lounger, at least 4 ft from the coping all the way (their routes keep 4.5 ft to their middles), to
+// where each crouches beside him: one either side of him as the camera sees him, so neither hides him.
 export interface Child { on: boolean; pos: THREE.Vector3; yaw: number; pose: ChildPose }
 const KIDS = [
-  // in a striped top: the outer lane, then round behind him to his east side, one hand on his side, the other arm
+  // in a striped top: the inner lane, nearer the pool, straight to his east side, one hand on his side, the other arm
   // over his back
-  { size: TALL.stripes, route: [V(-13.5, 0, 19.8), V(-14.6, 0, 15.5), V(-15, 0, 6), V(-14.9, 0, -2.5), V(-14, 0, -7.2), V(-11.6, 0, -9), V(-7.5, 0, -10.9),
-    V(0, 0, -11.2), V(7.4, 0, -11.1), V(9.8, 0, -11.3), V(11.3, 0, -11.85), V(12.4, 0, -11.85), V(12.91, 0, -10.01)], face: 2.87, go: 0.708, at: 0.79,
+  { size: TALL.stripes, route: [V(13.1, 0, 21), V(13.1, 0, 17.5), V(13.5, 0, 6.5), V(13.55, 0, -6), V(13.4, 0, -8.6), V(12.91, 0, -10.01)], face: 2.87, go: 0.712, at: 0.794,
     hands: [V(12.22, 0.98, -10.2), V(12.08, 1.12, -10.5)], look: 0.6 },
-  // in the coral dress: the inner lane, to his west side, an arm over his shoulders, a hand on his chest
-  { size: TALL.dress, route: [V(-12.5, 0, 19.8), V(-13.4, 0, 15.5), V(-13.8, 0, 6), V(-13.7, 0, -2.5), V(-12.9, 0, -6.9), V(-11, 0, -8.9), V(-7, 0, -10.2),
-    V(0, 0, -10.5), V(7.4, 0, -10.5), V(9.6, 0, -10.6), V(10.89, 0, -10.59)], face: -0.27, go: 0.708, at: 0.794,
+  // in the coral dress: the outer lane, a step ahead, then round behind him, clear of his spin, to his west side, an
+  // arm over his shoulders, a hand on his chest
+  { size: TALL.dress, route: [V(14.1, 0, 21), V(14.1, 0, 17.5), V(14.35, 0, 9), V(14.4, 0, -6), V(14.4, 0, -9.2), V(13.55, 0, -11.75), V(11.5, 0, -12.0),
+    V(10.55, 0, -11.35), V(10.89, 0, -10.59)], face: -0.27, go: 0.71, at: 0.79,
     hands: [V(11.78, 1.16, -10.45), V(11.62, 0.98, -10.12)], look: -0.85, hipY: 0.345 },
 ];
 const STRIDE = (Math.PI * 2) / 2.3;            // radians of stride per foot covered, for a child of model size; a taller one's stride is longer
 export function kidsAt(p: number, t: number): Child[] {
   return KIDS.map((k, i) => {
-    // out of the door at a run, easing only as they come to him
+    // out of the door at a run, easing only as they come to him; inside the house the wall hides them
     const u = 0.5 * (lin(k.go, k.at, p) + smooth(k.go, k.at, p));
     const a = along(k.route, u);
     const pos = a.pos.setY(groundAt(a.pos.x, a.pos.z));
