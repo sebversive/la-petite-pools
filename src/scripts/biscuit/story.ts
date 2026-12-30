@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { ENTRY, SURFACE } from './plan';
 import type { DogPose } from './dog';
-import { NECK, HAT_ON, HAT_FACE, BRIM, SIZE as WS, type WomanPose } from './swimmer';
+import { NECK, HAT_ON, HAT_FACE, BRIM, CHIN, ARM, LIFT, SIZE as WS, type WomanPose } from './swimmer';
 import { bendAt } from './rig';
 import { running, crouched, blendChild, CROUCH, TALL, type ChildPose } from './child';
 import { groundAt } from './world';
@@ -300,7 +300,7 @@ export const bedMatrix = (b: ReturnType<typeof bedAt>, m = new THREE.Matrix4()) 
 // and drops only once she is past the edge: nothing of her passes through it.
 function onBed(slide: number) {
   const across = smooth(0, 0.75, slide), roll = smooth(0.35, 1, slide), drop = smooth(0.75, 1, slide);
-  const m = new THREE.Matrix4().makeTranslation(0.4, 0.19 + 0.3 * Math.sin(1.25 * roll) * (1 - drop) - 0.55 * drop, -1.6 * across);
+  const m = new THREE.Matrix4().makeTranslation(0.4, 0.19 + (LIFT + 0.3 * Math.sin(1.25 * roll)) * (1 - drop) - 0.55 * drop, -1.6 * across);
   return m.multiply(new THREE.Matrix4().makeRotationX(-1.25 * roll)).multiply(new THREE.Matrix4().makeRotationZ(0.1));
 }
 const upright = (face: THREE.Vector3) => {
@@ -311,8 +311,8 @@ const upright = (face: THREE.Vector3) => {
 export interface Woman extends WomanPose { pos: THREE.Vector3; q: THREE.Quaternion; under: number }
 // Her arms, in her own space when upright (x up, y the way she faces, z her left): shoulders, and treading water.
 // Her space is in model feet: WS times larger in the world.
-const SHOULDER_L = V(1.05, 0.22, 0.33), SHOULDER_R = V(1.05, 0.22, -0.33);
-const arm = (sh: THREE.Vector3, hand: THREE.Vector3, bend: THREE.Vector3): [THREE.Vector3, THREE.Vector3] => [bendAt(sh, hand, 0.78, 0.7, bend), hand.clone()];
+const SHOULDER_L = ARM.sh.clone(), SHOULDER_R = ARM.sh.clone().setZ(-ARM.sh.z);
+const arm = (sh: THREE.Vector3, hand: THREE.Vector3, bend: THREE.Vector3): [THREE.Vector3, THREE.Vector3] => [bendAt(sh, hand, ARM.upper, ARM.fore, bend), hand.clone()];
 // low: 1 keeps the hands a little deeper, under the brim of a hat floating in front of her.
 const treading = (t: number, low = 0): [THREE.Vector3, THREE.Vector3][] => [
   arm(SHOULDER_L, V(0.8 - 0.2 * low, 0.62 + 0.12 * Math.sin(t * 3), 0.62), V(-0.4, -0.2, 1)),
@@ -330,7 +330,7 @@ export const FLOAT_ARMS: [THREE.Vector3, THREE.Vector3, THREE.Vector3][] = [
 // The pose an arm has from its two angles, elbow straight, as elbow and wrist points: so a reach can blend into it.
 const fromAngles = (sh: THREE.Vector3, a: [number, number]): [THREE.Vector3, THREE.Vector3] => {
   const d = V(-1, 0, 0).applyEuler(new THREE.Euler(0, a[1], a[0]));
-  return [sh.clone().addScaledVector(d, 0.78), sh.clone().addScaledVector(d, 1.48)];
+  return [sh.clone().addScaledVector(d, ARM.upper), sh.clone().addScaledVector(d, ARM.upper + ARM.fore)];
 };
 export function womanAt(p: number, t: number): Woman {
   const slide = smooth(0.33, RELEASE, p);
@@ -419,12 +419,12 @@ export function womanAt(p: number, t: number): Woman {
   out.q.copy(upright(SOUTH)).multiply(new THREE.Quaternion().setFromAxisAngle(V(0, 0, 1), 0.36 * r));
   // elbows forward on the coping, an upper arm's length in front of each shoulder; forearms up and in to meet
   // under her chin, so seen from in front they make a V
-  const chin = V(1.39, 0.35, 0).multiplyScalar(WS).applyQuaternion(out.q).add(out.pos).add(V(0, -0.075, 0.07));
+  const chin = CHIN.clone().multiplyScalar(WS).applyQuaternion(out.q).add(out.pos).add(V(0, -0.075, 0.07));
   const rest = [SHOULDER_L, SHOULDER_R].map((sh): [THREE.Vector3, THREE.Vector3] => {
-    const s = sh.clone().multiplyScalar(WS).applyQuaternion(out.q).add(out.pos), side = Math.sign(s.x - out.pos.x), up = 0.78 * WS;
+    const s = sh.clone().multiplyScalar(WS).applyQuaternion(out.q).add(out.pos), side = Math.sign(s.x - out.pos.x), up = ARM.upper * WS;
     const dy = 0.57 - s.y, dz = Math.sqrt(Math.max(0, up * up - 0.03 * 0.03 - dy * dy));
     const elbow = V(s.x + side * 0.03, 0.57, s.z + dz);
-    const hand = elbow.clone().addScaledVector(chin.clone().sub(elbow).normalize(), Math.min(0.7 * WS, elbow.distanceTo(chin)));
+    const hand = elbow.clone().addScaledVector(chin.clone().sub(elbow).normalize(), Math.min(ARM.fore * WS, elbow.distanceTo(chin)));
     return [toLocal(out, elbow), toLocal(out, hand)];
   });
   out.reach = out.reach!.map((a, i) => [a[0].clone().lerp(rest[i][0], r), a[1].clone().lerp(rest[i][1], r)]);
@@ -450,7 +450,7 @@ const RIM = (() => {
 const TIP = 0.013;                             // her fingertip's thickness, in feet
 // Where the rig puts her fingertips for an arm posed by reach() from shoulder sh to elbow e and wrist h (her space):
 // the same turns reach() makes, then the hand's end in the forearm's own space (swimmer.ts).
-const ALONG = V(-1, 0, 0), TIP_AT = V(-0.87, 0.075, 0);
+const ALONG = V(-1, 0, 0), TIP_AT = V(-ARM.fore - ARM.hand, 0.08, 0);
 function fingertip(sh: THREE.Vector3, e: THREE.Vector3, h: THREE.Vector3) {
   const q1 = new THREE.Quaternion().setFromUnitVectors(ALONG, e.clone().sub(sh).normalize());
   const q2 = new THREE.Quaternion().setFromUnitVectors(ALONG, h.clone().sub(e).applyQuaternion(q1.clone().invert()).normalize());

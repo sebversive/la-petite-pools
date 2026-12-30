@@ -10,7 +10,7 @@ const sphere = (r: number, w = 16, h = 12) => new THREE.SphereGeometry(r, w, h);
 // Body measures, in model feet: a child two and a half feet to the top of the head, with a big head. Each is drawn
 // larger, to its real height: the one in stripes 3 ft 9 in, the one in the coral dress 4 ft 4 in.
 export const TALL: Record<Kid, number> = { stripes: 3.75 / 2.5, dress: 4.33 / 2.5 };
-export const KID = { hip: 1.2, shoulder: 0.7, shoulderW: 0.22, hipW: 0.11, thigh: 0.58, shin: 0.56, upper: 0.36, fore: 0.33, neck: 0.8, head: 0.26 };
+export const KID = { hip: 1.2, shoulder: 0.7, shoulderW: 0.23, hipW: 0.115, thigh: 0.58, shin: 0.56, upper: 0.36, fore: 0.33, neck: 0.8, head: 0.26 };
 
 export interface ChildPose {
   hipY: number;                           // hips above the feet
@@ -42,12 +42,12 @@ export function makeChild(paint: THREE.Material, kind: Kid) {
   const neck = prof([[0.64, 0.1], [0.7, 0.06], [KID.neck + 0.04, 0.055], [KID.neck + 0.06, 0]], skin);
   const body = kind === 'stripes'
     ? merge([
-      prof([[-0.16, 0], [-0.16, 0.18], [-0.04, 0.195], [0.08, 0.19]], { a: 'navy' }),
-      prof([[0.06, 0.196], [0.26, 0.18], [0.48, 0.19], [0.62, 0.195], [0.69, 0.11], [0.71, 0]], { a: 'white', b: 'parasol', kind: 1, stripe: (p) => p.y / 0.1 }),
+      prof([[-0.16, 0], [-0.16, 0.2], [-0.04, 0.215], [0.08, 0.205]], { a: 'navy' }),
+      prof([[0.06, 0.21], [0.26, 0.195], [0.48, 0.205], [0.62, 0.21], [0.69, 0.12], [0.71, 0]], { a: 'white', b: 'parasol', kind: 1, stripe: (p) => p.y / 0.1 }),
       neck,
     ])
     : merge([
-      prof([[-0.3, 0], [-0.3, 0.3], [-0.15, 0.27], [0.05, 0.21], [0.26, 0.17], [0.48, 0.18], [0.62, 0.19], [0.69, 0.11], [0.71, 0]], { a: 'lip' }),
+      prof([[-0.3, 0], [-0.3, 0.31], [-0.15, 0.28], [0.05, 0.22], [0.26, 0.185], [0.48, 0.195], [0.62, 0.205], [0.69, 0.12], [0.71, 0]], { a: 'lip' }),
       neck,
     ]);
 
@@ -87,17 +87,19 @@ export function makeChild(paint: THREE.Material, kind: Kid) {
   const arms: Limb[] = [], legs: Limb[] = [];
   const sleeve: Look = kind === 'stripes' ? { a: 'white', b: 'parasol', kind: 1, stripe: (p) => p.x / 0.11 } : skin;
   for (const s of [-1, 1]) {
-    // a simple tapered hand, wrist to fingertips, never a ball
-    const hand = taper(P(-KID.fore, 0), P(-KID.fore - 0.11, 0), 0.032, 0.01, skin);
-    const a = limb2(paint, merge([taper(P(0, 0), P(-0.14, 0), 0.062, 0.055, sleeve), taper(P(-0.14, 0), P(-KID.upper, 0), 0.05, 0.044, skin)]),
-      merge([taper(P(0, 0), P(-KID.fore, 0), 0.042, 0.034, skin), hand]), KID.upper, KID.fore);
+    // a healthy child's arm, the upper arm fuller than the forearm; a simple tapered hand, wrist to fingertips, never a ball
+    const hand = taper(P(-KID.fore, 0), P(-KID.fore - 0.11, 0), 0.037, 0.011, skin);
+    const a = limb2(paint, merge([taper(P(0, 0), P(-0.14, 0), 0.07, 0.064, sleeve), taper(P(-0.14, 0), P(-KID.upper, 0), 0.06, 0.05, skin)]),
+      merge([taper(P(0, 0), P(-KID.fore, 0), 0.05, 0.039, skin), hand]), KID.upper, KID.fore);
     a.root.position.set(0, KID.shoulder - 0.06, s * KID.shoulderW);
     upper.add(a.root);
     arms.push(a);
     const shoe = piece(sphere(0.07, 12, 8), { a: kind === 'stripes' ? 'navy' : 'white' }, -KID.shin - 0.02, -0.05, 0, 0, 0, 0, 0.75, 1.55, 0.8);
     const legLook = kind === 'stripes' ? { a: 'navy' } as Look : skin;
-    const l = limb2(paint, merge([taper(P(0, 0), P(-0.18, 0), 0.09, 0.085, legLook), taper(P(-0.18, 0), P(-KID.thigh, 0), 0.075, 0.06, skin)]),
-      merge([taper(P(0, 0), P(-KID.shin, 0), 0.055, 0.042, skin), shoe]), KID.thigh, KID.shin);
+    // a healthy child's leg: the thigh fuller than the calf and tapering to the knee, a little curve to the calf
+    const calf = P(-KID.shin * 0.3, 0);
+    const l = limb2(paint, merge([taper(P(0, 0), P(-0.18, 0), 0.105, 0.098, legLook), taper(P(-0.18, 0), P(-KID.thigh, 0), 0.09, 0.068, skin)]),
+      merge([taper(P(0, 0), calf, 0.068, 0.072, skin), taper(calf, P(-KID.shin, 0), 0.072, 0.047, skin), shoe]), KID.thigh, KID.shin);
     l.root.position.set(0, 0, s * KID.hipW);
     hips.add(l.root);
     legs.push(l);

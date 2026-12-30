@@ -39,9 +39,20 @@ export function makeHat(paint: THREE.Material) {
   return hat;
 }
 
+// Slim, elegant and healthy, with natural anatomy: about 7.5 heads tall, hips about as wide as her shoulders, thighs
+// clearly fuller than her calves and tapering to the knee, calves with a gentle curve, upper arms fuller than forearms.
+// Her head is modeled as below and drawn HEAD times that, about a natural size for her height.
+const HEAD = 1.12;
 // Her head turns on her neck; the hat, once it is back on, sits here in the head's own space.
 export const NECK = P(1.42, 0.2);
-export const HAT_ON = { pos: P(0.42, -0.05), tilt: -0.42 };   // pushed back, so her face shows under the brim
+export const HAT_ON = { pos: P(0.42 * HEAD, -0.05 * HEAD), tilt: -0.42 };   // pushed back, so her face shows under the brim
+// The point of her chin, in her own space: where her hands come to rest in scene 7.
+export const CHIN = P(1.42 - 0.03 * HEAD, 0.2 + 0.15 * HEAD);
+// Her arms, in her own space: the shoulder joints (z either side), upper arm, forearm and hand. The story aims them by these.
+export const ARM = { sh: P(1.05, 0.22, 0.44), upper: 0.86, fore: 0.7, hand: 0.36 };
+// How much higher she lies on the bed than the slim figure did, in world feet: her fuller seat sinks a little into the
+// air bed, as it would, while her back and head still rest on it and the pillow.
+export const LIFT = 0.07 * SIZE;
 
 // Her head in its own space, face up (+y): face, navy hair and bun, two dark eyes.
 const headParts = () => merge([
@@ -50,7 +61,7 @@ const headParts = () => merge([
   piece(sphere(0.14, 14, 10), { a: 'navy' }, 0.51, -0.12, 0),
   piece(sphere(1, 10, 6), { a: 'navy' }, 0.26, 0.272, 0.085, 0, 0, 0, 0.045, 0.012, 0.03),
   piece(sphere(1, 10, 6), { a: 'navy' }, 0.26, 0.272, -0.085, 0, 0, 0, 0.045, 0.012, 0.03),
-]);
+]).scale(HEAD, HEAD, HEAD);
 // Asleep on the bed, the hat lies over her face: tipped a little toward her right shoulder and her chin, its brim
 // resting on the highest point of her face. The seat is worked out from the head's own geometry, so the brim touches
 // it and never cuts in, whatever the tilt. Head space, in model feet; the hat itself is drawn in world feet (BRIM is
@@ -86,9 +97,9 @@ export function makeWoman(paint: THREE.Material) {
   };
   const suitLook: Look = { a: '#2B3D50' };
   const body = merge([
-    // slim: narrower at the hips than at the shoulders, the long line of a 1960s fashion drawing
-    tag(prof([[-0.3, 0.0], [-0.27, 0.17], [-0.1, 0.25], [0.15, 0.245], [0.45, 0.22], [0.75, 0.27], [0.98, 0.29], [1.0, 0.0]]), suitLook),
-    tag(prof([[0.98, 0.3], [1.08, 0.31], [1.16, 0.22], [1.22, 0.1], [1.4, 0.085], [1.42, 0.0]]), skin),
+    // modest, natural hips the suit sits on, a waist, the bust, then shoulders about as wide as the hips
+    tag(prof([[-0.4, 0.0], [-0.36, 0.3], [-0.22, 0.44], [-0.08, 0.47], [0.12, 0.43], [0.4, 0.34], [0.55, 0.335], [0.75, 0.36], [0.92, 0.375], [1.0, 0.0]]), suitLook),
+    tag(prof([[0.98, 0.385], [1.08, 0.39], [1.17, 0.29], [1.24, 0.15], [1.4, 0.14], [1.44, 0.0]]), skin),
   ]);
   body.translate(0, 0.2, 0);
   const core = new THREE.Mesh(body, paint);
@@ -99,24 +110,29 @@ export function makeWoman(paint: THREE.Material) {
   core.add(head);
   head.add(new THREE.Mesh(headParts(), paint));
   const mouth = new THREE.Mesh(tag(sphere(1, 12, 8), { a: 'lip' }), paint);
-  mouth.position.set(0.1, 0.252, 0);
+  mouth.position.set(0.1 * HEAD, 0.252 * HEAD, 0);
   mouth.scale.set(0.04, 0.018, 0.07);
   head.add(mouth);
   const arms: Limb[] = [], legs: THREE.Group[] = [];
   for (const s of [1, -1]) {
-    // a simple tapered hand, wrist to fingertips, never a ball
-    const hand = taper(P(-0.7, 0.06), P(-0.87, 0.075), 0.034, 0.011, skin);
-    const a = limb2(paint, taper(P(0, 0), P(-0.78, 0), 0.075, 0.055, skin), merge([taper(P(0, 0), P(-0.7, 0.06), 0.052, 0.036, skin), hand]), 0.78, 0.7);
-    a.root.position.set(1.05, 0.22, s * 0.33);
+    // a full upper arm, a slimmer forearm, and a simple tapered hand, wrist to fingertips, never a ball
+    const { upper, fore } = ARM;
+    const hand = taper(P(-fore, 0.06), P(-fore - ARM.hand, 0.08), 0.056, 0.013, skin);
+    const a = limb2(paint, taper(P(0, 0), P(-upper, 0), 0.108, 0.085, skin), merge([taper(P(0, 0), P(-fore, 0.06), 0.08, 0.06, skin), hand]), upper, fore);
+    a.root.position.set(ARM.sh.x, ARM.sh.y, s * ARM.sh.z);
     core.add(a.root);
     arms.push(a);
     const l = new THREE.Group();
-    l.position.set(-0.12, 0.2, s * 0.12);
+    l.position.set(-0.12, 0.2, s * 0.21);
     core.add(l);
-    // one knee up, one leg long, as she lies in the hero
-    const knee = s > 0 ? P(-1.2, 0.42) : P(-1.3, 0);
-    const ankle = s > 0 ? P(-2.15, 0.02) : P(-2.5, 0);
-    l.add(new THREE.Mesh(merge([taper(P(0, 0), knee, 0.12, 0.075, skin), taper(knee, ankle, 0.08, 0.045, skin), piece(sphere(0.07, 10, 8), skin, ankle.x - 0.08, ankle.y + 0.03, 0, 0, 0, 0.4, 1.7, 0.7, 1)]), paint));
+    // one knee up, one leg long, as she lies in the hero: each thigh full at the hip and tapering to the knee, the calf
+    // curving out behind the shin, then slim at the ankle
+    // (thigh and shin about the same length, as in life; her larger head keeps her 5 ft 5 in with them)
+    const knee = s > 0 ? P(-1.13, 0.4) : P(-1.22, 0);
+    const ankle = s > 0 ? P(-2.26, 0.02) : P(-2.42, 0);
+    const calf = knee.clone().lerp(ankle, 0.3).add(P(0, -0.02));
+    l.add(new THREE.Mesh(merge([taper(P(0, 0), knee, 0.21, 0.13, skin), taper(knee, calf, 0.13, 0.145, skin), taper(calf, ankle, 0.145, 0.08, skin),
+      piece(sphere(0.085, 10, 8), skin, ankle.x - 0.08, ankle.y + 0.03, 0, 0, 0, 0.4, 1.7, 0.7, 1)]), paint));
     legs.push(l);
   }
   const pose = (o: WomanPose) => {
